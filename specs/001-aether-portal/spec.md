@@ -18,7 +18,7 @@ Answered by the dev side. The first four affect play, so the customer checks the
 - Q: What happens to animals and items left on the far side when the portal closes? → A: Animals can't travel alone, so the far map stays while any colony animal is on it, until they are fetched or the player gives them up. Items lying there go with the map once it is removed, as on any abandoned map.
 - Q: Can babies and small children go (Biotech)? → A: Yes, they count as colonists. Those who can't walk are carried through, like the downed.
 - Q: Do colonists and turrets shoot at cloaked ghosts by themselves? → A: No, as it would only waste shots. They do once the cloak is broken.
-- Q: Which elementals, and when is the MVP released? → A: The base mod's own elementals, and a Workshop release once the customer has approved the MVP's playtest. Both are our defaults, put to the owner on 2026-12-23. Neither holds up the plan.
+- Q: Which elementals, and when is the MVP released? → A: The base mod's own elementals, and a Workshop release once the customer has approved the MVP's playtest. The owner agreed to both on 2026-12-23. The elementals are only referred to, nothing is copied, and the release doesn't wait for step 2.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -299,10 +299,10 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **One altar per colony** is read as one per map. A player with two colonies can have two altars, but only one open portal.
 - **"Something special" on the far side** in the MVP is what the game itself puts on such maps now and then, such as ruins. We add nothing of our own yet.
 
-**Decisions we made, for the owner**
+**Decisions the owner agreed to** (2026-12-23)
 
 - **Elementals:** we use the base mod's own. It has earth, fire, water and wind elementals in three strengths, with a hostile faction. We only refer to them, so none of its files or art are copied. PRD section 9 left this open.
-- **Release plan** (PRD section 9): the MVP goes on the Workshop once the customer has approved its playtest, unless the owner would rather wait for step 2. It doesn't affect the build.
+- **Release plan** (PRD section 9): the MVP goes on the Workshop once the customer has approved its playtest, without waiting for step 2. It doesn't affect the build.
 
 **Technical and balance**
 

@@ -156,8 +156,10 @@ _Each applies from the step that delivers it (section 5.9)._
 
 **For the owner:**
 - **Is it possible as described?** For the MVP: charging from the base mod's own aether storage, and its silence grenades and field suppressors breaking a ghost's cloak. Later: raids from its magic factions. We've only seen the base mod's guide and update notes, not the mod itself. The owner has subscribed to the base mod and the mods it needs (2026-12-22), so the dev side can check this in the downloaded copies.
-- **Release plan:** does the MVP go on the Workshop once the customer has approved its playtest, or wait for step 2?
-- **Elementals:** use the base mod's, if it has suitable ones, or make our own?
+
+**Decided by the owner (2026-12-23):**
+- **Release plan:** the MVP goes on the Workshop once the customer has approved its playtest, without waiting for step 2.
+- **Elementals:** the base mod's own, only referred to, with nothing copied.
 
 **Our choices, accepted by the customer with her sign-off (2026-12-22):**
 - If the portal closes before a ghost gets back to it, the ghost drops its loot and fades away.
