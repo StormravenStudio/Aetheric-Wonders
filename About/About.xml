@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ModMetaData>
+  <packageId>stormravenstudio.aethericwonders</packageId>
+  <name>Aetheric Wonders</name>
+  <author>Stormraven Studios</author>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>An add-on for A RimWorld of Magic: Aetheric. Its first feature is the aether portal: a portal on a stone altar, charged with the base mod's own aether. Open it, and a group of colonists steps through to a random, unoccupied spot somewhere on the planet. A portal back stays open for three days. Get everyone home in time, or they walk. Leaving a portal open is a gamble: hostile elementals may slip through at either end, and cloaked ghost thieves may sneak in and run off with your materials. Requires A RimWorld of Magic: Aetheric and the mods it needs, including Harmony. Works with or without Combat Extended.</description>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+      <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+    </li>
+    <li>
+      <packageId>zal.jecsliterwom</packageId>
+      <displayName>JecsLite - A RimWorld of Magic</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3312959701</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>huginn.rwom.core</packageId>
+      <displayName>RWoM Core (Ability Framework)</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3833946439</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>Torann.ARimworldOfMagic</packageId>
+      <displayName>A RimWorld of Magic: Aetheric</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3823345404</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>zal.jecsliterwom</li>
+    <li>huginn.rwom.core</li>
+    <li>Torann.ARimworldOfMagic</li>
+  </loadAfter>
+</ModMetaData>
