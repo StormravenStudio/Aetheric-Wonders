@@ -161,6 +161,12 @@ _Each applies from the step that delivers it (section 5.9)._
 - **Release plan:** the MVP goes on the Workshop once the customer has approved its playtest, without waiting for step 2.
 - **Elementals:** the base mod's own, only referred to, with nothing copied.
 
+**Approved change (2026-12-24): usable before the Industrial era.** Asked for by the customer, agreed by the owner for the MVP.
+- Building the altar and opening the portal unlock with the base mod's **Magic Circle** research. This replaces "Aether engineering" in section 5.1.
+- The portal has to work for Neolithic and Medieval colonies. The base mod's standard pumps, conduits and crystallizer need Industrial research. It also has Neolithic and Medieval versions, but they only show up with Medieval Overhaul. Without that mod, an earlier colony needs another way to charge the altar and to pay for the early upgrades.
+- **Charging (customer, 2026-12-24):** at first, mages channel into the altar or psycasters meditate by it to charge each trip. Any psycaster can do it, whatever their meditation focus type. Mages charge it the way the base mod's mana siphon works: they give some mana, keep some for themselves, and rest before giving more. The base mod's Mana storage research (Medieval) is the next step, and pumps and conduits come with Aether engineering. This adds to sections 5.1 and 5.2. How Mana storage helps is still to be worked out by the dev side.
+- Still open with the customer: what the early upgrades cost (our suggestion: something like magicyte, with crystals only for later ones), and stabilizing research (the customer's idea: a first one at Portals and another at Aether engineering).
+
 **Our choices, accepted by the customer with her sign-off (2026-12-22):**
 - If the portal closes before a ghost gets back to it, the ghost drops its loot and fades away.
 - Every encounter can be switched off in the mod options, not only the ghosts.

@@ -20,6 +20,17 @@ Answered by the dev side. The first four affect play, so the customer checks the
 - Q: Do colonists and turrets shoot at cloaked ghosts by themselves? → A: No, as it would only waste shots. They do once the cloak is broken.
 - Q: Which elementals, and when is the MVP released? → A: The base mod's own elementals, and a Workshop release once the customer has approved the MVP's playtest. The owner agreed to both on 2026-12-23. The elementals are only referred to, nothing is copied, and the release doesn't wait for step 2.
 
+### Session 2026-12-24 (change C1: usable before the Industrial era)
+
+Asked for by the customer and agreed by the owner for the MVP. It replaces two rules in the PRD: the research (5.1), and that later trips are charged only through the pipes (5.2). See "Approved change (2026-12-24)" in PRD section 9.
+
+- Q: Which research unlocks the altar? → A: The base mod's Magic Circle (Neolithic), for building it and for opening the portal. Aether engineering is no longer needed.
+- Q: How does a colony without pumps charge it? → A: Mages channel into the altar, or psycasters meditate by it, for each trip. The base mod's Mana storage research (Medieval) is the next step, and pumps and conduits with Aether engineering are the fastest way.
+- Q: How do mages charge it? → A: The way the base mod's mana siphon works: they give some mana, keep some for themselves, and rest before giving more.
+- Q: Which psycasters can use the altar? → A: Any psycaster, whatever their meditation focus types.
+- Q: What does Mana storage add? (dev side) → A: It unlocks the base mod's aether reservoir. A reservoir built right beside the altar feeds it without conduits. Read in the base mod's code, not yet tried in the game: see [early-charging-notes.md](early-charging-notes.md).
+- **Still open with the customer:** what the early upgrades cost, and whether "stabilizing" means staying open longer. Until she answers, this spec uses the defaults she was offered: magicyte for the first upgrade with crystals only for the later ones, and staying open longer, which is step 2 of the build order.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)
@@ -70,7 +81,7 @@ The time left is always visible. The player is warned when it runs low, can clos
 
 ### User Story 3 - Build the altar and tear the portal open (Priority: P2)
 
-After researching Aether engineering, the player builds a large stone altar and has mages channel on it, or psycasters meditate by it, until the portal opens for the first time.
+After researching Magic Circle, a Neolithic project of the base mod, the player builds a large stone altar and has mages channel on it, or psycasters meditate by it, until the portal opens for the first time.
 
 **Why this priority**: It is how a player gets the portal, but the trip can be built and tested without it.
 
@@ -78,24 +89,25 @@ After researching Aether engineering, the player builds a large stone altar and 
 
 **Acceptance Scenarios**:
 
-1. **Given** Aether engineering is not researched, **When** the player opens the Architect menu, **Then** the altar isn't available. **When** it is researched, **Then** it is, with the base mod's other aether buildings.
+1. **Given** Magic Circle is not researched, **When** the player opens the Architect menu, **Then** the altar isn't available. **When** it is researched, **Then** it is, with the base mod's other buildings, even if Aether engineering is not researched.
 2. **Given** a newly built altar, **When** the player selects it, **Then** it says that it hasn't been opened yet, what is needed, and how far along that is.
 3. **Given** a newly built altar, **When** a mage channels on it, **Then** progress rises, and two mages together are faster than one.
-4. **Given** Royalty is active, **When** a psycaster meditates by the altar, **Then** progress rises too, and mages and psycasters can share the work.
+4. **Given** Royalty is active, **When** any psycaster meditates by the altar, whatever their meditation focus types, **Then** progress rises too, and mages and psycasters can share the work.
 5. **Given** a colonist who is neither, **When** the player tries to have them channel, **Then** it isn't possible and the game says why.
 6. **Given** partial progress, **When** the channelling is interrupted, or the game is saved and loaded, **Then** the progress is kept.
 7. **Given** progress completes, **When** the portal tears open, **Then** the player is told, and this altar never needs a first opening again.
 8. **Given** a map that already has an altar, built or planned, **When** the player tries to place another there, **Then** it is refused with a reason.
+9. **Given** the altar's cost, **When** it is checked, **Then** nothing in it needs Industrial research to make.
 
 ---
 
 ### User Story 4 - Charge it with the colony's aether (Priority: P2)
 
-The altar connects to the base mod's aether conduits and fills from its pumps and reservoirs. A colony with better aether flow travels more often.
+An early colony's mages channel mana into the altar, or its psycasters meditate by it, to charge each trip. Later, a reservoir beside the altar helps, and pumps and conduits do it faster and hands-free. A colony with better aether flow travels more often.
 
-**Why this priority**: It gives stored aether a real use and sets the rhythm of trips.
+**Why this priority**: It gives mana and stored aether a real use and sets the rhythm of trips.
 
-**Independent Test**: Connect an altar to one pump, then to several pumps and a full reservoir, and compare how long a full charge takes.
+**Independent Test**: Charge one altar with a mage only, one with a psycaster only, one from a full reservoir beside it, and one from pumps through conduits, and compare how long a full charge takes.
 
 **Acceptance Scenarios**:
 
@@ -103,11 +115,18 @@ The altar connects to the base mod's aether conduits and fills from its pumps an
 2. **Given** normal aether flow and default options, **When** an empty altar charges, **Then** it is full after about five days.
 3. **Given** better flow (more pumps, or a stocked reservoir), **When** an empty altar charges, **Then** it is full sooner.
 4. **Given** a charging altar, **When** the player selects it, **Then** it shows the charge and an estimate of the time left at the present flow.
-5. **Given** an altar with no aether coming in, **When** the player selects it, **Then** it says so, and it keeps the charge it has.
+5. **Given** an altar with no aether coming in and nobody charging it, **When** the player selects it, **Then** it says so and names the ways to charge it, and it keeps the charge it has.
 6. **Given** any kind of aether in the conduits, **When** it reaches the altar, **Then** it charges the altar equally well.
 7. **Given** an open portal, **When** aether is available, **Then** the altar doesn't charge until the portal has closed.
 8. **Given** the base mod's aether system is switched off, **When** the player selects a closed altar, **Then** it can't charge or open and says why. **When** a portal was already open, **Then** it keeps its normal time.
 9. **Given** a full altar, **When** aether is still flowing, **Then** it takes no more, and the rest goes to other buildings as usual.
+10. **Given** an opened altar with no pumps, conduits or reservoirs, **When** a mage with full mana who does the base mod's magic work is free, **Then** they go to the altar by themselves and channel, their mana falls and the charge rises.
+11. **Given** a mage channelling, **When** their mana falls to the share they keep (20% by default), **Then** they stop, and they don't channel again until their mana is full.
+12. **Given** the altar's setting for the share mages keep, **When** the player changes it, **Then** mages follow it. **When** the player switches mage charging off at the altar, **Then** they leave it alone.
+13. **Given** Royalty is active, **When** any psycaster meditates by an opened altar, whatever their meditation focus types, **Then** its charge rises.
+14. **Given** several mages, psycasters and pumps at once, **When** time passes, **Then** what they give adds up.
+15. **Given** Mana storage is researched and a stocked reservoir stands right beside the altar, **When** time passes, **Then** the charge rises without any conduits.
+16. **Given** a full altar or an open portal, **When** mages are free, **Then** none of them spend mana on it.
 
 ---
 
@@ -162,7 +181,7 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 
 ### User Story 7 - Make it safer (Priority: P4)
 
-The player upgrades the altar in three steps. Each costs more materials and aether crystals, shows on the altar, and makes both encounters rarer.
+The player upgrades the altar in three steps. Each costs more than the last, shows on the altar, and makes both encounters rarer.
 
 **Why this priority**: It lets the player manage the risk, and matters only once there is a risk.
 
@@ -171,7 +190,7 @@ The player upgrades the altar in three steps. Each costs more materials and aeth
 **Acceptance Scenarios**:
 
 1. **Given** an altar, **When** the player orders the next upgrade and the materials are there, **Then** colonists bring them and do the work, and the altar gains one step.
-2. **Given** the three steps, **When** their costs are compared, **Then** each costs more materials and aether crystals than the one before.
+2. **Given** the three steps, **When** their costs are compared, **Then** each costs more than the one before, the first needs magicyte and no aether crystals, and the second and third need aether crystals _(default, waiting for the customer)_.
 3. **Given** each step in turn, **When** the player looks at the altar, **Then** it shows visibly more glowing runes or crystals than the step before.
 4. **Given** each step in turn, **When** the odds of elementals and ghosts are compared, **Then** both are lower than at the step before.
 5. **Given** the third step, **When** many open portals are sampled, **Then** ghosts are really rare, but do still come.
@@ -218,15 +237,16 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 **The altar**
 
-- **FR-001**: The altar MUST need the base mod's Aether engineering research, and cost a large amount of stone, other materials and work.
+- **FR-001**: The altar MUST need the base mod's Magic Circle research and no later one, and cost a large amount of stone, other materials and work. Nothing in its cost may need Industrial research to make.
 - **FR-002**: There MUST be at most one altar per map.
-- **FR-003**: A new altar MUST need a first opening, once, made by mages channelling on it or, with Royalty, psycasters meditating by it. Progress MUST add up and be kept.
-- **FR-004**: The altar MUST always show its state: not opened yet, charging, no aether coming in, ready, open, or unavailable, with the reason.
+- **FR-003**: A new altar MUST need a first opening, once, made by mages channelling on it or, with Royalty, any psycasters meditating by it, whatever their focus types. Progress MUST add up and be kept.
+- **FR-004**: The altar MUST always show its state: not opened yet, charging, nothing charging it, ready, open, or unavailable, with the reason.
 
 **Charging**
 
-- **FR-005**: The altar MUST charge only with aether delivered by the base mod's own conduits, pumps and reservoirs, and accept every kind equally.
-- **FR-006**: A full charge MUST take about five days at normal flow by default, and less with better flow. It MUST show an estimate of the time left.
+- **FR-005**: The altar MUST charge in three ways that add up: mages channelling mana into it; with Royalty, any psycaster meditating by it; and aether from the base mod's own pumps, conduits and reservoirs, of every kind equally. A reservoir touching the altar MUST work without conduits.
+- **FR-005a**: Mages MUST charge it by themselves as part of the base mod's magic work, starting only with full mana, stopping at the share they keep (20% by default, set at the altar), and resting until full before the next time. The player MUST be able to switch this off at the altar.
+- **FR-006**: A full charge MUST take about five days at normal flow by default, and less with better flow. One mage or psycaster alone MUST be slower than one standard pump, but still able to fill it. It MUST show an estimate of the time left.
 - **FR-007**: Opening the portal MUST use the full charge. Charging MUST start again only when the portal closes.
 - **FR-008**: With the base mod's aether switched off, the altar MUST NOT charge or open, and MUST say why. An open portal MUST keep its normal time.
 
@@ -254,7 +274,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 **Upgrades and options**
 
-- **FR-025**: The altar MUST have three upgrade steps, each costing more materials and aether crystals than the last, each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
+- **FR-025**: The altar MUST have three upgrade steps, each costing more than the last (the first with magicyte and no aether crystals, the later two with crystals; default, waiting for the customer), each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
 - **FR-026**: The mod options MUST cover the cooldown, the time open, and an on/off switch for each encounter.
 
 **Compatibility**
@@ -278,7 +298,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 - **SC-001**: In 200 sampled destinations, none is occupied, in water, impassable or without a walkable route home.
 - **SC-002**: In round trips with every allowed kind of traveller, 100% of pawns and items are accounted for, including when the game is saved and loaded before, during and after the trip.
-- **SC-003**: At normal flow and default options, a full charge takes between 4.5 and 5.5 days, and measurably less with twice the flow.
+- **SC-003**: At normal flow and default options, a full charge takes between 4.5 and 5.5 days, and measurably less with twice the flow. A colony with one mage and no aether buildings can fill it too, in more time than the pump takes.
 - **SC-004**: Stranded travellers can always form a caravan and set out for home.
 - **SC-005**: Over a large sample, each upgrade step lowers how often each encounter happens, and an encounter that is switched off happens 0 times.
 - **SC-006**: Over a large sample, 100% of what ghosts steal is on the approved list, and cloaked ghosts take 0 damage.
@@ -298,6 +318,9 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **The low-time warning** comes when half a day is left.
 - **One altar per colony** is read as one per map. A player with two colonies can have two altars, but only one open portal.
 - **"Something special" on the far side** in the MVP is what the game itself puts on such maps now and then, such as ruins. We add nothing of our own yet.
+- **Charging speed by hand (C1):** one mage or psycaster alone takes about ten days for a full charge, and two about five, like one standard pump. First guesses, to tune in the playtest.
+- **Mages charge without being told (C1),** like at the base mod's mana siphon, and the player can switch that off at the altar.
+- **Before Aether engineering,** a mage is the usual way to break a ghost's cloak. Silence grenades need that research, and the base mod's early field suppressors appear only with Medieval Overhaul. Closing the portal always works.
 
 **Decisions the owner agreed to** (2026-12-23)
 
@@ -307,10 +330,11 @@ The player changes the cooldown, how long the portal stays open, and which encou
 **Technical and balance**
 
 - **"Normal flow"** means one standard aether pump, in average surroundings, working only for the altar.
-- **The cooldown option** changes how much aether a full charge takes, so good flow always shortens it.
-- **The upgrades' aether crystals** are the base mod's mana crystals.
+- **The cooldown option** changes how much a full charge takes, by any way of charging, so good flow always shortens it.
+- **The upgrades' aether crystals** are the base mod's mana crystals, and the magicyte is its unrefined magicyte. Without Medieval Overhaul, crystals can only be made after Aether engineering, so the first upgrade is the one an early colony can count on.
+- **Medieval Overhaul** isn't needed. With it, the base mod's Neolithic and Medieval pumps and conduits should charge the altar like the standard ones, only slower.
 - **Balance numbers** (costs, odds, toughness, how much an upgrade helps) are first guesses, kept where they are easy to change, and tuned in the playtest.
 - **Combat Extended:** the base mod says its own compatibility is unverified. We make sure our part works with it, but can't fix problems in the base mod itself.
 - **Art** starts as placeholders. The customer would like to draw the final art herself (PRD section 5.8), so our mockups and art rounds give her concept pictures and a list of the files needed. She can hand any piece back to us.
 
-**Out of scope for this step** (PRD sections 3, 5.9 and 10): stabilizing with crystals, visions, raids, the tentacle, choosing a destination, travel between colonies, effects of the kind of aether, and sending mechanoids, golems, vehicles, prisoners or guests.
+**Out of scope for this step** (PRD sections 3, 5.9 and 10): stabilizing with crystals and its research (the customer's idea: a first one at the base mod's Portals, another at Aether engineering), visions, raids, the tentacle, choosing a destination, travel between colonies, effects of the kind of aether, and sending mechanoids, golems, vehicles, prisoners or guests.
