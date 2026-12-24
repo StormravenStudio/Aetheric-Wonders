@@ -8,6 +8,18 @@
 
 **Input**: The approved PRD, `docs/PRD.md` (approved by the customer on 2026-12-22), step 1 "MVP" in section 5.9. Every rule and number below comes from it unless it is listed under Assumptions as a decision we made. "The base mod" is A RimWorld of Magic: Aetheric. What we found by reading it is in [base-mod-notes.md](base-mod-notes.md).
 
+## Clarifications
+
+### Session 2026-12-23
+
+Answered by the dev side. The first four affect play, so the customer checks them in the scenario review.
+
+- Q: What counts as a place people can live, given how harsh some of the planet is? → A: Any place where the game would let a colony settle, in any climate. The message when the portal opens names the kind of land and the temperature there, so the player can prepare or leave it be.
+- Q: What happens to animals and items left on the far side when the portal closes? → A: Animals can't travel alone, so the far map stays while any colony animal is on it, until they are fetched or the player gives them up. Items lying there go with the map once it is removed, as on any abandoned map.
+- Q: Can babies and small children go (Biotech)? → A: Yes, they count as colonists. Those who can't walk are carried through, like the downed.
+- Q: Do colonists and turrets shoot at cloaked ghosts by themselves? → A: No, as it would only waste shots. They do once the cloak is broken.
+- Q: Which elementals, and when is the MVP released? → A: The base mod's own elementals, and a Workshop release once the customer has approved the MVP's playtest. Both are our defaults, put to the owner on 2026-12-23. Neither holds up the plan.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)
@@ -30,6 +42,7 @@ The player switches on a charged altar, sends a group through to a random spot o
 8. **Given** any destination the portal picks, **When** it is checked, **Then** it is unoccupied, is not water or impassable, and has a walkable route to the colony it was opened from.
 9. **Given** the group arrives, **When** the map is shown, **Then** it is the normal map for that place, with its usual plants, animals and ore, as if a caravan had stopped there.
 10. **Given** an altar that is open, **When** the player looks for a way to open a second portal, **Then** it isn't possible until the first has closed.
+11. **Given** a portal has just opened, **When** the player reads the message, **Then** it names the kind of land and the temperature on the far side, before anyone has gone through.
 
 ---
 
@@ -49,8 +62,9 @@ The time left is always visible. The player is warned when it runs low, can clos
 4. **Given** stranded travellers, **When** the player forms a caravan with them, **Then** they can leave the map and travel home like any other caravan.
 5. **Given** an open portal, **When** the player chooses to close it early at home, **Then** they are asked to confirm, with the names of anyone still away, and it closes at once when they do.
 6. **Given** a trip in progress, **When** the game is saved and loaded, **Then** everyone is where they were, the portal is still open, and the time left is the same.
-7. **Given** a closed portal and nobody of the player's left on the far map, **When** time passes, **Then** the far map is removed like any abandoned map.
+7. **Given** a closed portal and no colonist, slave or colony animal left on the far map, **When** time passes, **Then** the far map is removed like any abandoned map, with any items left lying there.
 8. **Given** a closed portal and stranded colonists, downed or not, still on the far map, **When** time passes, **Then** the map stays for as long as they are there.
+9. **Given** a closed portal and only colony animals on the far map, **When** time passes, **Then** the map stays until a caravan fetches them or the player chooses to give them up.
 
 ---
 
@@ -142,6 +156,7 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 13. **Given** ghost thieves are switched off in the options, **When** a portal is open, **Then** they never come.
 14. **Given** a ghost with loot, **When** the game is saved and loaded, **Then** the ghost, its cloak and its loot are as they were.
 15. **Given** Combat Extended is active, **When** ghosts come, **Then** scenarios 4 to 8 still hold.
+16. **Given** a cloaked ghost in range, **When** nobody has been ordered to attack it, **Then** colonists and turrets don't shoot at it. **When** its cloak breaks, **Then** they do.
 
 ---
 
@@ -190,6 +205,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **The colony is lost or abandoned** while travellers are away: they are stranded, and the far map and its people carry on.
 - **The arrival spot:** travellers and the portal back never appear in solid rock, deep water or a sealed room, and can always reach the map's edge.
 - **Animals:** those that can't be led can't be sent. Modded animals that belong to the colony can.
+- **Babies and small children** (Biotech): those who can't walk can be carried through in both directions.
 - **A ghost cut off from the portal** by walls or doors: it finds another way or waits. It never attacks and never causes errors.
 - **A ghost's loot is dropped** when it is uncloaked and killed outright, or its pawn is removed in any other way.
 - **Aether is switched off with ghosts about:** grenades and suppressors stop working, but mages and closing the portal still stop them.
@@ -217,14 +233,14 @@ The player changes the cooldown, how long the portal stays open, and which encou
 **The trip**
 
 - **FR-009**: Any colonist able to reach the altar MUST be able to switch on a ready portal. Only one portal MUST be open at a time.
-- **FR-010**: The destination MUST be random for each trip, unoccupied, habitable, and connected by a walkable route to the home colony. It may be at any distance.
+- **FR-010**: The destination MUST be random for each trip, unoccupied, a place where the game would let a colony settle, and connected by a walkable route to the home colony. It may be at any distance and in any climate. The player MUST be told the kind of land and the temperature when the portal opens.
 - **FR-011**: The far map MUST be the normal one for its place, with the game's own rare extras.
 - **FR-012**: Colonists, slaves and colony animals MUST be able to cross both ways with everything they wear and carry, alone or as a group. Nobody else can be sent.
-- **FR-013**: Downed colonists MUST be able to be carried through.
+- **FR-013**: Downed colonists, and babies and children who can't walk, MUST be able to be carried through.
 - **FR-014**: The portal back MUST stay open for three days by default. Both ends MUST show the time left, and one warning MUST be given when it runs low.
 - **FR-015**: The player MUST be able to close the portal early from home, after confirming.
-- **FR-016**: When a portal closes for any reason, everyone MUST stay unharmed on the side they are on, and be able to form a caravan and walk home.
-- **FR-017**: No crossing, closing, save or load may delete, duplicate or trap a pawn or item. The only exception is loot a ghost carries through the portal.
+- **FR-016**: When a portal closes for any reason, everyone MUST stay unharmed on the side they are on, and colonists MUST be able to form a caravan and walk home with their animals. The far map MUST stay while any colonist, slave or colony animal is on it, unless the player chooses to give up animals left there alone.
+- **FR-017**: No crossing, closing, save or load may delete, duplicate or trap a pawn or item. The only exceptions are loot a ghost carries through the portal, and items left lying on a far map that is removed.
 
 **Encounters**
 
@@ -232,7 +248,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-019**: Adding an encounter to that base MUST NOT need changes to the portal.
 - **FR-020**: Elementals MUST be hostile, able to appear at either end, likelier the longer the portal has been open, and scaled to the colony's strength.
 - **FR-021**: Ghost thieves MUST steal only the listed materials, never attack, move fast with empty hands and slower with loot, and leave through the portal.
-- **FR-022**: Cloaked ghosts MUST take no damage. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken.
+- **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken.
 - **FR-023**: Uncloaked ghosts MUST be very tough and drop their loot after enough damage. If the portal closes first, they MUST drop it and fade away.
 - **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through, wispy purple against solid, wrapped blue.
 
@@ -286,7 +302,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 **Decisions we made, for the owner**
 
 - **Elementals:** we use the base mod's own. It has earth, fire, water and wind elementals in three strengths, with a hostile faction. We only refer to them, so none of its files or art are copied. PRD section 9 left this open.
-- **Release plan** (PRD section 9): still open. It doesn't affect the build.
+- **Release plan** (PRD section 9): the MVP goes on the Workshop once the customer has approved its playtest, unless the owner would rather wait for step 2. It doesn't affect the build.
 
 **Technical and balance**
 
@@ -295,6 +311,6 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **The upgrades' aether crystals** are the base mod's mana crystals.
 - **Balance numbers** (costs, odds, toughness, how much an upgrade helps) are first guesses, kept where they are easy to change, and tuned in the playtest.
 - **Combat Extended:** the base mod says its own compatibility is unverified. We make sure our part works with it, but can't fix problems in the base mod itself.
-- **Art** starts as placeholders. The altar, portal and ghosts then go through mockups and art rounds with the customer.
+- **Art** starts as placeholders. The customer would like to draw the final art herself (PRD section 5.8), so our mockups and art rounds give her concept pictures and a list of the files needed. She can hand any piece back to us.
 
 **Out of scope for this step** (PRD sections 3, 5.9 and 10): stabilizing with crystals, visions, raids, the tentacle, choosing a destination, travel between colonies, effects of the kind of aether, and sending mechanoids, golems, vehicles, prisoners or guests.
