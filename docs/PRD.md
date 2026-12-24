@@ -90,6 +90,7 @@ Every trip carries some risk while the portal is open.
 
 ### 5.8 Look
 - A round stone altar with glowing runes, and a swirling blue-violet portal above it, about 3 by 3 tiles. The customer has agreed to this for a mock-up and shapes the final look in art rounds.
+- **New portal look (customer, 2026-12-24, after the first mockups):** this replaces the swirling blue-violet portal. The portal is a ragged, uneven tear in space, black inside, with a bright white-gold edge and wispy trails. The altar is drawn at an angle so its side shows, and the crystals are chunky and simple. The altar's runes glow gold and are math symbols rather than made-up runes. Everything uses thick outlines, flat colours and little shading.
 - **Ghost thieves (customer, 2026-12-22):** a hooded, floating figure with no legs and overlong arms and fingers. Only glowing eyes show inside the hood. While cloaked, it's almost see-through, purple and wispy. With the cloak broken, it's blue, solid and wrapped like a mummy, with a wispy, tattered hood.
 - Creatures follow the classic RimWorld style: simple shapes, simple shadows and few colours.
 - **Hand-drawn art (customer's wish, agreed by the owner, 2026-12-22):** the customer would like to draw the final art herself, from concept pictures we make out of her ideas. The dev side makes the concepts and lists the files needed (names, sizes, views). Placeholders cover the build meanwhile, so nothing waits on her drawings. She can change her mind about any piece.

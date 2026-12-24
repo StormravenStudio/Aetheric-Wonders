@@ -29,6 +29,7 @@ Asked for by the customer and agreed by the owner for the MVP. It replaces two r
 - Q: How do mages charge it? → A: The way the base mod's mana siphon works: they give some mana, keep some for themselves, and rest before giving more.
 - Q: Which psycasters can use the altar? → A: Any psycaster, whatever their meditation focus types.
 - Q: What does Mana storage add? (dev side) → A: It unlocks the base mod's aether reservoir. A reservoir built right beside the altar feeds it without conduits. Read in the base mod's code, not yet tried in the game: see [early-charging-notes.md](early-charging-notes.md).
+- Q: What style is the art, after mockup round 1? → A: Simple, as in RimWorld: a thick dark outline, flat colours, little shading and little detail. The portal is a ragged, uneven tear in space, black inside, with a bright white-gold edge and wispy trails (it replaces the blue-violet swirl). The altar is drawn at an angle with its side showing, so it looks solid. Its runes glow gold and are math symbols, clear at the front and indistinct towards the back. The crystals are chunky, with a few flat faces. Sizes and positions are settled once a mockup is approved.
 - **Still open with the customer:** what the early upgrades cost, and whether "stabilizing" means staying open longer. Until she answers, this spec uses the defaults she was offered: magicyte for the first upgrade with crystals only for the later ones, and staying open longer, which is step 2 of the build order.
 
 ## User Scenarios & Testing *(mandatory)*
