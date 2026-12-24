@@ -1,0 +1,300 @@
+# Feature Specification: Aether Portal (MVP)
+
+**Feature Branch**: `001-aether-portal`
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: The approved PRD, `docs/PRD.md` (approved by the customer on 2026-12-22), step 1 "MVP" in section 5.9. Every rule and number below comes from it unless it is listed under Assumptions as a decision we made. "The base mod" is A RimWorld of Magic: Aetheric. What we found by reading it is in [base-mod-notes.md](base-mod-notes.md).
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Step through and come home (Priority: P1)
+
+The player switches on a charged altar, sends a group through to a random spot on the planet, lets them explore, and brings them home with their loot before the portal back closes after three days.
+
+**Why this priority**: The trip is the feature. Everything else feeds it or complicates it.
+
+**Independent Test**: With an altar set to opened and fully charged by a test shortcut, run a complete round trip with a colonist, a slave and an animal carrying items.
+
+**Acceptance Scenarios**:
+
+1. **Given** an opened altar with a full charge, **When** any colonist who can walk to it is told to switch it on, **Then** the portal opens above the altar, the charge is used up, and a portal back appears at a random destination.
+2. **Given** an open portal, **When** the player sends a group of colonists, slaves and colony animals through, **Then** they all arrive beside the portal back, each with everything they wore, held and carried.
+3. **Given** travellers on the far side, **When** the player sends them back through while the portal is open, **Then** they arrive beside the altar with everything they carry, including loot picked up there.
+4. **Given** an open portal, **When** travellers go through, come back and go through again, **Then** each crossing works in both directions until the portal closes.
+5. **Given** a downed colonist on the far side, **When** another colonist carries them to the portal back, **Then** both arrive at home.
+6. **Given** a prisoner, guest, mechanoid, golem or vehicle, **When** the player tries to send it through, **Then** it can't be chosen, or the option says why not.
+7. **Given** a trip was made before, **When** the portal is opened again, **Then** the destination is picked anew.
+8. **Given** any destination the portal picks, **When** it is checked, **Then** it is unoccupied, is not water or impassable, and has a walkable route to the colony it was opened from.
+9. **Given** the group arrives, **When** the map is shown, **Then** it is the normal map for that place, with its usual plants, animals and ore, as if a caravan had stopped there.
+10. **Given** an altar that is open, **When** the player looks for a way to open a second portal, **Then** it isn't possible until the first has closed.
+
+---
+
+### User Story 2 - The clock runs out (Priority: P1)
+
+The time left is always visible. The player is warned when it runs low, can close the portal early, and anyone left behind walks home.
+
+**Why this priority**: The clock makes the trip exciting, and a stranded colonist must never be a lost one.
+
+**Independent Test**: Open a portal, leave travellers on the far side, let it close, then form a caravan with them.
+
+**Acceptance Scenarios**:
+
+1. **Given** a portal just opened with default options, **When** the player selects the altar or the portal back, **Then** both show the same time left, starting at three days.
+2. **Given** an open portal with travellers away, **When** the time left drops below the warning point, **Then** the player gets one warning that takes them to the travellers.
+3. **Given** travellers on the far side, **When** the time runs out, **Then** the portal closes at both ends, nobody is hurt, and the player is told who is stranded.
+4. **Given** stranded travellers, **When** the player forms a caravan with them, **Then** they can leave the map and travel home like any other caravan.
+5. **Given** an open portal, **When** the player chooses to close it early at home, **Then** they are asked to confirm, with the names of anyone still away, and it closes at once when they do.
+6. **Given** a trip in progress, **When** the game is saved and loaded, **Then** everyone is where they were, the portal is still open, and the time left is the same.
+7. **Given** a closed portal and nobody of the player's left on the far map, **When** time passes, **Then** the far map is removed like any abandoned map.
+8. **Given** a closed portal and stranded colonists, downed or not, still on the far map, **When** time passes, **Then** the map stays for as long as they are there.
+
+---
+
+### User Story 3 - Build the altar and tear the portal open (Priority: P2)
+
+After researching Aether engineering, the player builds a large stone altar and has mages channel on it, or psycasters meditate by it, until the portal opens for the first time.
+
+**Why this priority**: It is how a player gets the portal, but the trip can be built and tested without it.
+
+**Independent Test**: Research, build and open an altar from nothing, once with a mage and once with a psycaster.
+
+**Acceptance Scenarios**:
+
+1. **Given** Aether engineering is not researched, **When** the player opens the Architect menu, **Then** the altar isn't available. **When** it is researched, **Then** it is, with the base mod's other aether buildings.
+2. **Given** a newly built altar, **When** the player selects it, **Then** it says that it hasn't been opened yet, what is needed, and how far along that is.
+3. **Given** a newly built altar, **When** a mage channels on it, **Then** progress rises, and two mages together are faster than one.
+4. **Given** Royalty is active, **When** a psycaster meditates by the altar, **Then** progress rises too, and mages and psycasters can share the work.
+5. **Given** a colonist who is neither, **When** the player tries to have them channel, **Then** it isn't possible and the game says why.
+6. **Given** partial progress, **When** the channelling is interrupted, or the game is saved and loaded, **Then** the progress is kept.
+7. **Given** progress completes, **When** the portal tears open, **Then** the player is told, and this altar never needs a first opening again.
+8. **Given** a map that already has an altar, built or planned, **When** the player tries to place another there, **Then** it is refused with a reason.
+
+---
+
+### User Story 4 - Charge it with the colony's aether (Priority: P2)
+
+The altar connects to the base mod's aether conduits and fills from its pumps and reservoirs. A colony with better aether flow travels more often.
+
+**Why this priority**: It gives stored aether a real use and sets the rhythm of trips.
+
+**Independent Test**: Connect an altar to one pump, then to several pumps and a full reservoir, and compare how long a full charge takes.
+
+**Acceptance Scenarios**:
+
+1. **Given** an altar joined by conduits to a working pump, **When** time passes, **Then** its charge rises.
+2. **Given** normal aether flow and default options, **When** an empty altar charges, **Then** it is full after about five days.
+3. **Given** better flow (more pumps, or a stocked reservoir), **When** an empty altar charges, **Then** it is full sooner.
+4. **Given** a charging altar, **When** the player selects it, **Then** it shows the charge and an estimate of the time left at the present flow.
+5. **Given** an altar with no aether coming in, **When** the player selects it, **Then** it says so, and it keeps the charge it has.
+6. **Given** any kind of aether in the conduits, **When** it reaches the altar, **Then** it charges the altar equally well.
+7. **Given** an open portal, **When** aether is available, **Then** the altar doesn't charge until the portal has closed.
+8. **Given** the base mod's aether system is switched off, **When** the player selects a closed altar, **Then** it can't charge or open and says why. **When** a portal was already open, **Then** it keeps its normal time.
+9. **Given** a full altar, **When** aether is still flowing, **Then** it takes no more, and the rest goes to other buildings as usual.
+
+---
+
+### User Story 5 - Elementals slip through (Priority: P3)
+
+While a portal is open, hostile elementals may come through at home or away. The longer it has been open, the likelier it gets.
+
+**Why this priority**: The first encounter turns the open portal into a gamble. It needs the portal working first.
+
+**Independent Test**: Force the encounter at each end and fight it; separately, sample the odds at several ages of the portal.
+
+**Acceptance Scenarios**:
+
+1. **Given** an open portal, **When** the elemental encounter happens at home, **Then** hostile elementals appear at the altar, the player gets an alert that takes them there, and they attack.
+2. **Given** colonists on the far side, **When** it happens there, **Then** they appear at the portal back instead, with the same alert.
+3. **Given** two portals alike except for how long they have been open, **When** the odds are compared, **Then** the older one's are higher.
+4. **Given** a richer, stronger colony, **When** the encounter happens, **Then** it is stronger than for a new colony, and a new colony gets one it can reasonably beat.
+5. **Given** the portal closes, **When** time passes, **Then** no more come through, and those already here stay and fight.
+6. **Given** elementals are switched off in the options, **When** a portal is open, **Then** they never come through.
+7. **Given** Combat Extended is active, **When** the encounter happens, **Then** elementals can hurt and be hurt, and no errors appear.
+
+---
+
+### User Story 6 - Ghost thieves (Priority: P3)
+
+Cloaked ghosts slip in through the portal at home, grab materials and run for it. The player breaks their cloak, then hurts them until they drop the loot, or shuts the portal on them.
+
+**Why this priority**: The customer's second encounter. It proves that the shared encounter base carries more than a fight.
+
+**Independent Test**: Force the encounter in a colony with a stocked storeroom and try each way of stopping it.
+
+**Acceptance Scenarios**:
+
+1. **Given** an open portal and materials worth taking, **When** the ghost encounter happens, **Then** ghosts appear at the altar, the player is alerted, and each heads for a stack it may steal.
+2. **Given** a ghost choosing what to take, **When** it picks, **Then** it is always magical crafting material, gems, ore, leather, cloth, unrefined magicyte, gold or silver, and never a weapon, armour, scroll, book or anything a pawn wears or holds.
+3. **Given** a ghost with empty hands, **When** it picks something up, **Then** it turns back to the portal and is clearly slower than before.
+4. **Given** a cloaked ghost, **When** it is attacked in any way, **Then** it takes no damage.
+5. **Given** a cloaked ghost, **When** one of the base mod's aether silence grenades (either kind) goes off by it, or it enters the area of a working field suppressor, **Then** its cloak breaks for good.
+6. **Given** a cloaked ghost and a mage of the colony, **When** the player orders the mage to break its cloak, **Then** the mage does so from a distance, at a cost in mana.
+7. **Given** an uncloaked ghost, **When** it is attacked, **Then** it takes damage, is much tougher than a person, and looks different: solid blue and wrapped, not see-through purple.
+8. **Given** an uncloaked ghost with loot, **When** it has taken enough damage, **Then** it drops everything it carries where it stands, still usable.
+9. **Given** any ghost, **When** it is attacked, blocked or cornered, **Then** it never attacks.
+10. **Given** a ghost with loot, **When** it reaches the portal, **Then** it and the loot are gone, and the player is told what was taken.
+11. **Given** ghosts on the map, **When** the portal closes, **Then** they drop what they carry and fade away.
+12. **Given** nothing in the colony that they steal, **When** the encounter would happen, **Then** it doesn't.
+13. **Given** ghost thieves are switched off in the options, **When** a portal is open, **Then** they never come.
+14. **Given** a ghost with loot, **When** the game is saved and loaded, **Then** the ghost, its cloak and its loot are as they were.
+15. **Given** Combat Extended is active, **When** ghosts come, **Then** scenarios 4 to 8 still hold.
+
+---
+
+### User Story 7 - Make it safer (Priority: P4)
+
+The player upgrades the altar in three steps. Each costs more materials and aether crystals, shows on the altar, and makes both encounters rarer.
+
+**Why this priority**: It lets the player manage the risk, and matters only once there is a risk.
+
+**Independent Test**: Upgrade one altar through all three steps and compare the odds at each.
+
+**Acceptance Scenarios**:
+
+1. **Given** an altar, **When** the player orders the next upgrade and the materials are there, **Then** colonists bring them and do the work, and the altar gains one step.
+2. **Given** the three steps, **When** their costs are compared, **Then** each costs more materials and aether crystals than the one before.
+3. **Given** each step in turn, **When** the player looks at the altar, **Then** it shows visibly more glowing runes or crystals than the step before.
+4. **Given** each step in turn, **When** the odds of elementals and ghosts are compared, **Then** both are lower than at the step before.
+5. **Given** the third step, **When** many open portals are sampled, **Then** ghosts are really rare, but do still come.
+6. **Given** an altar at the third step, **When** the player looks for another upgrade, **Then** there is none.
+7. **Given** an upgraded altar, **When** the game is saved and loaded, **Then** its step is kept.
+
+---
+
+### User Story 8 - Set it to taste (Priority: P4)
+
+The player changes the cooldown, how long the portal stays open, and which encounters can happen.
+
+**Why this priority**: The customer asked for these, but the defaults are playable without them.
+
+**Independent Test**: Change each option, then check its effect in a running game.
+
+**Acceptance Scenarios**:
+
+1. **Given** the mod options, **When** the player opens them, **Then** there is a setting for the cooldown (five days by default), one for how long the portal stays open (three days by default), and a switch for each encounter (on by default).
+2. **Given** the cooldown is halved, **When** an altar charges at the same flow, **Then** it takes about half as long.
+3. **Given** the time open is changed, **When** the next portal opens, **Then** it uses the new time, and one that is already open keeps its own.
+4. **Given** changed options, **When** the game is restarted, **Then** they are kept, and a way back to the defaults is offered.
+
+### Edge Cases
+
+- **No valid destination** (a colony on an island or in orbit): the portal doesn't open, the altar says why, and the charge is kept.
+- **The altar is destroyed, deconstructed or taken off the map** while a portal is open: it counts as the portal closing. Travellers are stranded, not lost.
+- **The portal back is attacked:** it can't be damaged, moved or deconstructed.
+- **Someone is on the way to the portal when it closes:** they stay on the side they are on. No crossing is ever half done.
+- **Everyone is away:** the game doesn't end while colonists are on the far map or walking home, and the portal can't be closed from the far side.
+- **The colony is lost or abandoned** while travellers are away: they are stranded, and the far map and its people carry on.
+- **The arrival spot:** travellers and the portal back never appear in solid rock, deep water or a sealed room, and can always reach the map's edge.
+- **Animals:** those that can't be led can't be sent. Modded animals that belong to the colony can.
+- **A ghost cut off from the portal** by walls or doors: it finds another way or waits. It never attacks and never causes errors.
+- **A ghost's loot is dropped** when it is uncloaked and killed outright, or its pawn is removed in any other way.
+- **Aether is switched off with ghosts about:** grenades and suppressors stop working, but mages and closing the portal still stop them.
+- **Both encounters at once:** they don't start in the same moment, and neither breaks the other.
+- **Added to an existing save:** the altar can be built and used without starting a new game.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**The altar**
+
+- **FR-001**: The altar MUST need the base mod's Aether engineering research, and cost a large amount of stone, other materials and work.
+- **FR-002**: There MUST be at most one altar per map.
+- **FR-003**: A new altar MUST need a first opening, once, made by mages channelling on it or, with Royalty, psycasters meditating by it. Progress MUST add up and be kept.
+- **FR-004**: The altar MUST always show its state: not opened yet, charging, no aether coming in, ready, open, or unavailable, with the reason.
+
+**Charging**
+
+- **FR-005**: The altar MUST charge only with aether delivered by the base mod's own conduits, pumps and reservoirs, and accept every kind equally.
+- **FR-006**: A full charge MUST take about five days at normal flow by default, and less with better flow. It MUST show an estimate of the time left.
+- **FR-007**: Opening the portal MUST use the full charge. Charging MUST start again only when the portal closes.
+- **FR-008**: With the base mod's aether switched off, the altar MUST NOT charge or open, and MUST say why. An open portal MUST keep its normal time.
+
+**The trip**
+
+- **FR-009**: Any colonist able to reach the altar MUST be able to switch on a ready portal. Only one portal MUST be open at a time.
+- **FR-010**: The destination MUST be random for each trip, unoccupied, habitable, and connected by a walkable route to the home colony. It may be at any distance.
+- **FR-011**: The far map MUST be the normal one for its place, with the game's own rare extras.
+- **FR-012**: Colonists, slaves and colony animals MUST be able to cross both ways with everything they wear and carry, alone or as a group. Nobody else can be sent.
+- **FR-013**: Downed colonists MUST be able to be carried through.
+- **FR-014**: The portal back MUST stay open for three days by default. Both ends MUST show the time left, and one warning MUST be given when it runs low.
+- **FR-015**: The player MUST be able to close the portal early from home, after confirming.
+- **FR-016**: When a portal closes for any reason, everyone MUST stay unharmed on the side they are on, and be able to form a caravan and walk home.
+- **FR-017**: No crossing, closing, save or load may delete, duplicate or trap a pawn or item. The only exception is loot a ghost carries through the portal.
+
+**Encounters**
+
+- **FR-018**: Encounters MUST share one base that decides when one can happen, how likely it is, at which end, its alert, the player's choices if it has any, and whether it is switched on.
+- **FR-019**: Adding an encounter to that base MUST NOT need changes to the portal.
+- **FR-020**: Elementals MUST be hostile, able to appear at either end, likelier the longer the portal has been open, and scaled to the colony's strength.
+- **FR-021**: Ghost thieves MUST steal only the listed materials, never attack, move fast with empty hands and slower with loot, and leave through the portal.
+- **FR-022**: Cloaked ghosts MUST take no damage. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken.
+- **FR-023**: Uncloaked ghosts MUST be very tough and drop their loot after enough damage. If the portal closes first, they MUST drop it and fade away.
+- **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through, wispy purple against solid, wrapped blue.
+
+**Upgrades and options**
+
+- **FR-025**: The altar MUST have three upgrade steps, each costing more materials and aether crystals than the last, each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
+- **FR-026**: The mod options MUST cover the cooldown, the time open, and an on/off switch for each encounter.
+
+**Compatibility**
+
+- **FR-027**: The mod MUST NOT change, copy or patch the base mod or the mods it needs.
+- **FR-028**: Everything here MUST work with and without Combat Extended, and with no DLC.
+- **FR-029**: If an update to the base mod removes something we rely on, the affected part MUST switch itself off and say so, without breaking the game or stranding anyone for good.
+- **FR-030**: Everything the mod keeps track of MUST survive saving and loading.
+
+### Key Entities
+
+- **Portal altar**: The building at home. Has its first-opening progress, charge, and upgrade step (0 to 3).
+- **Trip**: One opening of the portal. Has the altar, the destination, when it opened, how long it lasts, and what has come through.
+- **Portal back**: The far end of a trip. Exists only while the trip lasts.
+- **Encounter**: One kind of thing that can happen while a portal is open. Has its odds, how age and upgrades change them, which ends it can happen at, its alert, and its on/off switch.
+- **Ghost thief**: Has its cloak (whole or broken) and its loot.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: In 200 sampled destinations, none is occupied, in water, impassable or without a walkable route home.
+- **SC-002**: In round trips with every allowed kind of traveller, 100% of pawns and items are accounted for, including when the game is saved and loaded before, during and after the trip.
+- **SC-003**: At normal flow and default options, a full charge takes between 4.5 and 5.5 days, and measurably less with twice the flow.
+- **SC-004**: Stranded travellers can always form a caravan and set out for home.
+- **SC-005**: Over a large sample, each upgrade step lowers how often each encounter happens, and an encounter that is switched off happens 0 times.
+- **SC-006**: Over a large sample, 100% of what ghosts steal is on the approved list, and cloaked ghosts take 0 damage.
+- **SC-007**: The game starts and plays through every scenario with no errors or warnings from this mod, with and without Combat Extended, and with and without the DLCs.
+- **SC-008**: A player who has never seen the mod can tell from the altar alone what it needs next.
+
+## Assumptions
+
+**Decisions the customer accepted with the PRD** (PRD section 9): one trip at a time and one altar per colony, the cooldown starts when the portal closes, the player can close it early, no prisoners, and a cut-off ghost drops its loot and fades.
+
+**Decisions we made, for the scenario review**
+
+- **How a mage breaks a cloak:** the player orders any colonist with the base mod's magic to do it. It is a short cast from a distance, costs some mana, and needs no spell to be learned.
+- **Ghosts come only to the home side.** There is nothing to steal on the far side but what travellers carry, and ghosts never take that.
+- **A broken cloak doesn't come back.**
+- **Several can channel at once** for the first opening, and mages and psycasters can mix.
+- **The low-time warning** comes when half a day is left.
+- **One altar per colony** is read as one per map. A player with two colonies can have two altars, but only one open portal.
+- **"Something special" on the far side** in the MVP is what the game itself puts on such maps now and then, such as ruins. We add nothing of our own yet.
+
+**Decisions we made, for the owner**
+
+- **Elementals:** we use the base mod's own. It has earth, fire, water and wind elementals in three strengths, with a hostile faction. We only refer to them, so none of its files or art are copied. PRD section 9 left this open.
+- **Release plan** (PRD section 9): still open. It doesn't affect the build.
+
+**Technical and balance**
+
+- **"Normal flow"** means one standard aether pump, in average surroundings, working only for the altar.
+- **The cooldown option** changes how much aether a full charge takes, so good flow always shortens it.
+- **The upgrades' aether crystals** are the base mod's mana crystals.
+- **Balance numbers** (costs, odds, toughness, how much an upgrade helps) are first guesses, kept where they are easy to change, and tuned in the playtest.
+- **Combat Extended:** the base mod says its own compatibility is unverified. We make sure our part works with it, but can't fix problems in the base mod itself.
+- **Art** starts as placeholders. The altar, portal and ghosts then go through mockups and art rounds with the customer.
+
+**Out of scope for this step** (PRD sections 3, 5.9 and 10): stabilizing with crystals, visions, raids, the tentacle, choosing a destination, travel between colonies, effects of the kind of aether, and sending mechanoids, golems, vehicles, prisoners or guests.
