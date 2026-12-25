@@ -27,7 +27,6 @@ Feature: Aetheric Wonders loads cleanly
     Then no Harmony patch of Aetheric Wonders is on a method of the base mod or the mods it needs
 
   # Phase 3 (US1)
-  @wip
   Scenario: phase 3 - the altar, the portal back and the far site exist as defs
     Then def "AW_PortalAltar" exists
     And def "AW_PortalBack" exists

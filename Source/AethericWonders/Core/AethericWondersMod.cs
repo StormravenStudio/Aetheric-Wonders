@@ -22,9 +22,14 @@ namespace AethericWonders
         {
             foreach (Type type in AccessTools.GetTypesFromAssembly(typeof(AethericWondersMod).Assembly))
             {
+                // Only patch classes: Harmony would take a method named Cleanup, Prepare or
+                // TargetMethod on any other type for a part of a patch.
+                if (!type.IsDefined(typeof(HarmonyPatch), false))
+                {
+                    continue;
+                }
                 try
                 {
-                    // Does nothing for a type without Harmony attributes.
                     harmony.CreateClassProcessor(type).Patch();
                 }
                 catch (Exception ex)

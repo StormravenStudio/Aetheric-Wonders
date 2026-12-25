@@ -34,7 +34,7 @@ namespace AethericWonders.Steps
             });
         }
 
-        [Given("a fully charged portal altar stands at ({int}, {int})")]
+        [Given(@"a fully charged portal altar stands at \({int}, {int}\)")]
         public Task ChargedAltar(PickleContext ctx, int x, int z)
         {
             return OnMain(() =>
@@ -44,7 +44,7 @@ namespace AethericWonders.Steps
             });
         }
 
-        [Given("an opened portal altar stands at ({int}, {int})")]
+        [Given(@"an opened portal altar stands at \({int}, {int}\)")]
         public Task OpenedAltar(PickleContext ctx, int x, int z)
         {
             return OnMain(() => { PlaceAltar(ctx, TestState.Of(ctx).Home(ctx), new IntVec3(x, 0, z)); });
@@ -95,7 +95,7 @@ namespace AethericWonders.Steps
             return altar;
         }
 
-        [Given("a {word} named {string} stands at ({int}, {int})")]
+        [Given(@"a {word} named {string} stands at \({int}, {int}\)")]
         public Task PawnStands(PickleContext ctx, string kind, string name, int x, int z)
         {
             return OnMain(() =>
