@@ -3,6 +3,23 @@
 
   <AW_PortalClosed>The aether portal is closed.</AW_PortalClosed>
 
+  <AW_OneAltarPerMap>There can be only one aether portal altar here.</AW_OneAltarPerMap>
+
+  <AW_AltarNotOpened>Not torn open yet. First opening: {0} done.</AW_AltarNotOpened>
+  <AW_AltarNeedsMages>Needs mages to channel mana into it.</AW_AltarNeedsMages>
+  <AW_AltarNeedsMagesOrPsycasters>Needs mages to channel mana into it, or psycasters to meditate by it.</AW_AltarNeedsMagesOrPsycasters>
+  <AW_TornOpenLabel>Aether portal torn open</AW_TornOpenLabel>
+  <AW_TornOpenText>The aether portal has torn open in the altar for the first time. It is charged and can be switched on. This altar never needs a first opening again.</AW_TornOpenText>
+
+  <AW_Channel>Channel mana into the aether portal altar</AW_Channel>
+  <AW_CannotChannel>Cannot channel into the aether portal altar: {0}</AW_CannotChannel>
+  <AW_CannotChannel_Neither>Only mages can channel mana into it.</AW_CannotChannel_Neither>
+  <AW_CannotChannel_NeitherRoyalty>Only mages can channel mana into it, and only psycasters can meditate by it.</AW_CannotChannel_NeitherRoyalty>
+  <AW_CannotChannel_NotFullMana>Their mana is not full.</AW_CannotChannel_NotFullMana>
+  <AW_Meditate>Meditate at the aether portal altar</AW_Meditate>
+  <AW_CannotMeditate>Cannot meditate at the aether portal altar: {0}</AW_CannotMeditate>
+  <AW_CannotMeditate_NotNow>Too tired, hungry or hurt to meditate.</AW_CannotMeditate_NotNow>
+
   <AW_SwitchOn>Switch on the aether portal</AW_SwitchOn>
   <AW_CannotSwitchOn>Cannot switch on the aether portal: {0}</AW_CannotSwitchOn>
   <AW_CannotSwitchOn_Open>It is already open.</AW_CannotSwitchOn_Open>

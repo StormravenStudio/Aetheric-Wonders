@@ -7,4 +7,21 @@
     <reportString>switching on the aether portal.</reportString>
   </JobDef>
 
+  <!-- A mage gives mana until only the share they keep is left. -->
+  <JobDef>
+    <defName>AW_ChannelMana</defName>
+    <driverClass>AethericWonders.JobDriver_ChannelMana</driverClass>
+    <reportString>channelling mana into the portal altar.</reportString>
+  </JobDef>
+
+  <!-- A psycaster ordered to meditate at the altar. One session lasts joyDuration ticks. -->
+  <JobDef>
+    <defName>AW_MeditateAtAltar</defName>
+    <driverClass>AethericWonders.JobDriver_MeditateAtAltar</driverClass>
+    <reportString>meditating at the portal altar.</reportString>
+    <joyDuration>10000</joyDuration>
+    <joyKind>Meditative</joyKind>
+    <isCrawlingIfDowned>false</isCrawlingIfDowned>
+  </JobDef>
+
 </Defs>

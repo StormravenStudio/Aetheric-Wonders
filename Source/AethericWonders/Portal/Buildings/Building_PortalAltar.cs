@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
@@ -21,16 +22,27 @@ namespace AethericWonders
     /// (specs/001-aether-portal/data-model.md, Portal altar).</summary>
     public class Building_PortalAltar : Building_PortalEnd
     {
-        private bool opened;
-        private float charge;
+        /// <summary>How often meditating psycasters are counted.</summary>
+        private const int MeditationInterval = 60;
 
-        /// <summary>When something last added to the charge.</summary>
-        private int lastIncomeTick = -GenDate.TicksPerDay;
+        private bool opened;
+        private AltarCharge store;
+
+        private bool magesMayCharge = true;
+        private float manaToKeep = -1f;
 
         /// <summary>The last attempt to open found nowhere to go.</summary>
         private bool noDestination;
 
+        public Building_PortalAltar()
+        {
+            store = new AltarCharge(this);
+        }
+
         public PortalAltarExtension Numbers => def.GetModExtension<PortalAltarExtension>() ?? new PortalAltarExtension();
+
+        /// <summary>The painted stone keeps its own colours, whatever blocks it is built from.</summary>
+        public override Color DrawColor => Color.white;
 
         /// <summary>The portal has torn open for the first time.</summary>
         public bool Opened
@@ -42,15 +54,57 @@ namespace AethericWonders
         /// <summary>Units of aether held, never more than a full charge.</summary>
         public float Charge
         {
-            get => Mathf.Min(charge, FullCharge);
-            set => charge = Mathf.Clamp(value, 0f, FullCharge);
+            get => store.Charge;
+            set => store.Charge = value;
         }
 
         /// <summary>Follows the cooldown option.</summary>
-        public float FullCharge => Numbers.fullChargeUnits
-            * AethericWondersMod.Settings.cooldownDays / AethericWondersSettings.DefaultCooldownDays;
+        public float FullCharge => store.FullCharge;
 
-        public bool Full => charge >= FullCharge;
+        public bool Full => store.Full;
+
+        /// <summary>Units of the first opening done so far.</summary>
+        public float OpeningProgress
+        {
+            get => store.OpeningProgress;
+            set => store.OpeningProgress = value;
+        }
+
+        public float OpeningUnits => store.OpeningUnits;
+
+        /// <summary>The bar being filled now, from 0 to 1: the first opening, then the charge.</summary>
+        public float BarFraction => opened ? Charge / FullCharge : OpeningProgress / OpeningUnits;
+
+        /// <summary>Whether mages go to the altar by themselves.</summary>
+        public bool MagesMayCharge
+        {
+            get => magesMayCharge;
+            set => magesMayCharge = value;
+        }
+
+        /// <summary>The share of their mana that mages keep, 0 to 0.9.</summary>
+        public float ManaToKeep
+        {
+            get => manaToKeep < 0f ? Numbers.defaultManaToKeep : manaToKeep;
+            set => manaToKeep = Mathf.Clamp(value, 0f, 0.9f);
+        }
+
+        /// <summary>Whether mages and psycasters can add something now.</summary>
+        public bool WantsWork
+        {
+            get
+            {
+                AltarState state = State;
+                return state == AltarState.NotOpened || state == AltarState.Charging
+                    || state == AltarState.NothingChargingIt;
+            }
+        }
+
+        /// <summary>Takes what fits and says how much that was.</summary>
+        public float AddCharge(float units, ChargeSource source) => store.Add(units, source);
+
+        /// <summary>Completes the first opening at once.</summary>
+        public void TearOpen() => store.TearOpen();
 
         public AltarState State
         {
@@ -73,7 +127,7 @@ namespace AethericWonders
                 {
                     return AltarState.Ready;
                 }
-                return Find.TickManager.TicksGame - lastIncomeTick <= GenDate.TicksPerHour
+                return store.CameInWithinTheHour
                     ? AltarState.Charging
                     : AltarState.NothingChargingIt;
             }
@@ -115,8 +169,38 @@ namespace AethericWonders
 
         public void Notify_PortalOpened()
         {
-            charge = 0f;
+            store.Empty();
             noDestination = false;
+        }
+
+        protected override void Tick()
+        {
+            base.Tick();
+            if (Spawned && this.IsHashIntervalTick(MeditationInterval))
+            {
+                CountMeditation();
+            }
+        }
+
+        /// <summary>Every psylinked pawn meditating nearby counts, however they came to it and
+        /// whatever their focus types.</summary>
+        private void CountMeditation()
+        {
+            CellRect rect = this.OccupiedRect();
+            float radius = Numbers.meditationRadius;
+            int meditating = 0;
+            foreach (Pawn pawn in Map.mapPawns.AllPawnsSpawned)
+            {
+                if (pawn.HasPsylink && pawn.psychicEntropy.IsCurrentlyMeditating
+                    && rect.ClosestCellTo(pawn.Position).DistanceTo(pawn.Position) <= radius)
+                {
+                    meditating++;
+                }
+            }
+            if (meditating > 0)
+            {
+                AddCharge(meditating * Numbers.unitsPerMeditationTick * MeditationInterval, ChargeSource.Psycasters);
+            }
         }
 
         public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
@@ -187,6 +271,10 @@ namespace AethericWonders
             {
                 yield break;
             }
+            foreach (FloatMenuOption option in ChargingOptions(selPawn))
+            {
+                yield return option;
+            }
             AcceptanceReport report = CanSwitchOn;
             if (report.Accepted && !selPawn.CanReach(this, PathEndMode.Touch, Danger.Deadly))
             {
@@ -205,6 +293,76 @@ namespace AethericWonders
             }), selPawn, this);
         }
 
+        /// <summary>The orders to channel and to meditate. Whoever can do neither gets a disabled
+        /// option that says why.</summary>
+        private IEnumerable<FloatMenuOption> ChargingOptions(Pawn pawn)
+        {
+            if (!WantsWork)
+            {
+                yield break;
+            }
+            bool mage = BaseMod.Bridge.HasMana(pawn);
+            bool psycaster = pawn.HasPsylink;
+            if (!mage && !psycaster)
+            {
+                yield return Disabled("AW_CannotChannel",
+                    ModsConfig.RoyaltyActive ? "AW_CannotChannel_NeitherRoyalty" : "AW_CannotChannel_Neither");
+                yield break;
+            }
+            if (mage)
+            {
+                if (!JobDriver_ChannelMana.HasFullMana(pawn))
+                {
+                    yield return Disabled("AW_CannotChannel", "AW_CannotChannel_NotFullMana");
+                }
+                else if (!ChargingSpot.TryFind(pawn, this, Danger.Deadly, out IntVec3 spot))
+                {
+                    yield return Disabled("AW_CannotChannel", "NoPath");
+                }
+                else
+                {
+                    yield return Order("AW_Channel", pawn,
+                        () => JobMaker.MakeJob(AethericWondersDefOf.AW_ChannelMana, this, spot));
+                }
+            }
+            if (psycaster)
+            {
+                if (!MeditationUtility.CanMeditateNow(pawn))
+                {
+                    yield return Disabled("AW_CannotMeditate", "AW_CannotMeditate_NotNow");
+                }
+                else if (!ChargingSpot.TryFind(pawn, this, Danger.Deadly, out IntVec3 spot))
+                {
+                    yield return Disabled("AW_CannotMeditate", "NoPath");
+                }
+                else
+                {
+                    yield return Order("AW_Meditate", pawn, () =>
+                    {
+                        Job job = JobMaker.MakeJob(AethericWondersDefOf.AW_MeditateAtAltar, spot, null, this);
+                        // Ordered, so it doesn't end when the pawn has had enough joy.
+                        job.ignoreJoyTimeAssignment = true;
+                        return job;
+                    });
+                }
+            }
+        }
+
+        private static FloatMenuOption Disabled(string key, string reasonKey)
+        {
+            return new FloatMenuOption(key.Translate(reasonKey.Translate()), null);
+        }
+
+        private FloatMenuOption Order(string key, Pawn pawn, Func<Job> makeJob)
+        {
+            return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption(key.Translate(), () =>
+            {
+                Job job = makeJob();
+                job.playerForced = true;
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            }), pawn, this);
+        }
+
         public override string GetInspectString()
         {
             List<string> lines = new List<string>();
@@ -213,7 +371,14 @@ namespace AethericWonders
             {
                 lines.Add(own);
             }
-            if (State != AltarState.Open)
+            if (State == AltarState.NotOpened)
+            {
+                lines.Add("AW_AltarNotOpened".Translate(BarFraction.ToStringPercent("F0")));
+                lines.Add(ModsConfig.RoyaltyActive
+                    ? "AW_AltarNeedsMagesOrPsycasters".Translate()
+                    : "AW_AltarNeedsMages".Translate());
+            }
+            else if (State != AltarState.Open)
             {
                 AcceptanceReport report = CanSwitchOn;
                 if (!report.Accepted)
@@ -232,9 +397,14 @@ namespace AethericWonders
         {
             base.ExposeData();
             Scribe_Values.Look(ref opened, "opened");
-            Scribe_Values.Look(ref charge, "charge");
-            Scribe_Values.Look(ref lastIncomeTick, "lastIncomeTick", -GenDate.TicksPerDay);
+            Scribe_Deep.Look(ref store, "store", this);
+            Scribe_Values.Look(ref magesMayCharge, "magesMayCharge", true);
+            Scribe_Values.Look(ref manaToKeep, "manaToKeep", -1f);
             Scribe_Values.Look(ref noDestination, "noDestination");
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                store ??= new AltarCharge(this);
+            }
         }
 
         private static AcceptanceReport Refuse(string key)

@@ -69,15 +69,15 @@ namespace AethericWonders.Steps
             await FinishLongEvents(ctx);
         }
 
-        /// <summary>Finished and opened, with no charge. Replaces an altar already there.</summary>
-        private static Building_PortalAltar PlaceAltar(PickleContext ctx, Map map, IntVec3 cell)
+        internal static ThingDef AltarDef => DefDatabase<ThingDef>.GetNamed("AW_PortalAltar");
+
+        /// <summary>The stone the test altars are built from.</summary>
+        internal static ThingDef AltarStuff => DefDatabase<ThingDef>.GetNamed("BlocksGranite");
+
+        /// <summary>Removes what stands where an altar is to go.</summary>
+        internal static void ClearForAltar(Map map, IntVec3 cell)
         {
-            foreach (Building_PortalAltar old in cell.GetThingList(map).OfType<Building_PortalAltar>().ToList())
-            {
-                old.Destroy();
-            }
-            ThingDef def = DefDatabase<ThingDef>.GetNamed("AW_PortalAltar");
-            CellRect rect = GenAdj.OccupiedRect(cell, Rot4.North, def.size);
+            CellRect rect = GenAdj.OccupiedRect(cell, Rot4.North, AltarDef.size);
             foreach (IntVec3 c in rect.ExpandedBy(2))
             {
                 foreach (Thing thing in c.GetThingList(map).ToList())
@@ -88,10 +88,17 @@ namespace AethericWonders.Steps
                     }
                 }
             }
-            Building_PortalAltar altar = (Building_PortalAltar)ThingMaker.MakeThing(def);
+        }
+
+        /// <summary>Finished, with no charge; opened unless asked otherwise. Replaces an altar
+        /// already there.</summary>
+        internal static Building_PortalAltar PlaceAltar(PickleContext ctx, Map map, IntVec3 cell, bool opened = true)
+        {
+            ClearForAltar(map, cell);
+            Building_PortalAltar altar = (Building_PortalAltar)ThingMaker.MakeThing(AltarDef, AltarStuff);
             altar.SetFaction(Faction.OfPlayer);
             GenSpawn.Spawn(altar, cell, map, Rot4.North);
-            altar.Opened = true;
+            altar.Opened = opened;
             return altar;
         }
 

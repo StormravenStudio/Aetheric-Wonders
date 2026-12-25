@@ -11,6 +11,8 @@ namespace AethericWonders
         public static ThingDef AW_PortalBack;
         public static WorldObjectDef AW_PortalDestination;
         public static JobDef AW_SwitchOnPortal;
+        public static JobDef AW_ChannelMana;
+        public static JobDef AW_MeditateAtAltar;
 
         static AethericWondersDefOf()
         {

@@ -17,7 +17,7 @@ namespace AethericWonders
             allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void FinishOpening()
         {
-            WithAltarUnderMouse(altar => altar.Opened = true);
+            WithAltarUnderMouse(altar => altar.TearOpen());
         }
 
         [DebugAction(Category, "Portal: fill the charge", actionType = DebugActionType.ToolMap,

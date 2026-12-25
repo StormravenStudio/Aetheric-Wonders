@@ -85,11 +85,11 @@
 
 **Independent Test**: Open one altar with a mage and one with a psycaster, from nothing.
 
-- [ ] T030 [US3] Set the altar's research, menu, cost and work in `Defs/Portal/Buildings_Portal.xml`, and create `Main/Portal/Buildings/PlaceWorker_OneAltarPerMap.cs`, counting blueprints and frames
-- [ ] T031 [US3] Create `Main/Portal/Charging/AltarCharge.cs`: the one place that adds progress or charge, by source, with hourly income (`data-model.md`, `Portal altar.openingProgress`, `Portal altar.charge`). A full opening also fills the first charge (research R6)
-- [ ] T032 [US3] Create the mages' job in `Main/Portal/Charging/JobDriver_ChannelMana.cs` and `WorkGiver_ChannelMana.cs`, with Defs in `Defs/Portal/Jobs_Portal.xml` and `Defs/Portal/WorkGivers_Portal.xml`: starts at full mana, stops at the share they keep (`data-model.md`, `Portal altar.manaToKeep`, `Portal altar.magesMayCharge`)
-- [ ] T033 [US3] Create `Main/Portal/Charging/JobDriver_MeditateAtAltar.cs`, count any psylinked pawn meditating nearby, add the meditation focus only with Royalty, and give everyone else a disabled option with the reason
-- [ ] T034 [US3] Add the inspect text for an unopened altar, the letter at the opening, and the steps for US3 in `Pickle/Steps/`. Lead: run `us3-*.feature`, with and without Royalty
+- [x] T030 [US3] Set the altar's research, menu, cost and work in `Defs/Portal/Buildings_Portal.xml`, and create `Main/Portal/Buildings/PlaceWorker_OneAltarPerMap.cs`, counting blueprints and frames
+- [x] T031 [US3] Create `Main/Portal/Charging/AltarCharge.cs`: the one place that adds progress or charge, by source, with hourly income (`data-model.md`, `Portal altar.openingProgress`, `Portal altar.charge`). A full opening also fills the first charge (research R6)
+- [x] T032 [US3] Create the mages' job in `Main/Portal/Charging/JobDriver_ChannelMana.cs` and `WorkGiver_ChannelMana.cs`, with Defs in `Defs/Portal/Jobs_Portal.xml` and `Defs/Portal/WorkGivers_Portal.xml`: starts at full mana, stops at the share they keep (`data-model.md`, `Portal altar.manaToKeep`, `Portal altar.magesMayCharge`)
+- [x] T033 [US3] Create `Main/Portal/Charging/JobDriver_MeditateAtAltar.cs`, count any psylinked pawn meditating nearby, add the meditation focus only with Royalty, and give everyone else a disabled option with the reason
+- [x] T034 [US3] Add the inspect text for an unopened altar, the letter at the opening, and the steps for US3 in `Pickle/Steps/`. Lead: run `us3-*.feature`, with and without Royalty (not run yet)
 
 ---
 

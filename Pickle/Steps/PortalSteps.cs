@@ -113,8 +113,15 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
-                ctx.Require(altar.Opened, "progress of the first opening is not built yet (T031)");
-                altar.Charge = percent >= 100 ? altar.FullCharge : altar.FullCharge * percent / 100f;
+                float share = percent >= 100 ? 1f : percent / 100f;
+                if (altar.Opened)
+                {
+                    altar.Charge = altar.FullCharge * share;
+                }
+                else
+                {
+                    altar.OpeningProgress = altar.OpeningUnits * share;
+                }
             });
         }
 
@@ -123,9 +130,7 @@ namespace AethericWonders.Steps
         {
             return OnMain(() =>
             {
-                Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
-                ctx.Require(altar.Opened, "progress of the first opening is not built yet (T031)");
-                float percent = altar.Charge / altar.FullCharge * 100f;
+                float percent = TestState.Of(ctx).Altar(ctx).BarFraction * 100f;
                 ctx.Assert(percent >= low - 0.5f && percent <= high + 0.5f, $"the altar's progress is {percent} percent");
             });
         }

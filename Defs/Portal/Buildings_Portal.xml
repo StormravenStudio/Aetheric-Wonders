@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- The colony's end of the portal. Research, menu, cost and work come with T030. -->
+  <!-- The colony's end of the portal. -->
   <ThingDef ParentName="BuildingBase">
     <defName>AW_PortalAltar</defName>
     <label>aether portal altar</label>
@@ -19,11 +19,45 @@
     <tickerType>Normal</tickerType>
     <drawerType>MapMeshAndRealTime</drawerType>
     <selectable>true</selectable>
+    <designationCategory>TM_RWoM</designationCategory>
+    <researchPrerequisites>
+      <li>TM_MagicCircle</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>AethericWonders.PlaceWorker_OneAltarPerMap</li>
+    </placeWorkers>
+    <!-- 400 blocks of any stone, 100 unrefined magicyte, 75 silver. -->
+    <stuffCategories>
+      <li>Stony</li>
+    </stuffCategories>
+    <costStuffCount>400</costStuffCount>
+    <costList>
+      <RawMagicyte>100</RawMagicyte>
+      <Silver>75</Silver>
+    </costList>
     <statBases>
       <MaxHitPoints>1500</MaxHitPoints>
       <Flammability>0</Flammability>
       <Beauty>10</Beauty>
+      <!-- Stone blocks multiply the work by about 6: this comes to about 24,000. -->
+      <WorkToBuild>4000</WorkToBuild>
+      <MeditationFocusStrength MayRequire="Ludeon.RimWorld.Royalty">0.22</MeditationFocusStrength>
     </statBases>
+    <comps>
+      <!-- With Royalty, psycasters choose the altar by themselves when it suits them. Any
+           psycaster's meditation counts, whatever this list says. -->
+      <li Class="CompProperties_MeditationFocus" MayRequire="Ludeon.RimWorld.Royalty">
+        <statDef>MeditationFocusStrength</statDef>
+        <focusTypes>
+          <li>Minimal</li>
+          <li>Artistic</li>
+          <li>Natural</li>
+          <li>Morbid</li>
+          <li>Dignified</li>
+          <li>Flame</li>
+        </focusTypes>
+      </li>
+    </comps>
     <modExtensions>
       <!-- Balance numbers (specs/001-aether-portal/data-model.md, Numbers for balancing). -->
       <li Class="AethericWonders.PortalAltarExtension">

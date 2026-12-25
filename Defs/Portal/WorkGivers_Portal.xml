@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Mages charge the altar by themselves, as part of the base mod's magic work. Not orderable
+       here: the altar has its own right-click option, which also says why when it can't be done. -->
+  <WorkGiverDef>
+    <defName>AW_ChannelMana</defName>
+    <label>channel mana into the portal altar</label>
+    <giverClass>AethericWonders.WorkGiver_ChannelMana</giverClass>
+    <workType>TM_Magic</workType>
+    <priorityInType>90</priorityInType>
+    <verb>channel mana into</verb>
+    <gerund>channelling mana into</gerund>
+    <directOrderable>false</directOrderable>
+    <canBeDoneByMechs>false</canBeDoneByMechs>
+  </WorkGiverDef>
+
+</Defs>
