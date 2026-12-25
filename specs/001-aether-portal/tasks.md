@@ -173,6 +173,8 @@ Run 2026-12-25: us7 12 of 12, us2 32 of 32 (its altar-loss step changed), loads-
 - [x] T058 [US8] Build the settings window in `Main/Core/AethericWondersSettings.cs`: both times, the "Charge from pumps and pipes" slider with its tooltip (FR-026: scales only the pipe intake; the time left and altar texts follow), one switch per `EncounterDef` found, back to defaults (`data-model.md`, Mod settings)
 - [x] T059 [US8] Add the steps for US8 in `Pickle/Steps/`. Lead: run `us8-*.feature`
 
+Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
+
 ---
 
 ## Phase 11: Art, compatibility and polish
