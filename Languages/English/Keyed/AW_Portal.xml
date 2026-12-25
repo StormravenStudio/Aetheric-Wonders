@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <AW_PortalClosed>The aether portal is closed.</AW_PortalClosed>
+
+  <AW_CannotSend_Dead>The dead cannot go through.</AW_CannotSend_Dead>
+  <AW_CannotSend_NotOwnPeople>Only your own people can go through.</AW_CannotSend_NotOwnPeople>
+  <AW_CannotSend_NotColonyAnimal>Only your colony's animals can go through.</AW_CannotSend_NotColonyAnimal>
+  <AW_CannotSend_Machine>Too unstable for machines.</AW_CannotSend_Machine>
+  <AW_CannotSend_CannotBeLed>This animal cannot be led through.</AW_CannotSend_CannotBeLed>
+  <AW_CannotSend_MentalState>Cannot be led through in this state of mind.</AW_CannotSend_MentalState>
+
+</LanguageData>

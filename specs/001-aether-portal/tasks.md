@@ -44,11 +44,11 @@
 
 **Independent Test**: With an altar set to opened and full by a debug action, a colonist, a slave and an animal go there and back with what they carry.
 
-- [ ] T011 [US1] Create `Main/Portal/Trip/PortalTrip.cs` and `GameComponent_Portal.cs`: one open trip, saved fields and lifecycle as in `data-model.md` (`Trip.openedTick`, `Trip.closesTick`, `Trip.warned`, `Trip.lastEncounterTick`), and a check every 250 ticks that the altar and both maps still exist
-- [ ] T012 [P] [US1] Create `Main/Portal/Trip/DestinationFinder.cs` for the tile and the arrival spot (research R3), with a method that samples many tiles for SC-001
-- [ ] T013 [P] [US1] Create `Main/Portal/Trip/PortalDestination.cs` and `Defs/Portal/WorldObjects_Portal.xml` (research R2; `data-model.md`, `Destination.tripOpen`): keeps the map while the trip is open
-- [ ] T014 [P] [US1] Create `Main/Portal/Trip/TravellerRules.cs`, with a reason for every refusal (`data-model.md`, Who can travel)
-- [ ] T015 [US1] Create `Main/Portal/Buildings/Building_PortalEnd.cs` (shared `MapPortal` base) and `Building_PortalBack.cs`: the overrides in research R1, the unload flag cleared on the far side, late deliveries kept on their own side
+- [x] T011 [US1] Create `Main/Portal/Trip/PortalTrip.cs` and `GameComponent_Portal.cs`: one open trip, saved fields and lifecycle as in `data-model.md` (`Trip.openedTick`, `Trip.closesTick`, `Trip.warned`, `Trip.lastEncounterTick`), and a check every 250 ticks that the altar and both maps still exist
+- [x] T012 [P] [US1] Create `Main/Portal/Trip/DestinationFinder.cs` for the tile and the arrival spot (research R3), with a method that samples many tiles for SC-001
+- [x] T013 [P] [US1] Create `Main/Portal/Trip/PortalDestination.cs` and `Defs/Portal/WorldObjects_Portal.xml` (research R2; `data-model.md`, `Destination.tripOpen`): keeps the map while the trip is open
+- [x] T014 [P] [US1] Create `Main/Portal/Trip/TravellerRules.cs`, with a reason for every refusal (`data-model.md`, Who can travel)
+- [x] T015 [US1] Create `Main/Portal/Buildings/Building_PortalEnd.cs` (shared `MapPortal` base) and `Building_PortalBack.cs`: the overrides in research R1, the unload flag cleared on the far side, late deliveries kept on their own side
 - [ ] T016 [US1] Create `Main/Portal/Buildings/Building_PortalAltar.cs`: saved `opened` and `charge` (`data-model.md`, `Portal altar.opened`, `Portal altar.charge`), states, and closing the trip when it leaves the map
 - [ ] T017 [US1] Create `Defs/Portal/Buildings_Portal.xml` with both buildings, placeholder textures in `Textures/AethericWonders/Portal/`, and labels that never say just "portal"
 - [ ] T018 [US1] Implement opening in `GameComponent_Portal.cs`: long event, map, portal back, charge used, letter with the land and temperature, everything undone if a part fails, a reason when there is no destination
