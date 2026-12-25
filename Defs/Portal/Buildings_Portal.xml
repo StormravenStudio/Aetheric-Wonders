@@ -67,6 +67,7 @@
       <texPath>AethericWonders/Portal/PortalBack</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2.97, 2.70)</drawSize>
+      <shaderType>Transparent</shaderType>
     </graphicData>
     <size>(2,2)</size>
     <rotatable>false</rotatable>
