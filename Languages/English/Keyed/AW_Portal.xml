@@ -8,6 +8,26 @@
   <AW_AltarNotOpened>Not torn open yet. First opening: {0} done.</AW_AltarNotOpened>
   <AW_AltarNeedsMages>Needs mages to channel mana into it.</AW_AltarNeedsMages>
   <AW_AltarNeedsMagesOrPsycasters>Needs mages to channel mana into it, or psycasters to meditate by it.</AW_AltarNeedsMagesOrPsycasters>
+  <AW_AltarState_Charging>State: charging</AW_AltarState_Charging>
+  <AW_AltarState_NothingChargingIt>State: nothing is charging it</AW_AltarState_NothingChargingIt>
+  <AW_AltarState_Ready>State: ready</AW_AltarState_Ready>
+  <AW_AltarState_Open>State: open</AW_AltarState_Open>
+  <AW_AltarState_Unavailable>State: unavailable</AW_AltarState_Unavailable>
+  <AW_AltarCharge>Charge: {0}</AW_AltarCharge>
+  <AW_AltarTimeLeft>Full in about {0} at the present flow.</AW_AltarTimeLeft>
+  <AW_ChargeWay_Mages>Charge it: mages channel mana into it.</AW_ChargeWay_Mages>
+  <AW_ChargeWay_MagesOrPsycasters>Charge it: mages channel mana into it, or psycasters meditate by it.</AW_ChargeWay_MagesOrPsycasters>
+  <AW_ChargeWay_Psycasters>Charge it: psycasters meditate by it.</AW_ChargeWay_Psycasters>
+  <AW_ChargeWay_Pipes>Also: aether pumps joined by conduits, or an aether reservoir touching it or joined by conduits.</AW_ChargeWay_Pipes>
+  <AW_ChargeWay_Reservoir>A reservoir left alone passes its store on once. By hand: set it to Siphon &amp; Capture to fill, then back to Auto-Buffer.</AW_ChargeWay_Reservoir>
+  <AW_AltarNotWorking_Aether>Not working with this version of A RimWorld of Magic: pipes and reservoirs.</AW_AltarNotWorking_Aether>
+  <AW_AltarNotWorking_Mana>Not working with this version of A RimWorld of Magic: mages and their mana.</AW_AltarNotWorking_Mana>
+
+  <AW_MagesCharge>Mages charge it</AW_MagesCharge>
+  <AW_MagesChargeDesc>Whether mages with full mana come by themselves to channel into the altar. You can still order one to.</AW_MagesChargeDesc>
+  <AW_ManaKept>Mages keep {0}</AW_ManaKept>
+  <AW_ManaKeptDesc>The share of their mana that mages keep when they channel into the altar.</AW_ManaKeptDesc>
+
   <AW_TornOpenLabel>Aether portal torn open</AW_TornOpenLabel>
   <AW_TornOpenText>The aether portal has torn open in the altar for the first time. It is charged and can be switched on. This altar never needs a first opening again.</AW_TornOpenText>
 
@@ -24,7 +44,7 @@
   <AW_CannotSwitchOn>Cannot switch on the aether portal: {0}</AW_CannotSwitchOn>
   <AW_CannotSwitchOn_Open>It is already open.</AW_CannotSwitchOn_Open>
   <AW_CannotSwitchOn_AetherOff>Aether is switched off.</AW_CannotSwitchOn_AetherOff>
-  <AW_CannotSwitchOn_NoLink>The link to A RimWorld of Magic is missing.</AW_CannotSwitchOn_NoLink>
+  <AW_CannotSwitchOn_NoLink>The altar can't work with this version of A RimWorld of Magic: the link to it is missing.</AW_CannotSwitchOn_NoLink>
   <AW_CannotSwitchOn_NotOpened>The altar has not torn open for the first time yet.</AW_CannotSwitchOn_NotOpened>
   <AW_CannotSwitchOn_NotFull>The altar is not fully charged.</AW_CannotSwitchOn_NotFull>
   <AW_CannotSwitchOn_OtherOpen>Another aether portal is open.</AW_CannotSwitchOn_OtherOpen>

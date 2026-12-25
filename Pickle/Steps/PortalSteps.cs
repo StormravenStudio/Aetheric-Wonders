@@ -68,7 +68,8 @@ namespace AethericWonders.Steps
             });
         }
 
-        [When("the game runs for {int} ticks", TimeoutSeconds = 300)]
+        // Long enough for three game days at a hundred ticks a second.
+        [When("the game runs for {int} ticks", TimeoutSeconds = 2400)]
         public async Task Run(PickleContext ctx, int ticks)
         {
             await TickUntil(ctx, ticks, () => false);

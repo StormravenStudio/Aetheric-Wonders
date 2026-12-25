@@ -63,6 +63,20 @@ namespace AethericWonders
 
         public bool Full => store.Full;
 
+        /// <summary>Ticks until full at the present flow, or -1 if the altar isn't charging.</summary>
+        public int TicksToFull
+        {
+            get
+            {
+                if (State != AltarState.Charging)
+                {
+                    return -1;
+                }
+                float rate = store.RecentUnitsPerTick;
+                return rate > 0f ? Mathf.CeilToInt((FullCharge - Charge) / rate) : -1;
+            }
+        }
+
         /// <summary>Units of the first opening done so far.</summary>
         public float OpeningProgress
         {
@@ -223,6 +237,13 @@ namespace AethericWonders
             {
                 yield return gizmo;
             }
+            if (Faction == Faction.OfPlayer)
+            {
+                foreach (Gizmo gizmo in AltarChargeGizmos.For(this))
+                {
+                    yield return gizmo;
+                }
+            }
             PortalTrip trip = GameComponent_Portal.Instance?.Trip;
             if (trip == null || trip.altar != this || trip.portalBack == null)
             {
@@ -375,26 +396,92 @@ namespace AethericWonders
             {
                 lines.Add(own);
             }
-            if (State == AltarState.NotOpened)
+            AddStateLines(lines);
+            AddNotWorkingLines(lines);
+            return string.Join("\n", lines);
+        }
+
+        /// <summary>The state, the charge, and what goes with each.</summary>
+        private void AddStateLines(List<string> lines)
+        {
+            AltarState state = State;
+            if (state == AltarState.NotOpened)
             {
                 lines.Add("AW_AltarNotOpened".Translate(BarFraction.ToStringPercent("F0")));
                 lines.Add(ModsConfig.RoyaltyActive
                     ? "AW_AltarNeedsMagesOrPsycasters".Translate()
                     : "AW_AltarNeedsMages".Translate());
+                return;
             }
-            else if (State != AltarState.Open)
+            lines.Add(("AW_AltarState_" + state).Translate());
+            if (state == AltarState.Open)
             {
-                AcceptanceReport report = CanSwitchOn;
-                if (!report.Accepted)
+                return;
+            }
+            lines.Add(opened
+                ? "AW_AltarCharge".Translate(BarFraction.ToStringPercent("F0"))
+                : "AW_AltarNotOpened".Translate(BarFraction.ToStringPercent("F0")));
+            if (state == AltarState.Charging)
+            {
+                int ticks = TicksToFull;
+                if (ticks >= 0)
                 {
-                    lines.Add("AW_CannotSwitchOn".Translate(report.Reason));
-                }
-                else if (noDestination)
-                {
-                    lines.Add("AW_OpenFailed_NoDestination".Translate());
+                    lines.Add("AW_AltarTimeLeft".Translate(ticks.ToStringTicksToPeriod()));
                 }
             }
-            return string.Join("\n", lines);
+            if (state == AltarState.Charging || state == AltarState.NothingChargingIt)
+            {
+                AddWaysToCharge(lines);
+                return;
+            }
+            AcceptanceReport report = CanSwitchOn;
+            if (!report.Accepted)
+            {
+                lines.Add("AW_CannotSwitchOn".Translate(report.Reason));
+            }
+            else if (noDestination)
+            {
+                lines.Add("AW_OpenFailed_NoDestination".Translate());
+            }
+        }
+
+        /// <summary>Only the ways that work with the installed base mod.</summary>
+        private static void AddWaysToCharge(List<string> lines)
+        {
+            bool mages = BaseMod.Bridge.Available(BridgeArea.Mana);
+            if (mages)
+            {
+                lines.Add(ModsConfig.RoyaltyActive
+                    ? "AW_ChargeWay_MagesOrPsycasters".Translate()
+                    : "AW_ChargeWay_Mages".Translate());
+            }
+            else if (ModsConfig.RoyaltyActive)
+            {
+                lines.Add("AW_ChargeWay_Psycasters".Translate());
+            }
+            if (BaseMod.Bridge.Available(BridgeArea.Aether))
+            {
+                lines.Add("AW_ChargeWay_Pipes".Translate());
+                lines.Add("AW_ChargeWay_Reservoir".Translate());
+            }
+        }
+
+        /// <summary>Parts of the base mod that are lost by themselves (FR-029). With the whole link
+        /// gone, the altar is unavailable and says why there.</summary>
+        private static void AddNotWorkingLines(List<string> lines)
+        {
+            if (!BaseMod.Linked)
+            {
+                return;
+            }
+            if (!BaseMod.Bridge.Available(BridgeArea.Aether))
+            {
+                lines.Add("AW_AltarNotWorking_Aether".Translate());
+            }
+            if (!BaseMod.Bridge.Available(BridgeArea.Mana))
+            {
+                lines.Add("AW_AltarNotWorking_Mana".Translate());
+            }
         }
 
         public override void ExposeData()

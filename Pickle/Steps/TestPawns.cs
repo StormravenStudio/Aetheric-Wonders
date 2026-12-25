@@ -37,6 +37,13 @@ namespace AethericWonders.Steps
 
         public static void RemoveMagic(Pawn pawn)
         {
+            // The base mod's class progression outranks traits: left in place, it keeps a mage a
+            // mage, or keeps a pawn from ever becoming one.
+            ThingComp progression = CompNamed(pawn, "CompClassProgression");
+            if (progression != null)
+            {
+                AccessTools.Field(progression.GetType(), "state").SetValue(progression, null);
+            }
             if (pawn.story?.traits != null)
             {
                 foreach (Trait trait in pawn.story.traits.allTraits.Where(t => IsFromBaseMod(t.def)).ToList())
@@ -49,6 +56,18 @@ namespace AethericWonders.Steps
             {
                 pawn.health.RemoveHediff(hediff);
             }
+            // The magic comp remembers its first answer to "is this a mage".
+            ThingComp magic = CompNamed(pawn, "CompAbilityUserMagic");
+            if (magic != null)
+            {
+                Traverse.Create(magic).Field("initializedIsMagicUser").SetValue(false);
+                Traverse.Create(magic).Field("TickConditionsMet").SetValue(false);
+            }
+        }
+
+        public static ThingComp CompNamed(Thing thing, string typeName)
+        {
+            return (thing as ThingWithComps)?.AllComps.FirstOrDefault(c => c.GetType().Name == typeName);
         }
 
         /// <summary>Fed, rested and in a good mood.</summary>

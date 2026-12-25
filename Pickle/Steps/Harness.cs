@@ -107,6 +107,8 @@ namespace AethericWonders.Steps
                 bool? result = await OnMain<bool?>(() =>
                 {
                     RequireMap(ctx);
+                    List<MapComponent> flows = Find.Maps.SelectMany(m => m.components)
+                        .Where(c => c.GetType().Name == "MapComponent_AetherFlow").ToList();
                     for (int i = 0; i < TicksPerChunk; i++)
                     {
                         if (done())
@@ -121,6 +123,11 @@ namespace AethericWonders.Steps
                         {
                             break;
                         }
+                        if (ran % TicksPerChunk == 0)
+                        {
+                            Upkeep(ctx, maxTicks);
+                        }
+                        FinishFlowSteps(flows);
                         Find.TickManager.DoSingleTick();
                         ran++;
                     }
@@ -132,6 +139,51 @@ namespace AethericWonders.Steps
                     return result.Value;
                 }
                 await ctx.WaitFrames(1);
+            }
+        }
+
+        /// <summary>The base mod works out its aether steps off the main thread, and the test's
+        /// fast ticks would skip many of them. Waits for the step under way, so that none is
+        /// skipped.</summary>
+        private static void FinishFlowSteps(List<MapComponent> flows)
+        {
+            foreach (MapComponent flow in flows)
+            {
+                Task step = Traverse.Create(flow).Field("activeStepTask").GetValue<Task>();
+                if (step != null && !step.IsCompleted)
+                {
+                    // Not Wait(), which would throw the base mod's own exception here.
+                    ((IAsyncResult)step).AsyncWaitHandle.WaitOne(1000);
+                }
+            }
+        }
+
+        /// <summary>Test pumps have no power net and must not break down. In runs of half a day or
+        /// more, the mages and psycasters are kept fed and content on the bare test field.</summary>
+        private static void Upkeep(PickleContext ctx, int maxTicks)
+        {
+            TestState state = TestState.Of(ctx);
+            if (state.PumpsPlaced)
+            {
+                AetherSteps.KeepPumpsRunning(state.Home(ctx));
+            }
+            if (maxTicks < GenDate.TicksPerDay / 2)
+            {
+                return;
+            }
+            foreach (int id in state.Chargers)
+            {
+                foreach (Pawn pawn in TestState.FindAll(id))
+                {
+                    if (pawn.needs?.food != null)
+                    {
+                        pawn.needs.food.CurLevel = pawn.needs.food.MaxLevel;
+                    }
+                    if (pawn.needs?.mood != null)
+                    {
+                        pawn.needs.mood.CurLevel = pawn.needs.mood.MaxLevel;
+                    }
+                }
             }
         }
     }
@@ -146,6 +198,12 @@ namespace AethericWonders.Steps
         public static TestState Of(PickleContext ctx) => States.GetValue(ctx, _ => new TestState());
 
         public int HomeMapId = -1;
+
+        /// <summary>Pumps were placed, so they need looking after while the game runs.</summary>
+        public bool PumpsPlaced;
+
+        /// <summary>The mages and psycasters of the scenario.</summary>
+        public readonly HashSet<int> Chargers = new HashSet<int>();
 
         public readonly Dictionary<string, int> Pawns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 

@@ -101,9 +101,9 @@
 
 - [x] T035 [US4] Create `Bridge/CompAetherIntake.cs` and add it to the altar's Def at startup, in code (research R4)
 - [x] T036 [US4] Lead: measure items 2 to 4 of "To prove or measure first" in `specs/001-aether-portal/research.md`, write down the results and set the numbers in `Defs/Portal/Buildings_Portal.xml`. Also compare an experienced mage, and a psycaster, with one pump (FR-006). If a reservoir hardly helps, stop and raise it as a design question. Done 2026-12-25: full charge kept at 1,300, mana 270 to 200, and the reservoir helps when switched by hand
-- [ ] T037 [US4] Add the altar's inspect text for all states: charge, estimate, the ways to charge it (with the reservoir's siphon and buffer modes, research "Measured"), why it is unavailable (`data-model.md`, Portal altar, States), in `Main/Portal/Buildings/Building_PortalAltar.cs`
-- [ ] T038 [US4] Add the altar's controls for the share mages keep and for switching mage charging off, in `Main/Portal/Charging/AltarChargeGizmos.cs`
-- [ ] T039 [US4] Add the steps for US4 in `Pickle/Steps/`. Lead: run `us4-*.feature`
+- [x] T037 [US4] Add the altar's inspect text for all states: charge, estimate, the ways to charge it (with the reservoir's siphon and buffer modes, research "Measured"), why it is unavailable (`data-model.md`, Portal altar, States), in `Main/Portal/Buildings/Building_PortalAltar.cs`
+- [x] T038 [US4] Add the altar's controls for the share mages keep and for switching mage charging off, in `Main/Portal/Charging/AltarChargeGizmos.cs`
+- [x] T039 [US4] Add the steps for US4 in `Pickle/Steps/`. Lead: run `us4-*.feature`
 
 **Checkpoint**: P2 is complete. A Neolithic colony can use the portal without aether buildings.
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -7,6 +8,7 @@ using HarmonyLib;
 using RimWorks.Pickle;
 using RimWorld;
 using Verse;
+using Verse.AI;
 using static AethericWonders.Steps.Harness;
 
 namespace AethericWonders.Steps
@@ -25,6 +27,9 @@ namespace AethericWonders.Steps
         {
             public float Progress;
             public readonly Dictionary<string, float> Rises = new Dictionary<string, float>();
+            public readonly Dictionary<string, int> Estimates = new Dictionary<string, int>();
+            public float LastFillDays = -1f;
+            public readonly Dictionary<string, float> Fills = new Dictionary<string, float>();
         }
 
         private static readonly ConditionalWeakTable<PickleContext, Notes> Noted =
@@ -56,8 +61,12 @@ namespace AethericWonders.Steps
                     pawn.workSettings.SetPriority(MagicWork, 0);
                 }
                 pawn.story.traits.GainTrait(new Trait(DefDatabase<TraitDef>.GetNamed("InnerFire")));
-                // The base mod remembers its first answer to "is this a mage".
-                Traverse.Create(MagicComp(ctx, pawn)).Field("initializedIsMagicUser").SetValue(false);
+                // The base mod remembers its first answer to "is this a mage", and only works out
+                // whether to run the mage's magic when told to.
+                ThingComp magic = MagicComp(ctx, pawn);
+                Traverse.Create(magic).Field("initializedIsMagicUser").SetValue(false);
+                AccessTools.Method(AccessTools.TypeByName("TorannMagic.Utils.TM_PawnTracker"), "ResolveMagicComp")
+                    .Invoke(null, new object[] { magic });
                 return true;
             });
             if (isNew)
@@ -82,6 +91,54 @@ namespace AethericWonders.Steps
                 Need mana = ManaNeed(ctx, pawn);
                 mana.CurLevel = mana.MaxLevel;
                 ctx.Require(JobDriver_ChannelMana.HasFullMana(pawn), name + " does not have full mana");
+                TestState.Of(ctx).Chargers.Add(pawn.thingIDNumber);
+            });
+        }
+
+        /// <summary>The experienced mage that was measured (research.md): 3.00 max mana and a
+        /// recovery rate of 1.25.</summary>
+        [Given("{string} is an experienced mage with full mana", TimeoutSeconds = 400)]
+        public async Task ExperiencedMage(PickleContext ctx, string name)
+        {
+            await Mage(ctx, name);
+            int magicPriority = 0;
+            await OnMain(() =>
+            {
+                Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                if (pawn.workSettings.EverWork)
+                {
+                    magicPriority = pawn.workSettings.GetPriority(MagicWork);
+                    pawn.workSettings.SetPriority(MagicWork, 0);
+                }
+                Traverse comp = Traverse.Create(MagicComp(ctx, pawn));
+                comp.Property("MagicUserLevel").SetValue(60);
+                Traverse data = comp.Property("MagicData");
+                foreach (string skill in new[] { "regen", "spirit", "eff" })
+                {
+                    var list = data.Property("MagicPowerSkill_global_" + skill).GetValue() as IEnumerable;
+                    ctx.Require(list != null, "the mage has no global skill " + skill);
+                    foreach (object entry in list)
+                    {
+                        Traverse power = Traverse.Create(entry);
+                        power.Field("level").SetValue(power.Field("levelMax").GetValue<int>());
+                    }
+                }
+            });
+            // The base mod works out mana and recovery from the skills every so often.
+            await TickUntil(ctx, 1200, () => false);
+            await OnMain(() =>
+            {
+                Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                if (pawn.workSettings.EverWork)
+                {
+                    pawn.workSettings.SetPriority(MagicWork, magicPriority);
+                }
+                TestPawns.FillNeeds(pawn);
+                Need mana = ManaNeed(ctx, pawn);
+                mana.CurLevel = mana.MaxLevel;
+                float recovery = Traverse.Create(MagicComp(ctx, pawn)).Field("mpRegenRate").GetValue<float>();
+                ctx.Require(Math.Abs(mana.MaxLevel - 3f) < 0.05f && Math.Abs(recovery - 1.25f) < 0.05f,
+                    $"{name} has {mana.MaxLevel} max mana and recovery {recovery}, not 3.00 and 1.25");
             });
         }
 
@@ -133,8 +190,27 @@ namespace AethericWonders.Steps
             Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
             pawn.ChangePsylinkLevel(1, sendLetter: false);
             ctx.Require(pawn.HasPsylink, name + " got no psylink");
+            ctx.Require(!BaseMod.Bridge.HasMana(pawn), name + " is a mage as well");
             TestPawns.FillNeeds(pawn);
+            TestState.Of(ctx).Chargers.Add(pawn.thingIDNumber);
             return pawn;
+        }
+
+        /// <summary>The game's own job, as a psycaster takes it up by themselves.</summary>
+        [When("{string} starts the game's own meditation {int} cells from the altar")]
+        public Task GameMeditation(PickleContext ctx, string name, int cells)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                CellRect rect = Altar(ctx).OccupiedRect();
+                IntVec3 spot = new IntVec3(rect.minX - cells, 0, Altar(ctx).Position.z);
+                Job job = JobMaker.MakeJob(JobDefOf.Meditate, spot);
+                job.ignoreJoyTimeAssignment = true;
+                pawn.drafter.Drafted = false;
+                pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                ctx.Require(pawn.CurJobDef == JobDefOf.Meditate, name + " did not start to meditate");
+            });
         }
 
         [When("the mana of {string} is set to {int} percent")]
@@ -187,6 +263,181 @@ namespace AethericWonders.Steps
             {
                 ctx.Require(word == "on" || word == "off", "on or off, not " + word);
                 Altar(ctx).MagesMayCharge = word == "on";
+            });
+        }
+
+        [Given("the share that mages keep at the altar is set to {int} percent")]
+        public Task SetShare(PickleContext ctx, int percent)
+        {
+            return OnMain(() => { Altar(ctx).ManaToKeep = percent / 100f; });
+        }
+
+        [Then("the share that mages keep at the altar is {int} percent")]
+        public Task Share(PickleContext ctx, int percent)
+        {
+            return OnMain(() => ctx.Assert(Math.Abs(Altar(ctx).ManaToKeep * 100f - percent) < 0.5f,
+                $"mages keep {Altar(ctx).ManaToKeep * 100f} percent"));
+        }
+
+        [Then("mage charging is off at the altar")]
+        public Task MageChargingOff(PickleContext ctx)
+        {
+            return OnMain(() => ctx.Assert(!Altar(ctx).MagesMayCharge, "mage charging is on"));
+        }
+
+        // --- time to full ------------------------------------------------------------------------
+
+        [Then("the altar's inspect text shows the charge and the time left at the present flow")]
+        public Task InspectCharge(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                Building_PortalAltar altar = Altar(ctx);
+                int ticks = altar.TicksToFull;
+                ctx.Assert(ticks >= 0, "the altar has no estimate; its state is " + altar.State);
+                string text = altar.GetInspectString();
+                string charge = "AW_AltarCharge".Translate(altar.BarFraction.ToStringPercent("F0"));
+                string left = "AW_AltarTimeLeft".Translate(ticks.ToStringTicksToPeriod());
+                ctx.Assert(text.Contains(charge) && text.Contains(left), "the altar says: " + text);
+            });
+        }
+
+        [Then("the altar's inspect text names the ways to charge it")]
+        public Task InspectWays(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                string text = Altar(ctx).GetInspectString();
+                string[] ways =
+                {
+                    ModsConfig.RoyaltyActive ? "AW_ChargeWay_MagesOrPsycasters" : "AW_ChargeWay_Mages",
+                    "AW_ChargeWay_Pipes",
+                    "AW_ChargeWay_Reservoir"
+                };
+                ctx.Assert(ways.All(k => text.Contains(k.Translate())), "the altar says: " + text);
+            });
+        }
+
+        [Then("the altar's inspect text names what is not working")]
+        public Task InspectNotWorking(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                string text = Altar(ctx).GetInspectString();
+                ctx.Assert(text.Contains("AW_CannotSwitchOn_NoLink".Translate()), "the altar says: " + text);
+            });
+        }
+
+        [When("I record the altar's time-left estimate as {string}")]
+        public Task RecordEstimate(PickleContext ctx, string key)
+        {
+            return OnMain(() =>
+            {
+                int ticks = Altar(ctx).TicksToFull;
+                ctx.Assert(ticks >= 0, "the altar has no estimate; its state is " + Altar(ctx).State);
+                NotesOf(ctx).Estimates[key] = ticks;
+            });
+        }
+
+        [Then("the estimate {string} is shorter than the estimate {string}")]
+        public Task Shorter(PickleContext ctx, string shorter, string longer)
+        {
+            return OnMain(() =>
+            {
+                Dictionary<string, int> estimates = NotesOf(ctx).Estimates;
+                ctx.Require(estimates.ContainsKey(shorter) && estimates.ContainsKey(longer), "an estimate was not recorded");
+                ctx.Assert(estimates[shorter] < estimates[longer],
+                    $"\"{shorter}\" is {estimates[shorter]} ticks, \"{longer}\" {estimates[longer]}");
+            });
+        }
+
+        // The limit allows eight days at a hundred ticks a second.
+        [When("the game runs until the altar is full, at most {int} days", TimeoutSeconds = 4800)]
+        public async Task UntilFull(PickleContext ctx, int days)
+        {
+            int start = await OnMain(() => Find.TickManager.TicksGame);
+            bool done = await TickUntil(ctx, days * GenDate.TicksPerDay, () => Altar(ctx).Full);
+            await OnMain(() =>
+            {
+                ctx.Assert(done, $"the altar is not full after {days} days; {Progress(ctx)} percent");
+                NotesOf(ctx).LastFillDays = (Find.TickManager.TicksGame - start) / (float)GenDate.TicksPerDay;
+            });
+        }
+
+        [Then("filling the altar took between {int} and {int} days")]
+        public Task FillTook(PickleContext ctx, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                float days = NotesOf(ctx).LastFillDays;
+                ctx.Require(days >= 0f, "the game has not run until the altar was full");
+                ctx.Assert(days >= low && days <= high, $"filling the altar took {days} days");
+            });
+        }
+
+        [When("I record how long filling the altar took as {string}")]
+        public Task RecordFill(PickleContext ctx, string key)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(NotesOf(ctx).LastFillDays >= 0f, "the game has not run until the altar was full");
+                NotesOf(ctx).Fills[key] = NotesOf(ctx).LastFillDays;
+            });
+        }
+
+        [Then("the fill time {string} is longer than the fill time {string}")]
+        public Task FillLonger(PickleContext ctx, string longer, string shorter)
+        {
+            return OnMain(() =>
+            {
+                Dictionary<string, float> fills = NotesOf(ctx).Fills;
+                ctx.Require(fills.ContainsKey(longer) && fills.ContainsKey(shorter), "a fill time was not recorded");
+                ctx.Assert(fills[longer] > fills[shorter],
+                    $"\"{longer}\" took {fills[longer]} days, \"{shorter}\" {fills[shorter]}");
+            });
+        }
+
+        // --- comparing rises ---------------------------------------------------------------------
+
+        private static float Rise(PickleContext ctx, string key)
+        {
+            ctx.Require(NotesOf(ctx).Rises.TryGetValue(key, out float rise), "no rise was recorded as " + key);
+            return rise;
+        }
+
+        [Then("the rise {string} is at least {float} times the rise {string}")]
+        public Task AtLeastTimes(PickleContext ctx, string larger, float times, string smaller)
+        {
+            return OnMain(() =>
+            {
+                float big = Rise(ctx, larger);
+                float small = Rise(ctx, smaller);
+                ctx.Assert(small > 0f && big >= small * times, $"\"{larger}\" rose {big}, \"{smaller}\" {small}");
+            });
+        }
+
+        [Then("the rise {string} is about {int} times the rise {string}")]
+        public Task AboutTimes(PickleContext ctx, string larger, int times, string smaller)
+        {
+            return OnMain(() =>
+            {
+                float big = Rise(ctx, larger);
+                float small = Rise(ctx, smaller);
+                ctx.Assert(small > 0f && Math.Abs(big - small * times) <= small * times * 0.02f,
+                    $"\"{larger}\" rose {big}, \"{smaller}\" {small}");
+            });
+        }
+
+        [Then("the rise {string} is about the rises {string} and {string} added up")]
+        public Task AddsUp(PickleContext ctx, string whole, string first, string second)
+        {
+            return OnMain(() =>
+            {
+                float sum = Rise(ctx, first) + Rise(ctx, second);
+                float together = Rise(ctx, whole);
+                // A pump's output changes from one stretch of time to the next.
+                ctx.Assert(sum > 0f && Math.Abs(together - sum) <= sum * 0.15f,
+                    $"\"{whole}\" rose {together}, \"{first}\" {Rise(ctx, first)}, \"{second}\" {Rise(ctx, second)}");
             });
         }
 

@@ -30,7 +30,8 @@ namespace AethericWonders
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOn(() => !Altar.WantsWork);
+            // Switching mage charging off also sends away those who came by themselves.
+            this.FailOn(() => !Altar.WantsWork || (!Altar.MagesMayCharge && !job.playerForced));
             yield return Toils_Goto.GotoCell(TargetIndex.B, PathEndMode.OnCell);
             Toil channel = ToilMaker.MakeToil("ChannelMana");
             channel.handlingFacing = true;
