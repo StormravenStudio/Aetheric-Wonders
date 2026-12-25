@@ -128,6 +128,7 @@ All in the altar's Def, the ghost's Def or the `EncounterDef`s. First guesses:
 | Upgrade 1 | 150 stone blocks, 150 unrefined magicyte |
 | Upgrade 2 | 200 stone blocks, 250 unrefined magicyte, 6 mana crystals |
 | Upgrade 3 | 250 stone blocks, 400 unrefined magicyte, 15 mana crystals |
+| Upgrade work, steps 1 to 3 | 4,000, 6,000, 8,000 |
 | Upgrade factor on odds, steps 0 to 3 | elementals 1, 0.7, 0.45, 0.25; ghosts 1, 0.6, 0.3, 0.05 |
 | Ghosts at once | 1 to 3, by colony wealth |
 

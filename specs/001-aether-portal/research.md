@@ -55,7 +55,7 @@ Phase 0 of the [plan](plan.md). It builds on [base-mod-notes.md](base-mod-notes.
 - The bridge registers itself at startup and adds `CompAetherIntake` to the altar's Def in code. The XML never names a bridge class, so a missing bridge causes no XML errors.
 - Every bridge call is wrapped. The first failure in an area (aether, mana, suppressors, elementals) is logged once and that area is marked unavailable. A changed member shows up as `MissingMethodException` when the calling method is first compiled, so each call sits in its own small method that isn't inlined.
 - What each lost area means for the player is in [contracts/bridge.md](contracts/bridge.md).
-- To check: the load order of the two DLLs. The bridge needs the main one to be found.
+- Checked 2026-12-24 (T010), base mod 1.7.2.119, without Combat Extended: with both DLLs the game loads with no error or warning of ours, so the bridge loading first is fine. With `AethericWonders.Bridge.dll` removed it loads with no errors and our one warning that the link is missing. The stock Pickle step for a mod's warnings misses ones logged at startup, so SC-007 also searches the log for our prefix.
 
 **Alternatives considered:** Reflection for everything (a class can't implement an unknown interface without generating code at run time). One assembly (see above).
 
