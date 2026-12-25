@@ -158,6 +158,10 @@ Run 2026-12-25: us6 39 passed, 1 skipped (US6-15, on hold), loads-cleanly 7 of 7
 - [x] T056 [US7] Create `Main/Portal/Buildings/AltarLayers.cs`: black hole, glow, crystals and chains by state and step, with sizes and positions from the spec's Clarifications in XML (research R11)
 - [x] T057 [US7] Add the steps for US7 in `Pickle/Steps/`. Lead: run `us7-*.feature`
 
+Run 2026-12-25: us7 12 of 12, us2 32 of 32 (its altar-loss step changed), loads-cleanly 7 of 7. The altar's layers are still stand-ins.
+
+**Checkpoint**: the upgrades are complete.
+
 ---
 
 ## Phase 10: User Story 8 - Set it to taste (P4)
