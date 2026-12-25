@@ -44,3 +44,17 @@ Input for `/speckit-plan`. Read on 2026-12-23 from A RimWorld of Magic: Aetheric
 - Crystals: `TM_ManaCrystal_Pure`, `_Necrotic`, `_Wild`, `_Anima`, `_Void`. One pure crystal takes 500 units and a day to form.
 - Unrefined magicyte is `RawMagicyte`; refined magicyte has the category `TM_Magicyte`. `TM_Scrolls`, `TM_SkillBooks`, `TM_MagicEquipment` and `TM_MagicWeapons` must be excluded from theft.
 - Its 1.7 XML never mentions Combat Extended. Whether Combat Extended patches the base mod's grenades is unchecked.
+
+## The base mod's GitHub source and add-on API (added 2026-12-23)
+
+Read, not tried in the game. These are pointers for planning; the rule stands that we don't change, copy or patch the base mod (PRD section 7).
+
+- **Current source:** https://github.com/kelnmaari/RWoM (`main`, version 1.7.2.118 at commit `f3567b7894`, the same version as the installed copy). Unlike the source shipped with the Workshop copy, it includes the aether system, in `RimWorldOfMagic/RimWorldOfMagic/AetherFlow/`. Prefer it over decompiling, but check anything we rely on against the installed version, because `main` moves on.
+- **`IAetherPipeConsumer` is meant for add-ons.** Its comment in `AetherPipeAndCrucibleSystem.cs` calls it a public extension point for add-on buildings. It isn't in the API document below, which promises compatibility only for `TorannMagic.Core`, so FR-029 still matters.
+- **Add-on API:** `TorannMagic.Core/Docs/API.md`, also in the installed RWoM Core under `Docs/`. It covers spells, need-based resources, disciplines and casting checks. It says nothing about aether, grenades, suppressors or elementals.
+- **Possibly useful from it:** `TMResource.IsMagicUser`, `TryGetLevel` and `TryConsume` read and spend a mage's mana, for the first opening and for breaking a cloak. `IsMagicUser` there only means the pawn has mana, not that it has a class. Compare with `TM_Calc.IsMagicUser` before choosing.
+- **Answers from the base mod's author (2026-12-24, passed on to us; not tried in the game):**
+  - **`IAetherPipeConsumer`:** confirmed as a public extension point for add-on buildings. Any building comp that implements it is found and fed by connected `TM_AetherConduit` networks (slot -1 for pure mana, 0 to 3 for the other kinds). It lives in `TorannMagic.dll`, not `TorannMagic.Core.dll`. They plan to keep its signature stable and may offer something in Core later. That is a plan, not a guarantee, so FR-029 still applies.
+  - **Silence grenades:** there is no official event yet. They suggest a Harmony postfix on `TorannMagic.AetherFlow.Projectile_AetherSilenceGrenade.DetonateSilenceGrenade(Map map, IntVec3 center, bool isVoidCollapse, float radius, float muteSeverity, float manaBurnFraction)`, which returns the number of mages silenced. That would be patching the base mod, which PRD section 7 rules out, so don't use it without the owner's say.
+  - **The blast** uses damage type `TM_AetherSilenceBlast` (no physical damage) and gives affected casters the hediff `TM_AetherSilenceHD`. This fits option 1 under "Breaking a ghost's cloak": the ghost watches for the explosion itself. Plan on that for now.
+  - **They offered to add an official event** and asked what it should carry. We'd need the map, center, radius and void or necrotic, fired on every detonation even when no mage is affected, because our ghosts have no magic. Not known to be requested yet. If it arrives, prefer it over option 1.
