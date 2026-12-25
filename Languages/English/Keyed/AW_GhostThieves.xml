@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <AW_GhostCloaked>Cloaked: nothing can hurt it.</AW_GhostCloaked>
+  <AW_GhostUncloaked>Cloak broken. It gives up after {0} of {1} more damage.</AW_GhostUncloaked>
+  <AW_GhostTook>A ghost thief escaped through the aether portal. It took: {0}</AW_GhostTook>
+</LanguageData>

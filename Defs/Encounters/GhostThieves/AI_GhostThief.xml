@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The whole mind of a ghost. It has no lord, so the tree asks the job giver itself and not
+       the duty. -->
+  <ThinkTreeDef>
+    <defName>AW_GhostThief</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="AethericWonders.JobGiver_GhostThief" />
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+
+  <!-- What the duty changes is threatDisabled: nobody and no turret shoots at a cloaked ghost
+       unprompted. Ordered attacks still work. The game wants a think node in every duty. -->
+  <DutyDef>
+    <defName>AW_GhostCloaked</defName>
+    <thinkNode Class="AethericWonders.JobGiver_GhostThief" />
+    <threatDisabled>true</threatDisabled>
+  </DutyDef>
+
+  <DutyDef>
+    <defName>AW_GhostUncloaked</defName>
+    <thinkNode Class="AethericWonders.JobGiver_GhostThief" />
+  </DutyDef>
+
+  <JobDef>
+    <defName>AW_GhostSteal</defName>
+    <driverClass>AethericWonders.JobDriver_GhostSteal</driverClass>
+    <reportString>stealing TargetA.</reportString>
+  </JobDef>
+
+  <JobDef>
+    <defName>AW_GhostLeave</defName>
+    <driverClass>AethericWonders.JobDriver_GhostLeave</driverClass>
+    <reportString>making for the aether portal.</reportString>
+  </JobDef>
+
+  <JobDef>
+    <defName>AW_GhostWait</defName>
+    <driverClass>AethericWonders.JobDriver_GhostWait</driverClass>
+    <reportString>waiting.</reportString>
+  </JobDef>
+
+</Defs>

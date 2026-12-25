@@ -131,10 +131,10 @@ Run 2026-12-25: loads-cleanly passes; us5 passes 10 of 11. US5-7 (Combat Extende
 
 **Independent Test**: Force it in a stocked colony and stop it in each way.
 
-- [ ] T045 [US6] Create `Main/Encounters/GhostThieves/Pawn_GhostThief.cs` and `CompGhostThief.cs`: cloak, resilience, loot dropped on every way out but the portal, speed (`data-model.md`, `Ghost thief.cloaked`, `Ghost thief.resilience`, `Ghost thief.target`)
-- [ ] T046 [US6] Create `Defs/Encounters/GhostThieves/` with the race, pawn kind, hidden faction, think tree and the two duties (`threatDisabled` on the cloaked one only), and create the faction when it is first needed
-- [ ] T047 [US6] Create `Main/Encounters/GhostThieves/TheftRules.cs` with the list and exclusions in research R7, set in XML
-- [ ] T048 [US6] Create the ghosts' AI in `Main/Encounters/GhostThieves/GhostJobs.cs`: reserve and take a stack, back to the altar, leave with a message about what was taken, wait when there is no way
+- [x] T045 [US6] Create `Main/Encounters/GhostThieves/Pawn_GhostThief.cs` and `CompGhostThief.cs`: cloak, resilience, loot dropped on every way out but the portal, speed (`data-model.md`, `Ghost thief.cloaked`, `Ghost thief.resilience`, `Ghost thief.target`)
+- [x] T046 [US6] Create `Defs/Encounters/GhostThieves/` with the race, pawn kind, hidden faction, think tree and the two duties (`threatDisabled` on the cloaked one only), and create the faction when it is first needed
+- [x] T047 [US6] Create `Main/Encounters/GhostThieves/TheftRules.cs` with the list and exclusions in research R7, set in XML
+- [x] T048 [US6] Create the ghosts' AI in `Main/Encounters/GhostThieves/GhostJobs.cs`: reserve and take a stack, back to the altar, leave with a message about what was taken, wait when there is no way
 - [ ] T049 [US6] Create `Main/Encounters/GhostThieves/EncounterWorker_GhostThieves.cs` and `Defs/Encounters/Encounter_GhostThieves.xml`, including what happens when the portal closes
 - [ ] T050 [US6] Break the cloak by grenade (`Notify_Explosion`) and by field suppressor, in `Main/Encounters/GhostThieves/CloakBreaking.cs`
 - [ ] T051 [US6] Create the mages' order in `Main/Encounters/GhostThieves/JobDriver_BreakCloak.cs`, with its button and targeting

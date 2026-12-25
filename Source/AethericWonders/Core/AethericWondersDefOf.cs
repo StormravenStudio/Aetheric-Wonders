@@ -1,5 +1,6 @@
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace AethericWonders
 {
@@ -13,6 +14,13 @@ namespace AethericWonders
         public static JobDef AW_SwitchOnPortal;
         public static JobDef AW_ChannelMana;
         public static JobDef AW_MeditateAtAltar;
+        public static JobDef AW_GhostSteal;
+        public static JobDef AW_GhostLeave;
+        public static JobDef AW_GhostWait;
+        public static DutyDef AW_GhostCloaked;
+        public static DutyDef AW_GhostUncloaked;
+        public static PawnKindDef AW_GhostThief;
+        public static FactionDef AW_GhostThiefFaction;
 
         static AethericWondersDefOf()
         {

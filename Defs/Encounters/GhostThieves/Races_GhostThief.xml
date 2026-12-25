@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- A tool user, not an animal, so that nothing that picks a random animal (manhunter packs,
+       hunting predators, rewards) ever picks a ghost. No tools and no verbs: it cannot attack. -->
+  <ThingDef ParentName="BasePawn">
+    <defName>AW_GhostThief</defName>
+    <label>ghost thief</label>
+    <description>A cloaked thing from beyond the aether portal. It takes materials and carries them back through. Nothing touches it until its cloak is broken. It never fights.</description>
+    <thingClass>AethericWonders.Pawn_GhostThief</thingClass>
+    <tradeability>None</tradeability>
+    <statBases>
+      <MoveSpeed>5.2</MoveSpeed>
+      <Mass>10</Mass>
+      <MarketValue>1</MarketValue>
+      <Flammability>0</Flammability>
+      <ToxicResistance>1</ToxicResistance>
+      <ComfyTemperatureMin>-250</ComfyTemperatureMin>
+      <ComfyTemperatureMax>1000</ComfyTemperatureMax>
+    </statBases>
+    <inspectorTabs Inherit="False">
+      <li>ITab_Pawn_Gear</li>
+      <li>ITab_Pawn_Log</li>
+    </inspectorTabs>
+    <race>
+      <intelligence>ToolUser</intelligence>
+      <thinkTreeMain>AW_GhostThief</thinkTreeMain>
+      <body>Snake</body>
+      <baseBodySize>1</baseBodySize>
+      <lifeExpectancy>500</lifeExpectancy>
+      <hasGenders>false</hasGenders>
+      <needsRest>false</needsRest>
+      <foodType>None</foodType>
+      <hasCorpse>false</hasCorpse>
+      <hasMeat>false</hasMeat>
+      <bleedRateFactor>0</bleedRateFactor>
+      <canBePredatorPrey>false</canBePredatorPrey>
+      <allowedOnCaravan>false</allowedOnCaravan>
+      <lifeStageAges>
+        <li>
+          <def>AnimalAdult</def>
+          <minAge>0</minAge>
+        </li>
+      </lifeStageAges>
+    </race>
+    <comps>
+      <li Class="AethericWonders.CompProperties_GhostThief">
+        <!-- Damage it takes, once uncloaked, before it drops everything. -->
+        <resilience>400</resilience>
+        <loadedSpeedFactor>0.45</loadedSpeedFactor>
+        <!-- One ghost takes no more of a stack than is worth this, but at least one. -->
+        <maxLootValue>500</maxLootValue>
+        <emptyHandedTicks>2500</emptyHandedTicks>
+        <steals>
+          <things>
+            <li>Gold</li>
+            <li>Silver</li>
+            <li>Jade</li>
+            <li>RawMagicyte</li>
+            <li>TM_ManaCrystal_Pure</li>
+            <li>TM_ManaCrystal_Necrotic</li>
+            <li>TM_ManaCrystal_Wild</li>
+            <li>TM_ManaCrystal_Anima</li>
+            <li>TM_ManaCrystal_Void</li>
+            <li>TM_Syrrium</li>
+          </things>
+          <categories>
+            <li>TM_Magicyte</li>
+            <li>Leathers</li>
+            <li>Textiles</li>
+          </categories>
+          <anyOre>true</anyOre>
+        </steals>
+        <neverSteals>
+          <categories>
+            <li>TM_Scrolls</li>
+            <li>TM_SkillBooks</li>
+            <li>TM_MagicEquipment</li>
+            <li>TM_MagicWeapons</li>
+            <li>TM_MagicImplants</li>
+          </categories>
+          <weapons>true</weapons>
+          <apparel>true</apparel>
+          <books>true</books>
+        </neverSteals>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <PawnKindDef>
+    <defName>AW_GhostThief</defName>
+    <label>ghost thief</label>
+    <race>AW_GhostThief</race>
+    <combatPower>40</combatPower>
+    <canArriveManhunter>false</canArriveManhunter>
+    <lifeStages>
+      <li>
+        <!-- A stand-in from the game until the ghost's own looks are drawn (T052). -->
+        <bodyGraphicData>
+          <texPath>Things/Pawn/Animal/Squirrel/Squirrel</texPath>
+          <graphicClass>Graphic_Multi</graphicClass>
+          <drawSize>1.5</drawSize>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+
+</Defs>
