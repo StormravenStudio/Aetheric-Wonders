@@ -256,6 +256,8 @@ The player changes the cooldown, how long the portal stays open, and which encou
 2. **Given** the cooldown is halved, **When** an altar charges at the same flow, **Then** it takes about half as long.
 3. **Given** the time open is changed, **When** the next portal opens, **Then** it uses the new time, and one that is already open keeps its own.
 4. **Given** changed options, **When** the game is restarted, **Then** they are kept, and a way back to the defaults is offered.
+5. **Given** the charge from pumps and pipes is at its default of 100%, **When** it is halved or doubled, **Then** the same aether through the pipes raises the altar's charge half or twice as much, and the time left follows.
+6. **Given** the charge from pumps and pipes is changed, **When** a mage or psycaster charges the altar, or anyone works on the first opening, **Then** it goes as fast as before.
 
 ### Edge Cases
 
@@ -318,7 +320,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 **Upgrades and options**
 
 - **FR-025**: The altar MUST have three upgrade steps, each costing more than the last (the first with magicyte and no aether crystals, the later two with crystals), each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
-- **FR-026**: The mod options MUST cover the cooldown, the time open, and an on/off switch for each encounter.
+- **FR-026**: The mod options MUST cover the cooldown, the time open, the charge from pumps and pipes, and an on/off switch for each encounter. The charge from pumps and pipes is a percentage (100% by default, 10% to 500%) that scales only what the altar takes from pipes, pumps and reservoirs alike; not mages, psycasters or the first opening. The time left and the altar's texts MUST follow it. It works on top of the cooldown option, which scales every way of charging. Its tooltip MUST say to lower it if an update to A RimWorld of Magic makes the altar charge too fast, and to raise it if too slow.
 
 **Compatibility**
 
@@ -366,6 +368,8 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **Before Aether engineering,** a mage is the usual way to break a ghost's cloak. Silence grenades need that research, and the base mod's early field suppressors appear only with Medieval Overhaul. Closing the portal always works.
 
 **Decisions the owner agreed to** (2026-12-23)
+
+- **Charge from pumps and pipes** (2026-12-25): an update to the base mod made its pumps about 2.5 times as strong, so players get an option to correct for such a change themselves (FR-026). We still update our own defaults when the base mod changes.
 
 - **Elementals:** we use the base mod's own. It has earth, fire, water and wind elementals in three strengths, with a hostile faction. We only refer to them, so none of its files or art are copied. PRD section 9 left this open.
 - **Release plan** (PRD section 9): the MVP goes on the Workshop once the customer has approved its playtest, without waiting for step 2. It doesn't affect the build.

@@ -113,6 +113,7 @@ Fields are in [contracts/encounter-def.md](contracts/encounter-def.md). Nothing 
 |---|---|---|
 | Cooldown | 5 days | 1 to 20 |
 | Time open | 3 days | 1 to 10 |
+| Charge from pumps and pipes | 100% | 10% to 500%. Multiplies only the aether taken from pipes (pumps and reservoirs) |
 | One switch per `EncounterDef` | on | |
 
 With a button for going back to the defaults.
