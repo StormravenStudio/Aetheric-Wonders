@@ -37,7 +37,7 @@ Phase 0 of the [plan](plan.md). It builds on [base-mod-notes.md](base-mod-notes.
 
 ## R3. Choosing the destination
 
-**Decision:** Pick random tiles on the altar's own planet layer. Accept one if `TileFinder.IsValidTileForNewSettlement` is true, nothing else is on it, and `WorldReachability.CanReach` finds a route from home. After 2,000 misses, go through every tile once and pick at random from the valid ones. If there are none, the portal doesn't open, the altar says why and the charge is kept.
+**Decision:** Pick random tiles on the altar's own planet layer. Accept one if `TileFinder.IsValidTileForNewSettlement` is true, it is not water-covered (the game lets a colony settle on sea ice, but US1-8 and SC-001 say "not water"), nothing else is on it, and `WorldReachability.CanReach` finds a route from home. After 2,000 misses, go through every tile once and pick at random from the valid ones. If there are none, the portal doesn't open, the altar says why and the charge is kept.
 
 **Why:** These are the game's own rules for settling and for caravans, so they match "any place where the game would let a colony settle". `RandomSettlementTileFor` isn't suitable: it favours some climates and logs an error when it fails. An altar in orbit finds nothing, because routes never cross layers, and that is the edge case the spec describes.
 
