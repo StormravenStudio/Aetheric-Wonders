@@ -141,6 +141,8 @@ Run 2026-12-25: loads-cleanly passes; us5 passes 10 of 11. US5-7 (Combat Extende
 - [ ] T052 [US6] Create `Main/Encounters/GhostThieves/PawnRenderNode_Ghost.cs` for the two looks and the loot floating in front, with placeholder textures in `Textures/AethericWonders/Ghosts/`
 - [x] T053 [US6] Add the steps for US6 in `Pickle/Steps/`. Lead: run `us6-*.feature`
 
+Run 2026-12-25: us6 39 passed, 1 skipped (US6-15, on hold), loads-cleanly 7 of 7, us5 10 passed and 1 skipped (US5-7, on hold). T052 stays open: both ghost looks are still a tinted stand-in until the customer's pictures arrive (art kit 1) or placeholders are drawn.
+
 **Checkpoint**: P3 is complete.
 
 ---
