@@ -149,13 +149,7 @@ namespace AethericWonders.Steps
 
         private static void ShapeMap(PickleContext ctx, Map map)
         {
-            foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned.ToList())
-            {
-                if (!pawn.IsFreeColonist)
-                {
-                    pawn.Destroy();
-                }
-            }
+            RemoveOtherPawns(map);
 
             TerrainDef terrain = DefDatabase<TerrainDef>.GetNamed(MasterMap.FieldTerrain);
             List<Pawn> colonists = map.mapPawns.FreeColonistsSpawned.ToList();
@@ -164,13 +158,7 @@ namespace AethericWonders.Steps
             {
                 foreach (IntVec3 cell in rect)
                 {
-                    foreach (Thing thing in cell.GetThingList(map).ToList())
-                    {
-                        if (!(thing is Pawn) && !thing.Destroyed)
-                        {
-                            Remove(thing);
-                        }
-                    }
+                    ClearCell(map, cell);
                     map.zoneManager.ZoneAt(cell)?.RemoveCell(cell);
                     map.terrainGrid.SetTerrain(cell, terrain);
                     map.roofGrid.SetRoof(cell, null);
@@ -195,9 +183,18 @@ namespace AethericWonders.Steps
             {
                 Remove(casket);
             }
-            // A few passes, in case removing something drops what it held.
+            // Clearing can itself put pawns and things on the map (what a ruin or an ancient danger
+            // held), so sweep again afterwards: a few passes, in case a removal drops more.
             for (int pass = 0; pass < 3; pass++)
             {
+                RemoveOtherPawns(map);
+                foreach (CellRect rect in new[] { Field, Pen })
+                {
+                    foreach (IntVec3 cell in rect)
+                    {
+                        ClearCell(map, cell);
+                    }
+                }
                 foreach (Thing item in map.listerThings.AllThings.Where(t => t.def.category == ThingCategory.Item).ToList())
                 {
                     if (!item.Destroyed)
@@ -207,6 +204,46 @@ namespace AethericWonders.Steps
                 }
             }
             TestPawns.SetAether(true);
+        }
+
+        /// <summary>Removes every spawned pawn that is not a free colonist, and logs which.</summary>
+        private static void RemoveOtherPawns(Map map)
+        {
+            List<Pawn> others = map.mapPawns.AllPawnsSpawned.Where(p => !p.IsFreeColonist).ToList();
+            if (others.Count == 0)
+            {
+                return;
+            }
+            Log.Message("[Aetheric Wonders tests] removing pawns: " + string.Join("; ", others.Select(Describe)));
+            foreach (Pawn pawn in others)
+            {
+                if (!pawn.Destroyed)
+                {
+                    pawn.Destroy();
+                }
+            }
+        }
+
+        /// <summary>Removes everything in the cell but pawns.</summary>
+        private static void ClearCell(Map map, IntVec3 cell)
+        {
+            foreach (Thing thing in cell.GetThingList(map).ToList())
+            {
+                if (!(thing is Pawn) && !thing.Destroyed)
+                {
+                    Remove(thing);
+                }
+            }
+        }
+
+        private static string Describe(Thing thing)
+        {
+            string text = $"{thing.def.defName} {thing.Position}";
+            if (thing is Pawn pawn)
+            {
+                text += $" (kind {pawn.kindDef?.defName}, faction {pawn.Faction?.def.defName ?? "none"})";
+            }
+            return text;
         }
 
         private static void Remove(Thing thing)
@@ -262,21 +299,23 @@ namespace AethericWonders.Steps
             {
                 problems.Add("the colonists are not drafted in the pen");
             }
-            int others = map.mapPawns.AllPawnsSpawned.Count(p => !p.IsFreeColonist);
-            if (others > 0)
+            List<Pawn> others = map.mapPawns.AllPawnsSpawned.Where(p => !p.IsFreeColonist).ToList();
+            if (others.Count > 0)
             {
-                problems.Add($"{others} pawn(s) besides the colonists");
+                problems.Add($"{others.Count} pawn(s) besides the colonists: " + string.Join("; ", others.Take(10).Select(Describe)));
             }
             List<Thing> items = map.listerThings.AllThings.Where(t => t.def.category == ThingCategory.Item).ToList();
             if (items.Count > 0)
             {
-                problems.Add("items on the map: " + string.Join(", ", items.Take(5).Select(t => t.def.defName + " " + t.Position)));
+                problems.Add("items on the map: " + string.Join(", ", items.Take(5).Select(Describe)));
             }
             List<IntVec3> bad = Field.Cells.Where(c => !c.Standable(map) || c.Roofed(map) || c.Fogged(map)
                 || c.GetThingList(map).Count > 0).Take(5).ToList();
             if (bad.Count > 0)
             {
-                problems.Add("the cleared field is not clear at " + string.Join(", ", bad));
+                problems.Add("the cleared field is not clear at " + string.Join("; ", bad.Select(c =>
+                    $"{c} (standable {c.Standable(map)}, roofed {c.Roofed(map)}, fogged {c.Fogged(map)}, holds "
+                    + string.Join("/", c.GetThingList(map).Select(t => t.def.defName)) + ")")));
             }
             foreach (string name in MasterMap.UnfinishedResearch)
             {
