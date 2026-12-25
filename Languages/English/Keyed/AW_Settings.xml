@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <AW_SettingsCategory>Aetheric Wonders</AW_SettingsCategory>
+  <AW_SettingCooldown>Cooldown (days): {0}</AW_SettingCooldown>
+  <AW_SettingCooldownDesc>How long a full charge of the aether portal altar takes at normal flow. It changes how much a full charge takes, however the altar is charged.</AW_SettingCooldownDesc>
+  <AW_SettingTimeOpen>Time the portal stays open (days): {0}</AW_SettingTimeOpen>
+  <AW_SettingTimeOpenDesc>How long an aether portal stays open. A portal that is already open keeps its own time.</AW_SettingTimeOpenDesc>
+  <AW_SettingPipeCharge>Charge from pumps and pipes: {0}</AW_SettingPipeCharge>
+  <AW_SettingPipeChargeDesc>How much the altar gets from the aether that pumps and reservoirs send it through pipes. Mages, psycasters and the first opening are not affected.\n\nLower it if an update to A RimWorld of Magic makes the altar charge too fast, and raise it if too slow.</AW_SettingPipeChargeDesc>
+  <AW_SettingEncounters>What can happen while a portal is open:</AW_SettingEncounters>
+  <AW_SettingDefaults>Back to defaults</AW_SettingDefaults>
+
+</LanguageData>

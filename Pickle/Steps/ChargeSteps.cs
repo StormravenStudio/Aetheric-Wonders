@@ -430,6 +430,32 @@ namespace AethericWonders.Steps
             });
         }
 
+        [Then("the rise {string} is within {int} percent of the rise {string}")]
+        public Task WithinPercent(PickleContext ctx, string one, int percent, string other)
+        {
+            return OnMain(() =>
+            {
+                float rise = Rise(ctx, one);
+                float against = Rise(ctx, other);
+                ctx.Assert(against > 0f && Math.Abs(rise - against) <= against * percent / 100f,
+                    $"\"{one}\" rose {rise}, \"{other}\" {against}");
+            });
+        }
+
+        [Then("the estimate {string} is about {float} times the estimate {string}")]
+        public Task EstimateTimes(PickleContext ctx, string one, float times, string other)
+        {
+            return OnMain(() =>
+            {
+                Dictionary<string, int> estimates = NotesOf(ctx).Estimates;
+                ctx.Require(estimates.ContainsKey(one) && estimates.ContainsKey(other), "an estimate was not recorded");
+                float expected = estimates[other] * times;
+                // What is left to fill differs a little too, not only the flow.
+                ctx.Assert(expected > 0f && Math.Abs(estimates[one] - expected) <= expected * 0.05f,
+                    $"\"{one}\" is {estimates[one]} ticks, \"{other}\" {estimates[other]}");
+            });
+        }
+
         [Then("the rise {string} is about the rises {string} and {string} added up")]
         public Task AddsUp(PickleContext ctx, string whole, string first, string second)
         {

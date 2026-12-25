@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using UnityEngine;
 using Verse;
 
 namespace AethericWonders
@@ -17,6 +18,10 @@ namespace AethericWonders
             Settings = GetSettings<AethericWondersSettings>();
             ApplyPatches(new Harmony(HarmonyId));
         }
+
+        public override string SettingsCategory() => "AW_SettingsCategory".Translate();
+
+        public override void DoSettingsWindowContents(Rect inRect) => Settings.DoWindowContents(inRect);
 
         private static void ApplyPatches(Harmony harmony)
         {

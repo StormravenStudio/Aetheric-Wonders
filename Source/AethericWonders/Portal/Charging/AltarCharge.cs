@@ -89,8 +89,10 @@ namespace AethericWonders
             }
         }
 
-        /// <summary>Takes what fits into the bar being filled and says how much that was. The
-        /// altar tears open here when the first opening is complete.</summary>
+        /// <summary>Takes what fits into the bar being filled and says how much of what was
+        /// offered that used. For pipes the two differ by the pipe charge option: what comes back is
+        /// pipe units, and the altar gains them scaled. The altar tears open here when the first
+        /// opening is complete.</summary>
         public float Add(float units, ChargeSource source)
         {
             AltarState state = altar.State;
@@ -102,27 +104,31 @@ namespace AethericWonders
                 return 0f;
             }
             float room = altar.Opened ? FullCharge - charge : OpeningUnits - openingProgress;
-            float taken = Mathf.Clamp(units, 0f, Mathf.Max(room, 0f));
-            if (taken <= 0f)
+            float factor = source == ChargeSource.Pipes ? AethericWondersMod.Settings.PipeChargeFactor : 1f;
+            float offered = units * factor;
+            float gain = Mathf.Clamp(offered, 0f, Mathf.Max(room, 0f));
+            if (gain <= 0f)
             {
                 return 0f;
             }
-            Record(taken);
+            // Only what is needed to fill the altar is drawn.
+            float used = gain < offered ? gain / factor : units;
+            Record(gain);
             if (altar.Opened)
             {
-                charge += taken;
+                charge += gain;
                 if (Full)
                 {
                     charge = FullCharge;
                 }
-                return taken;
+                return used;
             }
-            openingProgress += taken;
+            openingProgress += gain;
             if (openingProgress >= OpeningUnits - Rounding)
             {
                 TearOpen();
             }
-            return taken;
+            return used;
         }
 
         /// <summary>The end of the first opening. It also fills the first charge
