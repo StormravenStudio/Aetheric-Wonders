@@ -32,7 +32,7 @@ Decisions and reasons are in [research.md](research.md).
 
 **Scale/Scope**: 8 user stories, 2 buildings, 1 world object, 1 creature, 2 encounters, about 3,500 lines of C#
 
-**Open points**: none that hold up the build. Five things to prove or measure in game first are at the end of [research.md](research.md). The puddle's look is still with the customer and only affects a texture.
+**Open points**: none that hold up the build. Five things to prove or measure in game first are at the end of [research.md](research.md). The puddle and the ghosts still need the customer's OK on their pictures. That mostly affects textures.
 
 ## Constitution Check
 
@@ -47,7 +47,7 @@ Decisions and reasons are in [research.md](research.md).
 | V. Faithful to the PRD | Pass | One gap in the spec was filled by us: the first opening also fills the first charge (research R6). It goes in the playtest instructions. Numbers live in Defs and settings |
 | VI. Nobody gets lost | Pass | Crossing uses the game's own code. There is one closing method that never moves anyone, and a late delivery lands on the side it is on |
 | VII. Quiet and light | Pass | See Performance Goals. The far map is removed by the game's normal rule |
-| VIII. Tested in game | Pass, one risk | Odds and forced encounters have test seams. Combat Extended may not run on 1.7 yet (research R10) |
+| VIII. Tested in game | Pass | Odds and forced encounters have test seams. Combat Extended has its own test setup (research R10) |
 
 **The one Harmony patch** (principle III): a postfix on RimWorld's `FloatMenuOptionProvider_EnterMapPortal.GetSingleOptionFor`, for our two buildings only. The game offers "Enter" to every selected pawn that can be ordered, mechanoids included, and there is no hook per pawn. FR-012 says that nobody else can be sent. If the patch can't be applied, it is logged once and the option stays as the game made it.
 
@@ -67,6 +67,7 @@ specs/001-aether-portal/
 │   └── bridge.md            # everything we use from the base mod
 ├── base-mod-notes.md        # input
 ├── early-charging-notes.md  # input
+├── test-plan.md             # coverage, test steps, manual checks
 └── tasks.md                 # made by /speckit-tasks
 ```
 
@@ -127,7 +128,7 @@ As the owner asked in PRD 5.9: the portal and the timed return first, then the e
 | A base mod update breaks something we use | Two assemblies, startup checks, and each area can fail on its own |
 | Charging speed depends on game speed or the PC | Measured in phase 3 before the numbers are set |
 | A reservoir beside the altar hardly helps without pumps | Measured in phase 3. If so, it goes back as a design question |
-| Combat Extended doesn't run on 1.7 | Tried in phase 1, so the owner knows early |
+| Combat Extended lists only 1.6, though the owner has played with it on 1.7 | It gets its own test setup in phase 1 |
 | One elemental is too much for a new colony | The number is in XML. Playtest |
 
 ## Complexity Tracking

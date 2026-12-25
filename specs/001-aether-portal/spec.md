@@ -36,15 +36,26 @@ Asked for by the customer and agreed by the owner for the MVP. It replaces two r
   - Crystals float around the altar. They show the upgrades: two, then four, then four with everything glowing brighter.
   - The way back on the far side looks like a rippling puddle, sky blue with a little white, as if looking up at the sky.
 - Q: What changed after mockup round 3? → A: The simple, flat style is dropped for the altar, portal, crystals and puddle: the customer found it too cartoonish. They now match her own reference pictures, with their detail, shading and glow. The layout from round 2's answer stays, with the crystals in metal rings on glowing gold chains. Mocked up in round 4 (see below).
-- Q: Which ghost look? → A: The one from mockup round 1, approved by the customer: cloaked, purple and see-through; cloak broken, blue and wrapped.
+- Q: Which ghost look? → A: The one from mockup round 1, approved by the customer: cloaked, purple and see-through; cloak broken, blue and wrapped. (Replaced after round 5, see below.)
 - Q: What came out of mockup round 4? → A: The customer likes it. The altar (closed and open), the black hole, the crystals on chains and the three upgrade looks are settled. Only the puddle changes: a gold outline, ripples around it and a full 2x2 tiles, so that the player can find the way back. Mocked up in round 5, waiting for the customer's reply.
   - **Sizes to build from**, in tiles, measured from the middle of the altar as drawn, side included, which is not necessarily the middle of the footprint (x right, y down): altar 2.86 x 2.55 on a 3x3 footprint; back crystals 0.81 x 1.49 at (-1.87, -1.82) and (+1.91, -1.82); front crystals 0.89 x 1.68 at (-1.95, +1.21) and (+1.98, +1.21); everything together about 4.82 x 4.61.
   - **Symbols**, clockwise from the back: ≠ λ ∫ √ Δ Ω π (front) ÷ Σ ∞ φ ±.
   - **Puddle in round 5:** a 2x2 footprint, drawn 2.29 x 2.03 with its outline and 3.22 x 2.96 with the ripples.
+- Q: What changed after mockup round 5? → A: The puddle's clouds become softer and simpler, just hints of white, and its gold rim wispier but still bright enough to find. Its size and ripples stand.
+- Q: What do the ghosts look like now? → A: A new look from the customer's own pictures replaces the one from round 1: a hooded cloak with two glowing eyes in a dark hood, no arms, a rounded inner body and a short wispy end, so that it's clear which tile it stands on. Cloaked, it is purple and so see-through that the ground shows, with the darker body visible inside. With the cloak broken, it is solid blue, without wrapping. What it steals floats in front of it. To be shown to her in the next mockup round, with the puddle.
 - Q: Is the scenario list right? → A: Yes, all of it, with our choices and the C1 additions (customer: "All good.").
 - Q: What does "stabilizing" mean? → A: The portal stays open longer. It is step 2 of the build order, with its research at Portals and Aether engineering.
 - Q: What do the early upgrades cost? → A: The first costs magicyte. Only the later two need aether crystals.
 - Q: How does the player find the way back, besides its look? (dev side, because it matters to the customer) → A: While a trip lasts, one click takes the camera to the portal back. Added after the customer approved the scenario list, and mentioned to her with mockup round 5.
+
+### Session 2026-12-24 (questions from writing the tests)
+
+Answered by the dev side.
+
+- Q: Do ghosts steal components, which mining can yield? → A: No. "Ore" means raw resources from mineable rock, not manufactured things.
+- Q: Do mages do the first opening by themselves? → A: Yes, by the same rules and the same switch as charging.
+- Q: Can an upgrade be built while the portal is open? → A: Yes. The odds always use the altar's step at that moment.
+- Q: Which animals "can't be led"? → A: Those the game's own rules won't let a group take through a portal.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -182,7 +193,7 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 4. **Given** a cloaked ghost, **When** it is attacked in any way, **Then** it takes no damage.
 5. **Given** a cloaked ghost, **When** one of the base mod's aether silence grenades (either kind) goes off by it, or it enters the area of a working field suppressor, **Then** its cloak breaks for good.
 6. **Given** a cloaked ghost and a mage of the colony, **When** the player orders the mage to break its cloak, **Then** the mage does so from a distance, at a cost in mana.
-7. **Given** an uncloaked ghost, **When** it is attacked, **Then** it takes damage, is much tougher than a person, and looks different: solid blue and wrapped, not see-through purple.
+7. **Given** an uncloaked ghost, **When** it is attacked, **Then** it takes damage, is much tougher than a person, and looks different: solid blue, not see-through purple.
 8. **Given** an uncloaked ghost with loot, **When** it has taken enough damage, **Then** it drops everything it carries where it stands, still usable.
 9. **Given** any ghost, **When** it is attacked, blocked or cornered, **Then** it never attacks.
 10. **Given** a ghost with loot, **When** it reaches the portal, **Then** it and the loot are gone, and the player is told what was taken.
@@ -286,7 +297,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-021**: Ghost thieves MUST steal only the listed materials, never attack, move fast with empty hands and slower with loot, and leave through the portal.
 - **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken.
 - **FR-023**: Uncloaked ghosts MUST be very tough and drop their loot after enough damage. If the portal closes first, they MUST drop it and fade away.
-- **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through, wispy purple against solid, wrapped blue.
+- **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through purple with the darker body showing inside, against solid blue. Loot MUST be visible, floating in front of the ghost that carries it.
 
 **Upgrades and options**
 

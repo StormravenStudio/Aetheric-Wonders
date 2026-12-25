@@ -94,7 +94,7 @@ Fields are in [contracts/encounter-def.md](contracts/encounter-def.md). Nothing 
 | `resilience` | yes | 400 to start with. Falls only while uncloaked |
 | `target` | yes | The stack it is heading for. Two ghosts never choose the same one |
 | `altar` | yes | Where it leaves |
-| loot | yes, in the pawn's inventory | One stack, at most `maxLootValue` of it |
+| loot | yes, in the pawn's inventory | One stack, at most `maxLootValue` of it. Drawn floating in front of the ghost |
 
 **Lifecycle:** arrives → heads for its target → carries loot → leaves through the portal (the loot is gone, the player is told what).
 

@@ -6,8 +6,8 @@ How to build, test and try the feature. What it should do is in [spec.md](spec.m
 
 - RimWorld 1.7 with Harmony, JecsLite, RWoM Core and A RimWorld of Magic: Aetheric.
 - For the tests: Pickle and RimLogging as well.
-- An isolated test setup, made with the studio's `setup-repro.ps1`, so that the normal game isn't touched. It has only the mods above. There is a second one with Combat Extended, if that loads on 1.7.
-- A fixture save, `Pickle/Fixtures/aw-colony.rws`: a small colony with open ground and a stocked storeroom, made in that setup. The test steps create the mages, psycasters, altar and pumps themselves.
+- An isolated test setup, made with the studio's `setup-repro.ps1`, so that the normal game isn't touched. It has only the mods above. There is a second one with Combat Extended.
+- No save to prepare. The test code builds its own, `Pickle/Fixtures/aw-colony.rws`, the first time and whenever its definition changes. The test steps create the mages, psycasters, altar and pumps themselves. See [test-plan.md](test-plan.md).
 
 ## Build
 

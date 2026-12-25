@@ -1,0 +1,518 @@
+# Test plan: Aether Portal (MVP)
+
+For task T003 and every build run after it. The scenarios are in `Pickle/Features/`, written from [spec.md](spec.md) before any code. Nothing here has been run yet.
+
+| File | Story | Needs tasks.md phases | Scenarios (with outline rows) |
+|---|---|---|---|
+| `loads-cleanly.feature` | all | 2, then 3, 7, 8 | 7 |
+| `us1-step-through.feature` | US1 | 3 | 29 |
+| `us2-clock-runs-out.feature` | US2, end of US1 | 3, 4 | 32 |
+| `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 19 |
+| `us4-charging.feature` | US4 | 3 to 6 | 31 |
+| `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
+| `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 40 |
+| `us7-make-it-safer.feature` | US7 | 3 to 9 | 12 |
+| `us8-set-to-taste.feature` | US8 | 3 to 10 | 5 |
+| `looks.feature` | look check | each tagged `@phase3` to `@phase10` | 29 |
+
+215 scenario runs in all.
+
+## Running
+
+- Tags: `@royalty`, `@biotech`, `@ideology`, `@ce` need that DLC or mod; filter them out where it is missing. Everything else must pass with no DLC. `@slow` runs for game days. `@r6` marks the one scenario about the first opening also filling the first charge.
+- **Slaves need Ideology**, so the slave round trip is its own `@ideology` scenario.
+- **Combat Extended** runs on 1.7 (the owner has played with it). It needs its own mod list, hence `@ce`. Run `us5-*` and `us6-*` again in that setup: that is how US5-7 and US6-15 are covered in full.
+- **No hand-made save:** the test code builds the master test save itself (see "Test map").
+- **`@wip` in loads-cleanly:** the Def checks for phases 3, 7 and 8 are tagged `@wip`. Whoever builds the phase removes the tag from that scenario and changes nothing else.
+- **Def names the tests expect:** `AW_PortalAltar`, `AW_PortalBack`, `AW_PortalDestination` (WorldObjectDef), `AW_Elementals`, `AW_GhostThief`, `AW_GhostThieves`. Only `AW_Elementals` comes from the documents (contracts/encounter-def.md).
+- Look check: `-Filter @looks`. In a phase build, only the `@phaseN` tags up to that phase can pass.
+
+## Coverage
+
+"us1: US1-2" means the scenario in that file whose name starts with that number.
+
+### Acceptance scenarios
+
+| Spec | Test | Note |
+|---|---|---|
+| US1-1 | us1: US1-1 (2) | |
+| US1-2 | us1: US1-2 (2) | slave only with Ideology |
+| US1-3 | us1: US1-3 | loot is put in the pack on the far side by a step |
+| US1-4 | us1: US1-4 | "until the portal closes": us2 closing scenarios |
+| US1-5 | us1: US1-5, FR-013 | |
+| US1-6 | us1: US1-6 (3), FR-012 | vehicle: not covered, there are none without a vehicle mod. Quest lodger: not covered |
+| US1-7 | **us2**: US1-7 | needs closing (phase 4) |
+| US1-8 | us1: US1-8 (2) | |
+| US1-9 | us1: US1-9 | "as if a caravan had stopped there": also manual M3 |
+| US1-10 | us1: US1-10, FR-009; **us2**: US1-10 | "until the first has closed" needs phase 4 |
+| US1-11 | us1: US1-11 | wording: manual M2 |
+| US1-12 | us1: US1-12 | |
+| US2-1 | us2: US2-1 | |
+| US2-2 | us2: US2-2 (2) | |
+| US2-3 | us2: US2-3 | |
+| US2-4 | us2: US2-4 | sets out for home; arriving is the game's own caravan, manual M5 |
+| US2-5 | us2: US2-5 (2) | |
+| US2-6 | us2: US2-6; us1: SC-002 | |
+| US2-7 | us2: US2-7 | |
+| US2-8 | us2: US2-8 | |
+| US2-9 | us2: US2-9 (2), FR-016 | |
+| US3-1 | us3: US3-1, FR-001 | |
+| US3-2 | us3: US3-2 | |
+| US3-3 | us3: US3-3 (4) | ordered, by themselves, not without full mana, and with the switch off |
+| US3-4 | us3: US3-4 (2) | `@royalty` |
+| US3-5 | us3: US3-5 | |
+| US3-6 | us3: US3-6 | |
+| US3-7 | us3: US3-7 | |
+| US3-8 | us3: US3-8 | |
+| US3-9 | us3: US3-9 | "large amount": manual M7 |
+| US4-1 | us4: US4-1 | |
+| US4-2 | us4: US4-2 (2) | |
+| US4-3 | us4: US4-3 (2) | |
+| US4-4 | us4: US4-4 | |
+| US4-5 | us4: US4-5 | |
+| US4-6 | us4: US4-6 | fed through the intake, not through five real networks |
+| US4-7 | us4: US4-7 | |
+| US4-8 | us4: US4-8 (2) | |
+| US4-9 | us4: US4-9 | |
+| US4-10 to US4-12 | us4: US4-10, US4-11, US4-12 (2) | |
+| US4-13 | us4: US4-13 (2) | `@royalty` |
+| US4-14 | us4: US4-14 | mage and pump; a psycaster in the mix: us3 US3-4 only |
+| US4-15 | us4: US4-15 | |
+| US4-16 | us4: US4-16 (2) | |
+| US5-1 to US5-6 | us5: same numbers | |
+| US5-7 | us5: US5-7 | `@ce`, plus the whole file in that setup |
+| US6-1 to US6-14, US6-16 | us6: same numbers | |
+| US6-15 | us6: US6-15 | `@ce`, plus the whole file in that setup |
+| Loot shown in front of a ghost (customer's new look) | us6: US6-3 (3) | four directions; nothing when empty handed |
+| US7-1 to US7-7 | us7: same numbers | US7-3 "clearly different" also by the look check |
+| Upgrading while the portal is open (decided) | us7: the second US7-4 | odds use the step at each roll |
+| US8-1 to US8-3 | us8: same numbers | |
+| US8-4 | us8: US8-4 (2) | written to disk and read back; a real restart is manual M10 |
+
+### Edge cases
+
+| Edge case | Test |
+|---|---|
+| No valid destination | us1: Edge (the finder is forced to find nothing). A real orbital colony: not covered (needs a DLC) |
+| Altar destroyed, deconstructed, taken off the map | us2: Edge (3 rows) |
+| Portal back attacked, moved, deconstructed | us1: Edge |
+| On the way to the portal when it closes | us2: SC-002 Edge (going, returning, carrying) |
+| Everyone away | us2: Edge |
+| Colony lost or abandoned | us2: Edge (abandoned). "Lost" by every colonist dying at home: not covered |
+| Arrival spot | us1: Edge (one real map per run; harsh maps: manual M3) |
+| Animals that can't be led; modded animals | not covered (open question 5); modded animals manual M4 |
+| Babies and small children | us1: Edge (2), `@biotech` |
+| Ghost cut off | us6: Edge |
+| Ghost loot dropped however it goes | us6: Edge SC-002, US6-8, US6-11 |
+| Aether off with ghosts about | us6: Edge (2) |
+| Both encounters at once | us6: Edge |
+| Added to an existing save | us3: Edge (a copy of the master with every trace of this mod cut out) |
+
+### Requirements not reached through a scenario above
+
+| Spec | Test |
+|---|---|
+| FR-017 / SC-002 | us1 save and load before, during, after and mid-crossing; us2 closing mid-crossing, save and load after closing; us6 loot; us7 upgrade materials |
+| FR-018 | us5: FR-018; us6: FR-018 |
+| FR-019 (new encounter needs no portal change) | not covered: tests can't add XML. Code review |
+| FR-027 | loads-cleanly: no patch on the base mod. No changed or copied files: code review |
+| FR-029 | us4: `@fr029` (whole link lost). Single areas (mana, suppressors, elementals, aether) and a missing bridge DLL: manual, task T010 |
+| SC-001 | us1: US1-8 SC-001 |
+| SC-003 | us4: US4-2, US4-3, SC-003, FR-006 (mage can finish; experienced mage and psycaster against a pump) |
+| SC-004 | us2: US2-4, US2-6, losing the altar |
+| SC-005 | us5: US5-6; us6: US6-13; us7: US7-4, US7-5 |
+| SC-006 | us6: US6-2, US6-4 |
+| SC-007 | loads-cleanly and "no errors were logged" in the scenarios. DLC and Combat Extended combinations: task T063. Warnings during play: check the run's log for this mod |
+| SC-008 | manual M1 |
+
+## Look states
+
+The art starts as placeholders. Run these again after art rounds. The puddle gets softer clouds and a wispier gold rim (customer); its size and ripples stand. Only its footprint and that it is drawn are tested.
+
+Ghosts (customer's new look): a hooded cloak with glowing eyes, no arms, a rounded inner body and a short wispy end, so that its tile is clear. Cloaked: very see-through purple with the darker body showing inside. Cloak broken: solid blue. Stolen loot floats in front of the ghost. Check all of this in the pictures.
+
+| State | Screenshot names |
+|---|---|
+| Altar not opened | `altar-not-opened`, `-selected` |
+| Charging | `altar-charging`, `-selected` |
+| Nothing charging | `altar-nothing-charging`, `-selected` |
+| Ready (step 0, closed) | `altar-ready`, `-selected` |
+| Open (step 0) | `altar-open`, `-selected` |
+| Unavailable | `altar-unavailable`, `-selected` |
+| Colonists around the open altar (layering of crystals) | `altar-open-with-colonists` |
+| Steps 1 to 3, closed and open | `altar-step-N-closed`, `altar-step-N-open` |
+| Upgrade ordered | `altar-upgrade-ordered-selected` |
+| Portal back on grass, sand, snow, stone, near and far | `portal-back-<ground>`, `-far` |
+| Portal back selected with a colonist on it | `portal-back-selected-with-colonist` |
+| Cloaked ghosts facing north, east, south, west, with and without loot (8 in one picture) | `ghosts-cloaked-four-directions` |
+| Uncloaked ghosts, the same | `ghosts-uncloaked-four-directions` |
+| A damaged, uncloaked ghost's inspect text | `ghost-uncloaked-selected` |
+| Both ghost looks beside a person (size, tile clear) | `ghosts-both-beside-colonist` |
+| Mage's cloak button | `mage-break-cloak-button` |
+| Send-through window | `send-through-window` |
+| Alert entry, opening message | `portal-alert`, `opening-message` |
+| Low-time warning | `low-time-warning` |
+| Close-early confirmation | `close-early-confirmation` |
+| Options window | `options-window` |
+
+Manual: ripples and other movement (M6); the "give up the animals" button on the world map (M5).
+
+## Custom steps needed
+
+Put them in `Pickle/Steps/` (T005, the master save steps T024). Rules from `_studio/templates/pickle-steps/README.md`: all game access on the main thread. Take the ready-made steps: the master save steps and `I save and reload the game` from RescueStatue's `MasterSaveSteps.cs` (with `MasterMap.cs`, `MasterBuild.cs`), `the game runs for {int} ticks` from ColonistNamePlates' `CommonSteps.cs`.
+
+Built-in steps used: `the save {string} is loaded`, `mod {string} is loaded`, `mod {string} loads after {string}`, `no errors were logged`, `no errors were logged while the game started`, `no warnings from mod {string}`, `def {string} exists`, `def {string} of type {string} exists`, `I move the camera to (x, z)`, `I zoom the camera to N cells`, `I select {string}`, `I take a screenshot {string}`, `I close all dialogs`. The camera, select and screenshot steps have not been tried in an unattended run with a save; if one fails off the main thread, replace it with a main-thread version.
+
+### Conventions
+
+- **home side** is the colony's map, **far side** the destination map. Both checks also accept nobody being half across: a pawn carried by someone counts where its carrier is.
+- `everyone in {string}` takes names separated by commas. Names resolve across all maps and caravans.
+- **The altar's progress** is the bar it is filling now (first opening if not opened, else charge), in percent. "set to 100 percent" on an opened altar makes it full.
+- A step that places an altar replaces any altar already at that spot, and builds it through the game's own spawn.
+- "the portal is opened" and "the portal is closed early" use the same code as the player's action (no confirmation), not a shortcut that sets fields.
+- "I send ..." and "I order ..." go through the send-through window's own accept, so the real group job runs. "wait until they arrive" ticks the game, fails after a time limit, and lets the crossing flags settle.
+- Every "the player was told" and "message" check reads letters and messages, and matches names and Keyed text, not English literals.
+
+### Phase 2 (with loads-cleanly)
+
+| Step | Must do or check |
+|---|---|
+| `no Harmony patch of Aetheric Wonders is on a method of the base mod or the mods it needs` | Go through Harmony's patched methods; none owned by this mod's instance may be in TorannMagic, JecsLite or RWoM Core assemblies |
+
+### Phase 3 (US1)
+
+| Step | Must do or check |
+|---|---|
+| `the master test save {string} is up to date` | As in RescueStatue: build the master (see "Test map") when it is missing, its fingerprint, file hash, game version or mod list differ from the stamp, or the once-per-run trial load logs an error or a warning from this mod |
+| `the loaded map matches the master test map definition` | Quiet the game again after the load and check the map against the definition; load errors and warnings from this mod fail here |
+| `the master test save {string} was not changed` | File hash still equals the stamp's |
+| `I load a copy of the master test save {string} with every trace of Aetheric Wonders removed` | Copy the master into the normal save list under a new name. Cut out this mod's game component(s), its entry in the save's mod lists (`modIds`, `modNames`, `modSteamIds`, same index) and any list entry naming one of its defs (stockpile and food filters, for example a ghost's corpse). Require that at least the game component was removed and that the text `AethericWonders`, `aethericwonders` or `AW_` no longer occurs. Load it, check the load's log, delete the copy |
+| `the test colony is ready` | Pause, no queued incidents, storyteller quiet. Base mod aether on. Mod options and switches to defaults. **No encounter starts by itself in the real tick loop** (forced ones, the encounter clock and samples still work, and the options are not changed for this). Before phase 7 the last part does nothing. Must also work on the stripped copy |
+| `a fully charged portal altar stands at ({int}, {int})` | Finished altar centred there, opened, full |
+| `an opened portal altar stands at ({int}, {int})` | Opened, charge 0 |
+| `a {word} named {string} stands at ({int}, {int})` | Generate and spawn. Kinds: `colonist`, `colony-animal` (tame, can be led, able to carry a pack), `slave`, `prisoner`, `guest`, `golem` (a golem of the base mod, colony owned), `mechanoid`, `wild-animal`, `baby`, `child`. A generated person has **no magic class and no psylink** (the base mod and the game can give them at random) until a step says so |
+| `everyone in {string} is outfitted for the trip` | Give apparel, a held weapon (humanlike) and items in the pack (also animals). Remember each pawn's list |
+| `everyone in {string} is placed on the far side` | Move directly beside the portal back, keeping gear, with no unload flag |
+| `{string} is knocked down` | Downed, not dying, no injury that bleeds |
+| `the portal is opened` | Real opening from the altar at (100, 100); waits for the long event |
+| `the planet offers no valid destination` | Make the destination finder reject every tile, for this scenario only |
+| `a second colony has a fully charged portal altar` | A second player settlement with its own map and altar |
+| `the view is on the home side with nothing selected` | Current map home, selection empty, camera away from the portal |
+| `{string} is ordered to switch on the portal` | The right-click option on the altar for that pawn; fails if the option is missing |
+| `the game runs until the portal is open, at most {int} ticks` | Tick until a trip is open |
+| `the game runs for {int} ticks` | Real ticks (`DoSingleTick`) |
+| `I save and reload the game` | Save under a new name, load it, delete it; never the master |
+| `I send {string} through to the far side and wait until they arrive` | From the altar |
+| `I send {string} back home and wait until they arrive` | From the portal back |
+| `I order {string} through from the altar` | Start the group, don't tick |
+| `I order {string} to carry {string} home` | First pawn carries the second (downed) through the portal back |
+| `the game runs until everyone in {string} is on the far side, at most {int} ticks` | |
+| `the game runs until everyone in {string} is on the home side, at most {int} ticks` | |
+| `{string} picks up {int} {string} on the far side` | Spawn beside the pawn and put into its pack |
+| `I take a census of the colony` | Every colony pawn and golem named or placed by the scenario, and the total count of every item kind they wear, hold, carry, or that a step placed. Counted over all maps, holders, pawns in transit and caravans |
+| `the census shows nothing lost and nothing duplicated` | Same pawns, each exactly once and alive; same item counts. Loot ghosts took through the portal would show as lost on purpose |
+| `the altar's progress is set to {int} percent` | |
+| `the altar's progress is between {int} and {int} percent` | Allow rounding of under half a percent |
+| `the altar is full` | |
+| `the altar reports the state {string}` | `not opened`, `charging`, `nothing charging`, `ready`, `open`, `unavailable`. Check the worked-out state; from phase 6 also that the inspect text has that state's line, and for `unavailable` a reason |
+| `the portal is open` / `the portal is closed` | A trip is or isn't open |
+| `a portal back stands on the far side` | |
+| `the far side is a different place on the planet from the colony` | |
+| `the portal cannot be switched on, and the altar says why` | No enabled right-click option; a reason is shown (option or inspect text) |
+| `the second colony's portal cannot be switched on, and its altar says why` | Same, for the second altar |
+| `everyone in {string} is on the far side` / `... is on the home side` | |
+| `everyone in {string} is beside the portal back` / `... is beside the altar` | Within 6 cells, on a standable cell |
+| `everyone in {string} is alive and unhurt` | No new injury since placed |
+| `everyone in {string} still carries what they set out with` | At least the remembered apparel, weapon and pack items are on the pawn |
+| `{string} can be sent through from the altar` / `{string} cannot be sent through from the altar` | Both the send-through window and the right-click option. "Cannot": not choosable, or disabled with a non-empty reason |
+| `{int} sampled destinations are all unoccupied, on land, settleable and walkable home` | Uses the finder's sampling (T012) with a fixed seed; checks each tile with the game's own rules |
+| `the sampled destinations include at least {int} kinds of land` | Biomes among that sample |
+| `the open portal's destination is unoccupied, on land, settleable and walkable home` | The tile of the real trip |
+| `the player was told why the portal did not open` | |
+| `the far side is an ordinary map for its place, with its usual plants, animals and rock` | Biome matches the tile; plants, wild animals and rock or ore present where the biome has them |
+| `the portal back is on dry open ground with a way to the map's edge` | Standable, no water, unroofed, reaches the edge |
+| `everyone in {string} has a way to the far map's edge` | |
+| `the portal back covers {int} by {int} cells and is drawn` | Def size and a graphic that isn't missing |
+| `the portal back can be walked over` | Its cells are passable |
+| `the portal back cannot be damaged, moved, claimed or deconstructed` | No hit points lost on damage, no designators or buttons for it |
+| `the portal back is hit by a large explosion` | |
+| `the opening message names the far side's kind of land and temperature` | Biome label and a temperature |
+| `no colonist is on the far side` | |
+| `the alert list shows the open portal` | |
+| `I click the open portal's entry in the alert list` | The alert's own click |
+| `the camera is on the portal back` | Far map current, camera on it |
+
+For looks: `I select the portal altar`, `I select the portal back`, `I move the camera to the portal back` (switches map), `the ground around the portal back is {word}` (`grass`: soil with grass; `sand`; `snow`: snow cover; `stone`: rough stone; 12 cells around), `I open the send-through window at the altar`, `I open the opening message`.
+
+### Phase 4 (US2)
+
+| Step | Must do or check |
+|---|---|
+| `the portal has {float} days left` | Set the closing time |
+| `the portal has between {float} and {float} days left` | |
+| `the altar and the portal back show the same time left` | Both inspect texts state it, and the same |
+| `{int} low-time warnings have been sent` | Count this trip's warning letters or messages |
+| `the low-time warning points at {string}` | Its look target is that pawn |
+| `the portal is closed early` | |
+| `I choose to close the portal at the altar` | The altar's button |
+| `a confirmation is open that names {string}` | |
+| `I cancel the confirmation` / `I accept the confirmation` | |
+| `no portal back stands on the far side` | Also true if the far map is gone |
+| `nobody can cross from the altar` | No enter option, no send button |
+| `the player was told that {string} are stranded` | All those names, comma separated |
+| `the alert list does not show the open portal` | |
+| `everyone in {string} forms a caravan on the far side and sets out for home` | Through the game's form-caravan action of that map, downed pawns included |
+| `everyone in {string} is in a caravan heading for the colony` / `... is in a caravan` | |
+| `the far map is gone` / `the far map is still there` | |
+| `every colonist of the colony is placed on the far side` | Including the parked ones |
+| `the portal back offers no way to close the portal` | |
+| `the game is not over` | No game-over pending or shown |
+| `I note the destination` / `the destination differs from the noted one` | |
+| `I note the time left` / `the time left is the noted one` | Within 250 ticks of game time passed |
+| `I note where everyone in {string} is` / `everyone in {string} is on the side noted` | |
+| `everyone in {string} is placed {int} cells from the portal back` | |
+| `I order {string} through from the portal back` | |
+| `nobody is still trying to use the portal` | No enter, haul-to-portal or group jobs or lords left; nothing left to load |
+| `the game runs until {string} is carrying {string}, at most {int} ticks` | |
+| `the portal altar is destroyed` / `... is deconstructed` / `... is taken off the map` | |
+| `the home colony is abandoned` | The game's abandon action on the home settlement |
+| `{int} {string} are stored on the far side` | |
+| `{string} is kept healthy` | Nothing but topping up needs |
+| `a caravan from the colony reaches the far site and takes {string} away` | A caravan with one colonist enters the site and leaves with the animals |
+| `I choose to give up the animals on the far site` | The world object's button |
+| `the far site offers no way to give up the animals` | |
+
+For looks: `everyone in {string} is placed on the portal back`.
+
+### Phase 5 (US3)
+
+| Step | Must do or check |
+|---|---|
+| `the research {string} is finished` / `the research {string} is not finished` | "finished" also finishes prerequisites |
+| `the portal altar can be built from the Architect menu` / `... cannot be built ...` | The designator is visible and allowed |
+| `the portal altar is listed with the base mod's buildings` | In the `TM_RWoM` category |
+| `the only research the portal altar asks for is {string}` | |
+| `the portal altar costs stone, at least one other material and building work` | |
+| `nothing in the portal altar's cost needs Industrial research or later to make` | Follow each cost's recipes; obtainable without them (mined, grown, bought only does not count as a failure) |
+| `a new portal altar stands at ({int}, {int})` | Finished, not opened |
+| `a portal altar is built at ({int}, {int})` / `... is planned at ...` / `... is half built at ...` | Building, blueprint, frame |
+| `placing a portal altar at ({int}, {int}) is refused with a reason` | The designator's acceptance report |
+| `the altar's inspect text says what the first opening needs and how far along it is` | Says not opened, names mages (and psycasters with Royalty) and a progress figure |
+| `{string} is a mage with full mana` | A base mod magic class; full mana, rested and fed; magic work enabled |
+| `{string} is a psycaster with no meditation focus type` / `... with the usual meditation focus` | Psylink level 1; the first can use no focus type at all |
+| `I note the altar's progress` | |
+| `the altar's progress has risen` / `the altar's progress is unchanged` | |
+| `I record the altar's rise as {string}` | Progress now minus noted |
+| `the rise {string} is larger than the rise {string}` | |
+| `everyone in {string} is ordered to channel at the altar` | The same job a player can order or the work giver gives; fails if refused |
+| `everyone in {string} is ordered to meditate at the altar` | The right-click order |
+| `the altar refuses to let {string} channel, and says why` | Disabled option with a reason |
+| `everyone in {string} is interrupted and drafted` | |
+| `the game runs until the altar is opened, at most {int} ticks` / `the altar is opened` | |
+| `the player was told that the portal has torn open` | |
+| `{string} does only the work {string}` | Work type names, comma separated; undrafted, not otherwise busy |
+| `{string} is channelling` / `{string} is not channelling` | |
+| `the game runs until {string} is channelling, at most {int} ticks` / `... is not channelling ...` | |
+| `the mana of {string} is between {int} and {int} percent` / `the mana of {string} is set to {int} percent` | |
+| `mage charging is switched {word} at the altar` | In phase 5 set the altar's saved field (`magesMayCharge`); from phase 6 go through the altar's control |
+| `I load a copy of the master test save ...` | Listed under phase 3; first used here |
+
+### Phase 6 (US4)
+
+| Step | Must do or check |
+|---|---|
+| `{int} aether pumps are joined to the altar by conduits` | Make the total that number of standard pumps, powered, joined by standard conduits, unroofed, serving nothing else |
+| `a stocked aether reservoir hangs on the same conduits` / `an empty aether reservoir hangs on the same conduits` | |
+| `the reservoir on the conduits has gained aether` | |
+| `a stocked aether reservoir stands right beside the altar` | Touching along an edge, default mode, no conduits |
+| `the conduits are removed` | Pumps stay, unconnected |
+| `{int} units of {word} aether arrive at the altar through the pipes` | Through the intake the base mod calls; `pure`, `necrotic`, `wild`, `anima`, `void` |
+| `the altar asks the pipes for no more aether` | |
+| `the base mod's aether system is switched off` / `... on` | The base mod's own toggle. The setup step switches it on again |
+| `the game runs until the altar is full, at most {int} days` / `filling the altar took between {float} and {float} days` | Days of game time since that wait began, the altar starting empty. The base mod skips flow steps while one is still being worked out, so tick in a way that lets them finish; report how many ran |
+| `the rise {string} is at least {float} times the rise {string}` | |
+| `the rise {string} is about {float} times the rise {string}` | Within 15 percent |
+| `the rise {string} is about the rises {string} and {string} added up` | Within 20 percent |
+| `the altar's inspect text shows the charge and the time left at the present flow` | |
+| `I record the altar's time-left estimate as {string}` / `the estimate {string} is shorter than the estimate {string}` | |
+| `the altar's inspect text names the ways to charge it` | |
+| `the altar's inspect text names what is not working` | |
+| `{string} is an experienced mage with full mana` | A base mod mage at the class's highest level, with its mana and mana regeneration upgrades |
+| `the share that mages keep at the altar is set to {int} percent` / `the share that mages keep at the altar is {int} percent` | Set through the altar's control, and check |
+| `mage charging is off at the altar` | Check; the switching step is listed under phase 5 |
+| `{string} starts the game's own meditation {int} cells from the altar` | The vanilla meditation job, not the mod's |
+| `the link to the base mod is treated as broken` | Make `BaseMod.Bridge` the `MissingBridge`; restore after the scenario |
+
+### Phase 7 (US5)
+
+| Step | Must do or check |
+|---|---|
+| `the {string} encounter happens at the {word} end` | `elementals` or `ghost thieves`; `home` or `far`. Through `EncounterScheduler.Force`; still honours `CanHappen`. Remember what arrived as "the newcomers" |
+| `the newcomers are hostile elementals` / `the newcomers are a single lesser elemental` | |
+| `the newcomers are beside the altar` / `... beside the portal back` | Within 8 cells |
+| `an alert has arrived that points at the newcomers` | A letter whose look target is them |
+| `the newcomers attack the colony` | An assault lord, and at least one is closing on or hurting a colonist or colony building |
+| `the newcomers that were not killed are still there` | None has despawned by itself |
+| `I sample {int} hourly rolls of {string} at {float} days open and upgrade step {int} as {string}` | Run the scheduler's own decision (switch, chance, `CanHappen`) that many times with a fixed seed, spawning nothing; count the starts |
+| `the sample {string} is above {int}` / `the sample {string} is {int}` / `the sample {string} is larger than the sample {string}` | |
+| `the odds of {string} at {float} days open are higher than at {float} days open` | `ChancePerRoll` |
+| `the elementals chosen for {int} threat points are a single lesser one` / `... are stronger than those for {int} threat points` | Ask the worker for its choice without spawning; compare total combat power |
+| `the encounter clock runs for {int} hours` | The scheduler's real hourly check that many times, with the trip's age advancing, without ticking the game and without closing the portal. Encounters really spawn |
+| `something has come through` / `nothing has come through` / `nothing more has come through` | |
+| `every two encounters were at least an hour apart` | From the start times of that run |
+| `the {string} encounter is switched {word} in the options` | |
+| `{string} is armed with a rifle and ammunition` | A gun usable with Combat Extended too (give its ammunition) |
+| `the game runs until an elemental has been hurt by {string}, at most {int} ticks` / `... an elemental has hurt {string} ...` | Keep the colonist alive and fighting |
+
+### Phase 8 (US6)
+
+| Step | Must do or check |
+|---|---|
+| `{int} {string} are stored at ({int}, {int})` | On the ground, unforbidden |
+| `there is nothing on the home side that ghosts may steal` | Remove all of it |
+| `one of everything ghosts may steal lies around ({int}, {int})` | At least gold, silver, raw magicyte, a cut gem, jade, the raw resources mineable rock yields (steel, plasteel, uranium), a leather, a textile, each mana crystal, syrrium |
+| `one of everything ghosts may never take lies around ({int}, {int})` | A component and an advanced component (mineable rock yields them, but they are manufactured), a gun, a melee weapon, apparel, a base mod scroll, a skill book, a book, base mod magic equipment and weapon, a base mod implant, a building |
+| `the ghost {string} faces {word}` | `north`, `east`, `south`, `west`; keeps facing that way while held |
+| `the ghost {string} shows {string} floating in front of it` / `the ghost {string} shows no loot` | Ask what the drawing code itself draws: that item, offset from the ghost towards the side it faces; or nothing |
+| `nothing of what ghosts may never take has been moved` | |
+| `{int} choices of loot by ghosts are all from the approved list` / `every kind of thing on the approved list was chosen at least once` | Use the ghost's own choosing, many times, without moving things; also nothing worn or held by a pawn. Check against the list written in the step, not the mod's own rules |
+| `a ghost thief {string} stands at ({int}, {int})` | One cloaked ghost, with the trip's duty, named |
+| `the newcomers are cloaked ghost thieves` / `each of the newcomers is heading for something ghosts may steal` | |
+| `I note the speed of the ghost {string}` / `the ghost {string} moves at most {float} times as fast as noted` | |
+| `the game runs until the ghost {string} carries loot, at most {int} ticks` / `the ghost {string} carries loot` | |
+| `the ghost {string} is heading for the altar` | |
+| `the game runs until the ghost {string} has left, at most {int} ticks` | Left through the portal |
+| `the home side has no {string}` / `the home side still has its {int} {string}` | |
+| `the player was told that ghosts took {string}` | |
+| `the {string} encounter cannot happen at the far end` | |
+| `no ghost thieves are on the map` | |
+| `the ghost {string} is hit {int} times with {string} damage` | Real damage of that DamageDef; `Bomb` by explosion |
+| `the ghost {string} has taken no damage` / `... has taken damage` | |
+| `the ghost {string} still has its cloak` / `the ghost {string} has lost its cloak` | |
+| `the cloak of {string} is broken` / `the cloak of {string} is left whole` | Break through the ghost's own method; "left whole" does nothing |
+| `a {word} aether silence grenade goes off beside the ghost {string}` / `a {word} aether silence grenade goes off {int} cells from the ghost {string}` | The base mod's `necrotic` or `void` grenade projectile really detonating |
+| `a working aether field suppressor is put up beside the ghost {string}` / `an unpowered ... ` / `the field suppressor is removed` | The base mod's standard one |
+| `I order {string} to break the cloak of {string}` | The mage's button and target |
+| `the game runs until the ghost {string} has lost its cloak, at most {int} ticks` | |
+| `{string} stayed at least {int} cells away from the ghost {string}` | At the moment of the cast |
+| `{string} has no way to break a cloak` | No button, or disabled with a reason |
+| `{string} is drafted and free to fire` / `a powered turret stands at ({int}, {int})` | Fire at will; turret with power and fuel |
+| `the ghost {string} is held where it is` | Stays put but remains a normal target (not stunned in a way that stops others targeting it) |
+| `nobody has shot at the ghost {string}` / `{string} has shot at the ghost {string}` / `the turret has shot at the ghost {string}` | Record shots by target during ticks |
+| `I order {string} to shoot the ghost {string}` | A player's attack order |
+| `{string} is ordered to attack the ghost {string} with fists` | |
+| `the ghost {string} is still on the map and on its feet` | |
+| `it takes more damage to stop the ghost {string} than to kill a person` | Same damage repeated on a test person and on a second ghost; compare totals |
+| `I note how the ghost {string} is drawn` / `the ghost {string} is drawn differently from what was noted` | The graphic actually resolved |
+| `the ghost {string} is damaged until it gives up` | |
+| `the ghost {string} is gone` / `the loot of {string} lies where it stood, usable` | Same kind and count, on or next to its last cell, undamaged |
+| `the ghost {string} is walled in` / `the altar is sealed off by walls` | |
+| `no ghost has attacked anyone or damaged anything` | Record attacks and damage caused by ghosts during ticks |
+| `the ghost {string} is killed outright` / `the ghost {string} is removed from the game` | Kill; despawn and destroy |
+
+Also: `the ghost {string} is given {int} {string} as loot` (into its inventory, as if it had picked it up; used by us6 and looks), and for looks `I select the ghost {string}`.
+
+### Phase 9 (US7)
+
+| Step | Must do or check |
+|---|---|
+| `all the materials for the next upgrade lie beside the altar` | |
+| `I order the altar's next upgrade` / `I cancel the altar's upgrade` | The altar's buttons |
+| `the game runs until the altar is at upgrade step {int}, at most {int} ticks` | |
+| `the game runs until the altar holds all the materials for the upgrade, at most {int} ticks` | |
+| `the materials for that upgrade have been used up` | |
+| `each of the three upgrades costs more than the one before` | Market value of the materials, strictly rising |
+| `upgrade {int} needs unrefined magicyte and no aether crystals` / `upgrade {int} needs aether crystals` | |
+| `the altar is set to upgrade step {int}` / `the altar is at upgrade step {int}` | |
+| `the altar shows {int} floating crystals` | Ask the list the drawing code itself uses |
+| `the altar is drawn with the brighter glow` / `the altar is not drawn with the brighter glow` | Same |
+| `the sample {string} is at most {int} percent of the sample {string}` | |
+| `the encounter clock uses upgrade step {int}` | The context the scheduler builds for the open trip |
+| `the altar offers no further upgrade` | |
+
+### Phase 10 (US8)
+
+| Step | Must do or check |
+|---|---|
+| `I open the mod options` | The mod's own settings window |
+| `the mod options show the cooldown at {int} days` / `... the time open at {int} days` / `the mod options show the {string} switch on` | What the window shows |
+| `the cooldown option is set to {int} days` / `the time open option is set to {int} days` | |
+| `the cooldown option is {int} days` / `the time open option is {int} days` | |
+| `the {string} encounter is {word} in the options` | `on` or `off` (check) |
+| `the mod options are saved and read back from disk` | Write, discard the values in memory, read |
+| `I press the back to defaults button in the mod options` | |
+
+## Test map (the master test save)
+
+Nobody makes a save by hand. As in RescueStatue (`Pickle/Steps/MasterMap.cs`, `MasterBuild.cs`, `MasterSaveSteps.cs`), the test code defines one map, builds it once into `Pickle/Fixtures/aw-colony.rws`, stamps it in `aw-colony.fingerprint.txt`, loads it for every scenario and never saves over it. Every Background:
+
+```
+Given the master test save "aw-colony" is up to date
+And the save "aw-colony" is loaded
+And the loaded map matches the master test map definition
+And the test colony is ready
+```
+
+### The definition (`MasterMap`)
+
+| Item | Value |
+|---|---|
+| Name, definition version | `aw-colony`, 1. Bump the version when the build code changes in a way these values don't show |
+| World seed | 20261224, applied to the generated world and checked, as in RescueStatue |
+| Planet | Coverage 0.3, other settings as the game's quick test. It must give walkable land with several biomes around the home tile |
+| Home tile | The first surface tile in index order that is temperate forest, flat or small hills, **not coastal**, allows a new settlement, and from which caravans can reach settleable tiles of at least 3 biomes. The last two rules keep it off an island |
+| Map size, season | 200 by 200, summer |
+| Start | Crashlanded quick test with that seed; run until the colonists have landed |
+| Storyteller | No incidents (storyteller comps and incident queue cleared) |
+| Cleared field | (60,60) to (160,140): concrete, unroofed, unfogged, nothing on it. Scenarios place things between x 70 and 150, z 88 and 115 |
+| Pen | (10,10) to (30,30), cleared. Every starting colonist drafted in it, one per cell |
+| Starting colonists | No magic class and no psylink (remove any given at random), so that they never channel and never count as mages |
+| Other pawns | No colony animals, no pawns of other factions, no wildlife |
+| Items | None anywhere on the map, so that ghosts and the census see only what a scenario places |
+| Base mod | Its aether system on |
+| Research | Only what the start gives; `TM_MagicCircle` and `TM_ManaStorage` not finished |
+| Altar, portal | Not in the master; scenarios place them |
+| Game | Paused |
+
+### DLC and Combat Extended sets
+
+One definition and one file name for every mod set: no separate masters. As in RescueStatue, the fingerprint is the hash of the definition only, and the stamp keeps the game version and the active mod list (which includes the DLCs and Combat Extended) next to it. When either differs from the running game, the master is rebuilt for that set. The price is one rebuild each time the runs switch between setups. The build code must therefore work with no DLC, with every DLC (Ideology needs a primary ideoligion) and with Combat Extended.
+
+### The existing-save check
+
+The master is built with this mod active, so it does not by itself show that the mod can be added to a colony. The us3 Edge scenario does, by loading a temporary copy with the mod cut out of the file. It relies on the master holding nothing of this mod but its game component and mod-list entry (no building, research, world object or faction). The step fails if any trace remains, so a later change that puts more into a fresh colony shows up there. If cutting it out proves unworkable, the fallback is a manual check: take a colony saved without the mod, enable the mod, load, then build and use the altar.
+
+## Manual checks (RimWorld 1.7, in player language)
+
+- **M1** Select the altar at each point: new, half opened, charging, not charging, ready. Without reading anything else, can you tell what it needs next?
+- **M2** Open a portal and read the message. Does it tell you clearly what the land is and how warm or cold it is, so that you can decide whether to go?
+- **M3** Open portals until you get a mountain, a desert and a cold place. Each time: does it look like a normal place, and is the puddle easy to spot and not stuck in rock or water?
+- **M4** If you have a mod with extra animals, tame one and take it through and back.
+- **M5** Let a portal close with someone still there, form a caravan and wait until it gets home. Then do it with only an animal left and look for the button to give it up on the world map.
+- **M6** Watch the open portal and the puddle for a while: do the ripples and glow move nicely, and can you walk colonists over the puddle without it looking odd?
+- **M7** Build an altar the normal way in a new colony. Does it feel like a big project?
+- **M8** Charge with one mage, then with a reservoir beside the altar, then with a pump, at normal and at top game speed. Do the times feel right, and does top speed make it slower in game days?
+- **M9** Let ghosts and elementals come on their own over several trips. Is it fair, and is a new colony able to cope?
+- **M10** Change the options, quit the game, start it again: are they still set?
+
+## Decided
+
+- The first opening also fills the first charge.
+- Ghosts take the raw resources that mineable rock yields. Components and other manufactured things are never stolen.
+- "Really rare": no more than a quarter of the rate without upgrades.
+- A new colony gets exactly one lesser elemental.
+- "Animals that can't be led" means whatever the game's own rules won't let a group take through a portal. No automated test.
+- Mages do the first opening by themselves too, under the same rules and the same switch.
+- Camp raids after closing stay, and are mentioned in the playtest instructions.
+- Upgrades can be ordered and built while the portal is open; each roll uses the altar's step at that moment.
+- Stolen loot floats in front of the ghost.
+- Psycasters give 0.0055 units a tick. FR-006 is checked over days with normal needs.
+- A strong mage against a pump is measured in T036 and tested in us4.
+- The debug action for closing belongs to T025.
+- No hand-made save; Combat Extended runs on 1.7.
+
+## Still open
+
+- **FR-006 can fail on balance.** At 0.0055 a psycaster who meditated without any break would give 330 units a day, more than a pump's 260. The us4 test uses normal needs, so the measurement in T036 decides. The same goes for the experienced mage.
+- **SC-003 and game speed:** the base mod can skip flow steps at high speed (base-mod-notes.md). The full-charge test needs them to run as at normal speed; M8 covers the rest.
+- **PRD against spec:** PRD sections 5.1, 5.6 and 5.8 still say Aether engineering, crystals for every upgrade and the earlier looks. The spec wins, and the tests follow it.

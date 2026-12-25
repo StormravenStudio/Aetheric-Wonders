@@ -67,12 +67,12 @@ Phase 0 of the [plan](plan.md). It builds on [base-mod-notes.md](base-mod-notes.
 |---|---|---|
 | Pipes and reservoirs | `CompAetherIntake.AcceptFluidFromPipe`, every slot equally | about 260 units a day from one standard pump |
 | Mages | Our own job and `WorkGiver` in the base mod's `TM_Magic` work type, modelled on its mana siphon | 270 units for 1.0 of mana |
-| Psycasters | Anyone with a psylink who meditates within 4 cells of the altar | 0.0065 units a tick |
+| Psycasters | Anyone with a psylink who meditates within 4 cells of the altar | 0.0055 units a tick |
 
 A full charge is **1,300 units** at the default five days, and scales with the cooldown option.
 
-- **Mages:** they start only at full mana and pay 0.01 a second until they reach the share they keep. One visit gives about 0.8 of mana. By its code, mana comes back at roughly 0.5 a day for a basic mage, which gives about 130 units a day, so ten days for one mage. More skilled mages are faster.
-- **Psycasters:** two ways in. The altar counts any psylinked pawn doing the game's own meditation nearby, whatever its focus. A right-click order, "Meditate at the altar", starts our own job (a subclass of `JobDriver_Meditate`), which checks only for a psylink. Focus types never decide anything, which is what the customer asked for.
+- **Mages:** they start only at full mana and pay 0.01 a second until they reach the share they keep. One visit gives about 0.8 of mana. By its code, mana comes back at roughly 0.5 a day for a basic mage, which gives about 130 units a day, so ten days for one mage. More skilled mages are faster. FR-006 wants any one mage to stay slower than a pump, so T036 also measures an experienced one. If they beat it, limit what one mage can give in a day.
+- **Psycasters:** at this rate, 16 hours of meditation a day (220 units) stays below one pump, and eight hours a day fills the altar in about 12 days. Two ways in. The altar counts any psylinked pawn doing the game's own meditation nearby, whatever its focus. A right-click order, "Meditate at the altar", starts our own job (a subclass of `JobDriver_Meditate`), which checks only for a psylink. Focus types never decide anything, which is what the customer asked for.
 - **A meditation focus on the altar:** we add the game's `CompProperties_MeditationFocus`, only with Royalty active, so that psycasters choose the altar by themselves in their meditation hours when it suits them.
 - **Time left** is worked out from what came in over the last day, or since charging began if that is shorter.
 - **When the network asks:** `CanAcceptFromPipe` is false when the altar is full, open or not yet opened. The first opening is work by mages and psycasters (PRD 5.1), so pipes don't help with it.
@@ -96,7 +96,7 @@ A full charge is **1,300 units** at the default five days, and scales with the c
 - **Toughness:** once uncloaked, damage goes into a pool of our own (**400 points** to start with) instead of injuries. When it is empty, the ghost drops everything and fades away. A pool can't bleed, lose limbs or be downed, it behaves the same with Combat Extended, and the player can read what's left in its inspect text.
 - **Loot** is carried in the pawn's own inventory, so the game saves it. Leaving the map in any way except through the portal drops it first.
 - **Speed:** a stat factor from the component: 1.0 with empty hands, 0.45 with loot.
-- **Look:** two graphics (see-through purple, solid blue), chosen by a render node of ours and refreshed when the cloak breaks.
+- **Look:** two graphics (see-through purple with the darker body inside, solid blue), in four views, chosen by a render node of ours and refreshed when the cloak breaks. A second node draws the stolen stack floating in front of the ghost.
 
 **What they may steal:** a list in XML, checked against everything on the map that isn't worn, held or carried.
 
@@ -104,7 +104,7 @@ A full charge is **1,300 units** at the default five days, and scales with the c
 |---|---|
 | Gold, silver | `Gold`, `Silver` |
 | Unrefined magicyte | `RawMagicyte` |
-| Ore | whatever mineable rock yields, except stone chunks, worked out at startup so modded ores count |
+| Ore | whatever mineable rock yields that is a raw resource (category `ResourcesRaw`), so no stone chunks or components. Worked out at startup, so modded ores count |
 | Gems | `Jade`, and the category `TM_Magicyte` (the base mod's cut gems) |
 | Leather, cloth | categories `Leathers` and `Textiles` |
 | Magical crafting material | the five `TM_ManaCrystal_*`, `TM_Syrrium` |
@@ -135,11 +135,11 @@ So any "these creatures come through and attack" encounter is one XML file. New 
 
 **Strength:** the game's threat points for that map, never less than one lesser elemental (800) and capped in XML. A new colony gets exactly one lesser elemental. On the far side, the points come from the home colony.
 
-## R10. Combat Extended: an open risk
+## R10. Combat Extended
 
-- **The installed Workshop copy lists only RimWorld 1.6.** A web search on 2026-12-24 found no confirmation of a 1.7 release.
+- The installed Workshop copy lists only RimWorld 1.6, but the owner has played with it on 1.7 and it worked (2026-12-24).
 - **Decision:** build so that it doesn't matter. Ghost damage is decided before armour, elementals are the base mod's own, and we add nothing with ammo. If Combat Extended wants body data for our ghost, that goes on our own Def in `Patches/`, applied only when it is active.
-- The scenarios with Combat Extended can only run if it loads on 1.7. We try it early in an isolated setup. If it doesn't load, that half of FR-028 and SC-007 can't be verified, and the owner decides whether to release without it.
+- We test with it in its own isolated setup. T004 notes what it logs by itself there, so that it isn't taken for ours.
 
 ## R11. Drawing
 
@@ -162,4 +162,4 @@ In this order, before the parts that depend on them:
 2. One pump through conduits, over five days, at normal and at top speed: is 1,300 right, and does game speed change it?
 3. A reservoir touching the altar, with and without a ley-tap. If it hardly helps, it comes back as a design question.
 4. One mage from empty to full, over several days.
-5. Whether Combat Extended loads on 1.7 at all.
+5. What Combat Extended logs by itself on 1.7, without our mod.
