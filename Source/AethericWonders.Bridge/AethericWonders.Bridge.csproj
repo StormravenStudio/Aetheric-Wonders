@@ -25,8 +25,14 @@
   <PropertyGroup>
     <BaseModPath Condition="'$(BaseModPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\3823345404</BaseModPath>
     <JecsLitePath Condition="'$(JecsLitePath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\3312959701</JecsLitePath>
+    <CorePath Condition="'$(CorePath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\3833946439</CorePath>
   </PropertyGroup>
   <ItemGroup>
+    <!-- RWoM Core: the pipe consumer interface is forwarded to it. -->
+    <Reference Include="TorannMagic.Core">
+      <HintPath>$(CorePath)\Assemblies\TorannMagic.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="TorannMagic">
       <HintPath>$(BaseModPath)\v1.7\Assemblies\TorannMagic.dll</HintPath>
       <Private>false</Private>

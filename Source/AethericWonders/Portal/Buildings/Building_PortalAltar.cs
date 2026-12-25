@@ -100,6 +100,10 @@ namespace AethericWonders
             }
         }
 
+        /// <summary>Whether pipes and reservoirs can add something now. The first opening is not
+        /// theirs to do.</summary>
+        public bool WantsAether => opened && WantsWork;
+
         /// <summary>Takes what fits and says how much that was.</summary>
         public float AddCharge(float units, ChargeSource source) => store.Add(units, source);
 

@@ -32,6 +32,8 @@ namespace AethericWonders.Bridge
             Check(BridgeArea.Mana, CheckMana);
             Check(BridgeArea.Suppressors, CheckSuppressors);
             Check(BridgeArea.Elementals, CheckElementals);
+            // The bridge is made once, when the Defs are loaded and before any altar exists.
+            Check(BridgeArea.Aether, AddIntake);
         }
 
         public bool Available(BridgeArea area) => !lost.Contains(area);
@@ -168,6 +170,17 @@ namespace AethericWonders.Bridge
             catch (Exception ex)
             {
                 Lose(BridgeArea.Elementals, ex);
+            }
+        }
+
+        /// <summary>Lets the altar take aether from the pipes.</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void AddIntake()
+        {
+            ThingDef altar = DefDatabase<ThingDef>.GetNamed("AW_PortalAltar");
+            if (!altar.HasComp(typeof(CompAetherIntake)))
+            {
+                altar.comps.Add(new CompProperties(typeof(CompAetherIntake)));
             }
         }
 
