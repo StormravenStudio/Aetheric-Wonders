@@ -164,3 +164,30 @@ In this order, before the parts that depend on them:
 3. A reservoir touching the altar, with and without a ley-tap. If it hardly helps, it comes back as a design question.
 4. One mage from empty to full, over several days.
 5. What Combat Extended logs by itself on 1.7, without our mod.
+
+## Measured (T036, 2026-12-25)
+
+Probe `Pickle/Features/probe-charging.feature`, test colony, every aether step run unless said. Units of charge per game day; a full charge is still set to 1,300.
+
+| Source | Per day | Full charge | Notes |
+|---|---|---|---|
+| Standard pump, 5 days | 400 (410, 449, 459, 382, 300) | 3.0 days | The notes' 260 was pure mana only. Day 5 fell off; 2,000.0 in total, cause not looked into |
+| Medieval pump, 2 days | 351 | 3.7 days | |
+| Neolithic pump, 2 days | 291 | 4.5 days | |
+| Standard pump, test fast-forward, 1 day | 244 | 5.3 days | Half the aether steps are skipped, so US4 tests see less than real play |
+| Reservoir, empty, 2 days | 103 (131, 76) | | Holds 0 throughout: it only passes on air above 130% density |
+| Reservoir, holding 150, 2 days | 186 (262, 109) | | The 150 once, then the trickle |
+| Reservoir and ley-tap, open mountain, empty, 3 days | 7 (17, 4, 0) | | Lower than without the tap; not explained |
+| Reservoir and ley-tap, open mountain, holding 150 | 158 on day 1 | | Run cut off after day 1. Cavern tap not measured |
+| Experienced mage (3.00 mana, recovery 1.25), 3 days | 229; one visit of 688 | 5.7 days | One visit in 3 days, as they wait for full mana (about 2.2 days): near 300 a day over a long stretch |
+| Psycaster, one order, 2 days | 283 on day 1, then 0 | | The order lasts 4 hours and was given once. 228 of it came in the first 2 hours |
+| Basic mage | not measured | | The test pawn did not become a mage |
+
+Not measured: how many steps the game skips at normal and top speed (those scenarios failed with "something is holding it paused").
+
+Open for design:
+
+- A pump is faster than the 5 days the spec assumes (1,300 was 5 x 260). Either raise the full charge or accept about 3 days.
+- A reservoir hardly helps: it adds its 150 once (12% of a charge) and does not refill. T036 says to raise this as a design question.
+- FR-006 (any one mage slower than a pump): an experienced mage is below a standard pump but near a Neolithic one.
+- What "Cal has a psylink mana" channelling is in the psycaster run (228 units in 2 hours), and whether that is above the 16-hour figure in R6.

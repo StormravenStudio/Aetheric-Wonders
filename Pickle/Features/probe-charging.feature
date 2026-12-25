@@ -76,24 +76,24 @@ Feature: PROBE - temporary measurements for T036, to be deleted afterwards
 
   # --- mages and psycasters (research item 4, FR-006) -----------------------------------------------------
 
-  @timeout:3600
+  @probemage @timeout:3600
   Scenario: PROBE mage-basic - one new mage, living ordinary days
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
     And "Ana" does only the work "TM_Magic"
-    When the probe measures "basic mage" for 6 days at exact speed
+    When the probe measures "basic mage" for 3 days at exact speed
 
-  @timeout:3600
+  @probemage @timeout:3600
   Scenario: PROBE mage-experienced - one experienced mage, living ordinary days
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
     And "Ana" does only the work "TM_Magic"
     And the probe makes "Ana" an experienced mage
-    When the probe measures "experienced mage" for 6 days at exact speed
+    When the probe measures "experienced mage" for 3 days at exact speed
 
-  @royalty @timeout:3600
+  @royalty @probemage @timeout:3600
   Scenario: PROBE psycaster - one psycaster, ordered once to meditate, living ordinary days
     Given a colonist named "Cal" stands at (97, 100)
     And "Cal" is a psycaster with the usual meditation focus
     When everyone in "Cal" is ordered to meditate at the altar
-    And the probe measures "psycaster" for 5 days at exact speed
+    And the probe measures "psycaster" for 2 days at exact speed
