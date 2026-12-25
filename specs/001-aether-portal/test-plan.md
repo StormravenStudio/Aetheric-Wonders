@@ -25,7 +25,7 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 - **No hand-made save:** the test code builds the master test save itself (see "Test map").
 - **`@wip` in loads-cleanly:** the Def checks for phases 3, 7 and 8 are tagged `@wip`. Whoever builds the phase removes the tag from that scenario and changes nothing else.
 - **Def names the tests expect:** `AW_PortalAltar`, `AW_PortalBack`, `AW_PortalDestination` (WorldObjectDef), `AW_Elementals`, `AW_GhostThief`, `AW_GhostThieves`. Only `AW_Elementals` comes from the documents (contracts/encounter-def.md).
-- US4 can be run in two parts: `-Filter @us4short` (21 scenarios, 24 runs, each under half a game day) and `-Filter @us4long` (7 scenarios, about 31 game days together, about 5 hours at 100 ticks a second).
+- US4 is run in three parts, because an unattended command may last two hours at most: `-Filter @us4short` (21 scenarios, 24 runs, each under half a game day, about 13 minutes), `-Filter @us4longa` (5 scenarios, about 13 game days) and `-Filter @us4longb` (2 scenarios, about 18 game days). At the 214 ticks a second measured, the long parts take about 65 and 85 minutes.
 - Look check: `-Filter @looks`. In a phase build, only the `@phaseN` tags up to that phase can pass.
 
 ## Coverage

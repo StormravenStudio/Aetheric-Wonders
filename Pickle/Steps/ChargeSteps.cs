@@ -324,7 +324,9 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 string text = Altar(ctx).GetInspectString();
-                ctx.Assert(text.Contains("AW_CannotSwitchOn_NoLink".Translate()), "the altar says: " + text);
+                // Without regard to case: the game capitalises a text put after a colon.
+                string reason = "AW_CannotSwitchOn_NoLink".Translate();
+                ctx.Assert(text.IndexOf(reason, StringComparison.OrdinalIgnoreCase) >= 0, "the altar says: " + text);
             });
         }
 

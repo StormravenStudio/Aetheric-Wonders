@@ -11,7 +11,7 @@ Feature: US4 - Charge it with the colony's aether
   day to day: with the base mod's 1.7.2.121, one pump gave 895 to 976 units in the days measured,
   never less than the 800 that are pure mana, against a full charge of 3,400 (spec.md,
   Clarifications, "the base mod was updated").
-  @timeout values allow for a game that runs only 100 ticks a second.
+  The timeout tags allow for a game that runs only 100 ticks a second.
 
   Background:
     Given the master test save "aw-colony" is up to date
@@ -35,14 +35,14 @@ Feature: US4 - Charge it with the colony's aether
   # days of the spec, which the next scenario checks. The lower one is the pure mana a pump always
   # gives (23.5 percent). The upper one is just over the three days' pace; the days measured were
   # 26 to 29 percent.
-  @slow @timeout:900 @us4long
+  @slow @timeout:900 @us4longa
   Scenario: US4-2 - one day of one pump fills about a quarter to a third of the altar
     Given 1 aether pumps are joined to the altar by conduits
     And the altar's progress is set to 0 percent
     When the game runs for 60000 ticks
     Then the altar's progress is between 23 and 34 percent
 
-  @slow @timeout:4500 @us4long
+  @slow @timeout:4500 @us4longa
   Scenario: US4-2 SC-003 - with no flow step skipped, one pump fills the altar in 3 to 5 days
     Given 1 aether pumps are joined to the altar by conduits
     And the altar's progress is set to 0 percent
@@ -51,7 +51,7 @@ Feature: US4 - Charge it with the colony's aether
     And the altar reports the state "ready"
     And no errors were logged
 
-  @slow @timeout:1800 @us4long
+  @slow @timeout:1800 @us4longa
   Scenario: US4-3 SC-003 - twice the flow charges measurably faster
     Given 1 aether pumps are joined to the altar by conduits
     When I note the altar's progress
@@ -81,7 +81,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # The charge is set before each estimate, so that only more flow can make the second one shorter:
   # 80 percent is left at the first and all of it at the second.
-  @timeout:900 @us4long
+  @timeout:900 @us4longa
   Scenario: US4-4 - a charging altar shows its charge and the time left, shorter with more flow
     Given 1 aether pumps are joined to the altar by conduits
     When the game runs for 5000 ticks
@@ -325,7 +325,7 @@ Feature: US4 - Charge it with the colony's aether
     When the game runs until the altar is full, at most 1 days
     Then the altar reports the state "ready"
 
-  @slow @timeout:4800 @us4long
+  @slow @timeout:4800 @us4longa
   Scenario: SC-003 - one mage alone is slower than one pump
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
@@ -348,7 +348,7 @@ Feature: US4 - Charge it with the colony's aether
   # Whole charges are compared, not a few days: this mage gives one large visit about every 3.8
   # days, the first at once, so a short window counts more visits than their pace gives. A full
   # charge needs the third visit, after about 7.5 to 8 days.
-  @slow @timeout:12000 @us4long
+  @slow @timeout:12000 @us4longb
   Scenario: FR-006 - one experienced mage alone is still slower than one pump
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is an experienced mage with full mana
@@ -364,7 +364,7 @@ Feature: US4 - Charge it with the colony's aether
     Then the fill time "experienced mage" is longer than the fill time "pump"
 
   # Compared over ordinary days (sleeping and eating included), not over one unbroken session.
-  @royalty @slow @timeout:4800 @us4long
+  @royalty @slow @timeout:4800 @us4longb
   Scenario: FR-006 - one psycaster alone, living ordinary days, is slower than one pump
     Given a colonist named "Cal" stands at (97, 100)
     And "Cal" is a psycaster with the usual meditation focus
