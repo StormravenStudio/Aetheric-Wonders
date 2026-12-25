@@ -18,6 +18,15 @@ namespace AethericWonders
         public int work;
     }
 
+    /// <summary>What one kind of pump moved in a step when the altar was balanced.</summary>
+    public class PumpBaseline
+    {
+        /// <summary>A defName and not a Def, because other mods may take the pump away.</summary>
+        public string pump;
+
+        public float perStep;
+    }
+
     /// <summary>
     /// The balance numbers of the portal altar (specs/001-aether-portal/data-model.md, Numbers for
     /// balancing), set on its Def. The values here are the first guesses. The building's own cost
@@ -59,6 +68,9 @@ namespace AethericWonders
             new AltarUpgradeCost { stoneBlocks = 200, rawMagicyte = 250, manaCrystals = 6, work = 6000 },
             new AltarUpgradeCost { stoneBlocks = 250, rawMagicyte = 400, manaCrystals = 15, work = 8000 }
         };
+
+        /// <summary>The pumps whose strength the mod options can measure.</summary>
+        public List<PumpBaseline> pumpBaselines = new List<PumpBaseline>();
 
         public override IEnumerable<string> ConfigErrors()
         {

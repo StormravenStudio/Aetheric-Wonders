@@ -187,3 +187,128 @@ Feature: US8 - Set it to taste
     When I press the back to defaults button in the mod options
     Then the charge from pumps and pipes option is 100 percent
     And no errors were logged
+
+  # --- measured pump strength: US8-7 to US8-10, FR-026a ----------------------------------------------------
+  # Measuring takes about a day of pump running, so these hand samples straight to the meter. Only the
+  # last scenario runs a real pump. A standard pump's baseline is 0.2 a step (data-model.md), so
+  # samples of 0.5 are a pump at 250 percent. The meter counts from 3,000 samples.
+
+  Scenario: US8-7 - with no pump measured, the options say so and suggest nothing
+    When I open the mod options
+    Then the mod options read "No pump measured yet"
+    And the mod options suggest no setting
+    And the mod options show the charge from pumps and pipes at 100 percent
+    And no errors were logged
+
+  Scenario: US8-7 FR-026a - too few samples count as not measured
+    Given the pump meter records 2999 samples of 0.5 from "TM_AetherPump"
+    When I open the mod options
+    Then the mod options read "No pump measured yet"
+    And the mod options suggest no setting
+    Given the pump meter records 1 samples of 0.5 from "TM_AetherPump"
+    When I open the mod options
+    Then the mod options read a strength of 250 percent and suggest 40 percent
+
+  Scenario: US8-8 - a pump at 250 percent gets 40 percent suggested, and the slider does not move
+    Given the pump meter records 4000 samples of 0.5 from "TM_AetherPump"
+    When I open the mod options
+    Then the mod options read a strength of 250 percent and suggest 40 percent
+    And the mod options show the charge from pumps and pipes at 100 percent
+    And the charge from pumps and pipes option is 100 percent
+    And no errors were logged
+
+  Scenario: US8-9 - "Use suggested" sets the slider to the suggested value
+    Given the pump meter records 4000 samples of 0.5 from "TM_AetherPump"
+    And I open the mod options
+    When I press the use suggested button in the mod options
+    Then the charge from pumps and pipes option is 40 percent
+    And the mod options show the charge from pumps and pipes at 40 percent
+    And the mod options read a strength of 250 percent and suggest 40 percent
+    And no errors were logged
+
+  Scenario Outline: US8-10 - with the slider at <percent> percent, the strength and suggestion are the same
+    Given the charge from pumps and pipes option is set to <percent> percent
+    And the pump meter records 4000 samples of 0.5 from "TM_AetherPump"
+    When I open the mod options
+    Then the mod options read a strength of 250 percent and suggest 40 percent
+    And the charge from pumps and pipes option is <percent> percent
+
+    Examples:
+      | percent |
+      | 40      |
+      | 200     |
+
+  # 4.0 a step is 2000 percent (5 would be suggested); 0.02 is 10 percent (1000 would be suggested).
+  Scenario Outline: FR-026a - the suggestion stays within the slider's range, at <suggested> percent
+    Given the pump meter records 4000 samples of <sample> from "TM_AetherPump"
+    And I open the mod options
+    Then the mod options read a strength of <strength> percent and suggest <suggested> percent
+    When I press the use suggested button in the mod options
+    Then the charge from pumps and pipes option is <suggested> percent
+
+    Examples:
+      | sample | strength | suggested |
+      | 4.0    | 2000     | 10        |
+      | 0.02   | 10       | 500       |
+
+  # Thin air is under 0.3 density. Each lot is as big as all the meter keeps, so one that was counted
+  # would show, or would push the good samples out.
+  Scenario: FR-026a - steps that moved nothing, thin air and a pump that is off are not counted
+    Given the pump meter records 4000 samples of 0 from "TM_AetherPump"
+    And the pump meter records 4000 samples of 0.1 from "TM_AetherPump" in air of density 0.2
+    And the pump meter records 4000 samples of 0.1 from "TM_AetherPump" while it is switched off
+    When I open the mod options
+    Then the mod options read "No pump measured yet"
+    And the mod options suggest no setting
+    Given the pump meter records 3000 samples of 0.5 from "TM_AetherPump"
+    And the pump meter records 4000 samples of 0 from "TM_AetherPump"
+    And the pump meter records 4000 samples of 0.1 from "TM_AetherPump" in air of density 0.2
+    And the pump meter records 4000 samples of 0.1 from "TM_AetherPump" while it is switched off
+    When I open the mod options
+    Then the mod options read a strength of 250 percent and suggest 40 percent
+
+  # The Neolithic pump's baseline is 0.1375. Judged by the standard one it would read 69 percent.
+  # With a standard pump at 250 percent the average is 175 percent, so 57 percent is suggested.
+  Scenario: FR-026a - each pump type is compared with its own baseline
+    Given the pump meter records 4000 samples of 0.1375 from "TM_AetherPump_Neolithic"
+    When I open the mod options
+    Then the mod options read a strength of 100 percent and suggest 100 percent
+    Given the pump meter records 4000 samples of 0.5 from "TM_AetherPump"
+    When I open the mod options
+    Then the mod options read a strength of 175 percent and suggest 57 percent
+
+  Scenario: FR-026a - the measure is not saved, so a loaded game starts again
+    Given the pump meter records 4000 samples of 0.5 from "TM_AetherPump"
+    When the save "aw-colony" is loaded
+    And the test colony is ready
+    And I open the mod options
+    Then the mod options read "No pump measured yet"
+    And the mod options suggest no setting
+
+  Scenario: FR-026a - with no readout from the base mod, nothing is suggested and the slider stays
+    Given the pump meter records 4000 samples of 0.5 from "TM_AetherPump"
+    When the link to the base mod is treated as broken
+    And I open the mod options
+    Then the mod options suggest no setting
+    And the mod options show the charge from pumps and pipes at 100 percent
+    And the mod options offer the charge from pumps and pipes from 10 to 500 percent
+
+  # The one real run. 30,000 ticks can give 2,000 samples at most, 60,000 give 4,000. The reservoir
+  # empties into the same pipes several times faster than a pump works, so counting it would show.
+  # The slider is at 40 percent, which must not reach the measure. The last check is for the pump as
+  # the base mod has it now: if the base mod changes its flow, this is the number that moves.
+  @slow @timeout:900
+  Scenario: US8-8 US8-10 - a real pump is measured in about a day, leaving the reservoir out
+    Given the charge from pumps and pipes option is set to 40 percent
+    And the altar's progress is set to 0 percent
+    And 1 aether pumps are joined to the altar by conduits
+    And a full aether reservoir hangs on the same conduits and is kept full
+    When the game runs for 30000 ticks
+    And I open the mod options
+    Then the mod options read "No pump measured yet"
+    And I close all dialogs
+    When the game runs for 30000 ticks
+    And I open the mod options
+    Then the mod options read a strength of 100 percent and suggest 100 percent
+    And the charge from pumps and pipes option is 40 percent
+    And no errors were logged

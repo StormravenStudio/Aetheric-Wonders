@@ -377,3 +377,13 @@ Feature: Aether Portal - look states
     And the game runs for 30 ticks
     Then I take a screenshot "options-window"
     And I close all dialogs
+
+  # "options-window" above is the look with no pump measured.
+  @looks @phase10
+  Scenario: Look - the options window with a suggested setting
+    Given the pump meter records 4000 samples of 0.5 from "TM_AetherPump"
+    When I open the mod options
+    And the game runs for 30 ticks
+    Then the mod options read a strength of 250 percent and suggest 40 percent
+    And I take a screenshot "options-window-pump-suggestion"
+    And I close all dialogs

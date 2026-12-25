@@ -226,3 +226,17 @@ Decided:
 - **The base mod can change its flow again.** Nothing in the altar can detect that. The US4 tests show it, so they run before every release, and the four numbers are scaled together.
 
 For the tests: a randomly made test pawn can keep the base mod's mage vocation (`TM_ClassDiscipline`) after its traits are removed. `TestPawns` has to clear that too, or a psycaster also channels.
+
+## Pump step spread (T066, 2026-12-25)
+
+A throwaway probe (deleted) sampled `CompAetherPump.LastStepTransferred` every 15 ticks for a day in the game.
+
+| Case | Median | 90th percentile |
+|---|---|---|
+| Standard pump | 0.2 | 0.35 |
+| Medieval pump | 0.2 | 0.225 |
+| Neolithic pump | 0.1375 | 0.1375 |
+| Two standard pumps | 0.2 | 0.35 |
+| Standard pump, air at about 0.56 density | 0.2 | 0.35 |
+
+The median is the pump's own limit and did not move with layout or thin air. The upper figures include the other kinds of aether, which come and go. So the readout uses the median.

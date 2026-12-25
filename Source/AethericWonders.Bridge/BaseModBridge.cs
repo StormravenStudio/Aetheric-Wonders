@@ -32,6 +32,7 @@ namespace AethericWonders.Bridge
             Check(BridgeArea.Mana, CheckMana);
             Check(BridgeArea.Suppressors, CheckSuppressors);
             Check(BridgeArea.Elementals, CheckElementals);
+            Check(BridgeArea.PumpReadout, CheckPumpReadout);
             // The bridge is made once, when the Defs are loaded and before any altar exists.
             Check(BridgeArea.Aether, AddIntake);
         }
@@ -157,6 +158,22 @@ namespace AethericWonders.Bridge
             }
         }
 
+        public void ReadPumpSteps(Thing altar, Action<ThingDef, float, bool, float> record)
+        {
+            if (altar?.Map == null || !Available(BridgeArea.PumpReadout))
+            {
+                return;
+            }
+            try
+            {
+                ReadPumps(altar, record);
+            }
+            catch (Exception ex)
+            {
+                Lose(BridgeArea.PumpReadout, ex);
+            }
+        }
+
         public void PrepareSummoned(Pawn pawn)
         {
             if (!Available(BridgeArea.Elementals))
@@ -237,6 +254,31 @@ namespace AethericWonders.Bridge
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ReadPumps(Thing altar, Action<ThingDef, float, bool, float> record)
+        {
+            MapComponent_AetherFlow flow = altar.Map.GetComponent<MapComponent_AetherFlow>();
+            if (flow?.Solver == null)
+            {
+                return;
+            }
+            AetherPipeNetwork network = flow.GetPipeNetworkFor(altar);
+            if (network == null)
+            {
+                return;
+            }
+            for (int i = 0; i < network.Pumps.Count; i++)
+            {
+                CompAetherPump pump = network.Pumps[i];
+                // With nothing to take it, a pump vents into the open air instead, at another rate.
+                if (pump?.parent != null && network.HasDownstreamConsumers(pump.parent))
+                {
+                    record(pump.parent.def, pump.LastStepTransferred, pump.IsActive,
+                        pump.SampleLocalIntakeDensity(flow.Solver));
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static void KeepSummoned(Pawn pawn)
         {
             if (pawn is TMPawnSummoned summoned)
@@ -284,6 +326,13 @@ namespace AethericWonders.Bridge
                 throw new MissingFieldException(typeof(TMPawnSummoned).FullName, "validSummoning");
             }
             RequireProperty(typeof(TMPawnSummoned), "Temporary", typeof(bool), writable: true);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void CheckPumpReadout()
+        {
+            RequireProperty(typeof(CompAetherPump), "LastStepTransferred", typeof(float));
+            RequireProperty(typeof(CompAetherPump), "IsActive", typeof(bool));
         }
 
         private static void RequireProperty(Type type, string name, Type propertyType, bool writable = false)

@@ -264,6 +264,10 @@ The player changes the cooldown, how long the portal stays open, and which encou
 4. **Given** changed options, **When** the game is restarted, **Then** they are kept, and a way back to the defaults is offered.
 5. **Given** the charge from pumps and pipes is at its default of 100%, **When** it is halved or doubled, **Then** the same aether through the pipes raises the altar's charge half or twice as much, and the time left follows.
 6. **Given** the charge from pumps and pipes is changed, **When** a mage or psycaster charges the altar, or anyone works on the first opening, **Then** it goes as fast as before.
+7. **Given** no pump has run long enough to be measured, **When** the player opens the mod options, **Then** they read "No pump measured yet" and no setting is suggested.
+8. **Given** pumps that deliver about two and a half times what the altar was balanced for have been measured, **When** the player opens the mod options, **Then** they read that strength and a suggested setting of 40%, and the slider has not moved.
+9. **Given** a suggested setting is shown, **When** the player chooses "Use suggested", **Then** the slider takes that value.
+10. **Given** the slider is not at 100%, **When** pumps are measured, **Then** the strength and the suggestion are the same as at 100%.
 
 ### Edge Cases
 
@@ -327,6 +331,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 - **FR-025**: The altar MUST have three upgrade steps, each costing more than the last (the first with magicyte and no aether crystals, the later two with crystals), each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
 - **FR-026**: The mod options MUST cover the cooldown, the time open, the charge from pumps and pipes, and an on/off switch for each encounter. The charge from pumps and pipes is a percentage (100% by default, 10% to 500%) that scales only what the altar takes from pipes, pumps and reservoirs alike; not mages, psycasters or the first opening. The time left and the altar's texts MUST follow it. It works on top of the cooldown option, which scales every way of charging. Its tooltip MUST say to lower it if an update to A RimWorld of Magic makes the altar charge too fast, and to raise it if too slow.
+- **FR-026a**: Beside that slider the options MUST show how strong the player's measured pumps are against what the altar was balanced for, the suggested percentage (kept within the slider's range) and a "Use suggested" button, and MUST never move the slider by itself. It needs a loaded game and about a day of pump running; until then it reads "No pump measured yet". Each pump type is compared with its own baseline, reservoirs are left out, and the measure MUST NOT depend on the slider, and MUST NOT let thin aether or skipped flow steps pass for a weaker pump. If the base mod offers no readout, the suggestion is hidden and the slider still works.
 
 **Compatibility**
 

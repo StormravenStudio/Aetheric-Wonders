@@ -71,6 +71,22 @@
         <defaultManaToKeep>0.2</defaultManaToKeep>
         <unitsPerMeditationTick>0.0144</unitsPerMeditationTick>
         <meditationRadius>4</meditationRadius>
+        <!-- What each pump moves in a step at most, as measured (research.md, Pump step spread).
+             The mod options compare the player's pumps with these. -->
+        <pumpBaselines>
+          <li>
+            <pump>TM_AetherPump</pump>
+            <perStep>0.2</perStep>
+          </li>
+          <li>
+            <pump>TM_AetherPump_Medieval</pump>
+            <perStep>0.2</perStep>
+          </li>
+          <li>
+            <pump>TM_AetherPump_Neolithic</pump>
+            <perStep>0.1375</perStep>
+          </li>
+        </pumpBaselines>
         <!-- What the upgrades take. "Stone blocks" are those of any stone. -->
         <magicyte>RawMagicyte</magicyte>
         <manaCrystalKinds>

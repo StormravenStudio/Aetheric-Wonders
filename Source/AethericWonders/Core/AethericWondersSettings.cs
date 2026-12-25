@@ -70,6 +70,7 @@ namespace AethericWonders
                 MinTimeOpenDays, MaxTimeOpenDays, "AW_SettingTimeOpenDesc".Translate());
             pipeChargePercent = Slider(listing, "AW_SettingPipeCharge".Translate(PipeChargeFactor.ToStringPercent("F0")),
                 pipeChargePercent, MinPipeChargePercent, MaxPipeChargePercent, "AW_SettingPipeChargeDesc".Translate());
+            PumpStrength(listing);
 
             listing.GapLine();
             listing.Label("AW_SettingEncounters".Translate());
@@ -90,6 +91,30 @@ namespace AethericWonders
                 ResetToDefaults();
             }
             listing.End();
+        }
+
+        /// <summary>What the player's pumps suggest for the pipe charge. The slider only moves
+        /// when the button is pressed.</summary>
+        private void PumpStrength(Listing_Standard listing)
+        {
+            if (!BaseMod.Bridge.Available(BridgeArea.PumpReadout))
+            {
+                return;
+            }
+            GameComponent_PumpMeter meter = GameComponent_PumpMeter.Instance;
+            if (meter == null || !meter.TryGetStrength(out float strength))
+            {
+                listing.Label("AW_SettingPumpNone".Translate());
+                return;
+            }
+            int suggested = Mathf.Clamp(Mathf.RoundToInt(100f / strength),
+                MinPipeChargePercent, MaxPipeChargePercent);
+            listing.Label("AW_SettingPumpStrength".Translate(
+                strength.ToStringPercent("F0"), (suggested / 100f).ToStringPercent("F0")));
+            if (listing.ButtonText("AW_SettingUseSuggested".Translate()))
+            {
+                pipeChargePercent = suggested;
+            }
         }
 
         private static int Slider(Listing_Standard listing, string label, int value, int min, int max, string tooltip) =>

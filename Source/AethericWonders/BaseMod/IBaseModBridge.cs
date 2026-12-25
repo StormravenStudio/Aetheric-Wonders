@@ -1,3 +1,4 @@
+using System;
 using Verse;
 
 namespace AethericWonders
@@ -8,7 +9,8 @@ namespace AethericWonders
         Aether,
         Mana,
         Suppressors,
-        Elementals
+        Elementals,
+        PumpReadout
     }
 
     /// <summary>Everything this mod asks of the base mod (specs/001-aether-portal/contracts/bridge.md).
@@ -32,6 +34,10 @@ namespace AethericWonders
         bool TrySpendMana(Pawn pawn, float amount);
 
         bool InActiveSuppressor(Map map, IntVec3 cell);
+
+        /// <summary>Hands over the last step of every pump that is feeding the altar's pipes: the
+        /// pump's def, what it moved, whether it is on, and the air's density where it takes from.</summary>
+        void ReadPumpSteps(Thing altar, Action<ThingDef, float, bool, float> record);
 
         /// <summary>Makes a freshly generated creature of the base mod stay, as its own rift does.</summary>
         void PrepareSummoned(Pawn pawn);

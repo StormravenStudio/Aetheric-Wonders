@@ -118,6 +118,8 @@ Fields are in [contracts/encounter-def.md](contracts/encounter-def.md). Nothing 
 
 With a button for going back to the defaults.
 
+**Measured pump strength** (FR-026a) is part of the loaded game, not of the settings, and is not saved: after a load it is measured again. For each pump def it keeps the latest samples of the base mod's `CompAetherPump.LastStepTransferred` (one every 15 ticks, the newest 4,000, about a day; at least 3,000 before it counts) from pumps on a network with an altar that are active, moved something and stand in air of at least 0.3 density. A pump def's strength is the **median** of its samples divided by that def's baseline (in XML: standard 0.2, Medieval 0.2, Neolithic 0.1375; research, "Pump step spread"). Pump defs with no baseline are ignored. The shown strength is the average over the measured pump defs, and the suggestion is 100% divided by it, kept within 10% to 500%.
+
 ## Numbers for balancing
 
 All in the altar's Def, the ghost's Def or the `EncounterDef`s. First guesses:

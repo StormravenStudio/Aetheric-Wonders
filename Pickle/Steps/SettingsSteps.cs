@@ -32,6 +32,7 @@ namespace AethericWonders.Steps
         private static readonly Dictionary<string, Slider> Sliders = new Dictionary<string, Slider>();
         private static readonly Dictionary<string, bool> Checkboxes = new Dictionary<string, bool>();
         private static readonly HashSet<string> Buttons = new HashSet<string>();
+        private static readonly HashSet<string> Texts = new HashSet<string>();
 
         private static string buttonToPress;
         private static bool watching;
@@ -125,12 +126,50 @@ namespace AethericWonders.Steps
             });
         }
 
+        [Then("the mod options read {string}")]
+        public Task Reads(PickleContext ctx, string text)
+        {
+            return OnMain(() => ctx.Assert(Texts.Any(t => t.Contains(text)),
+                $"no text with \"{text}\"; drawn: {string.Join("; ", Texts)}"));
+        }
+
+        [Then("the mod options read a strength of {int} percent and suggest {int} percent")]
+        public Task ReadsStrength(PickleContext ctx, int strength, int suggested)
+        {
+            return OnMain(() =>
+            {
+                string text = "AW_SettingPumpStrength".Translate(
+                    (strength / 100f).ToStringPercent("F0"), (suggested / 100f).ToStringPercent("F0"));
+                ctx.Assert(Texts.Contains(text), $"no text \"{text}\"; drawn: {string.Join("; ", Texts)}");
+                ctx.Assert(Buttons.Contains("AW_SettingUseSuggested".Translate()), "no button to use the suggestion");
+            });
+        }
+
+        [Then("the mod options suggest no setting")]
+        public Task SuggestsNothing(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                // How the suggestion begins, before its first number.
+                string start = "AW_SettingPumpStrength".Translate("|", "|").ToString().Split('|')[0];
+                ctx.Require(Sliders.Count > 0, "the mod options window is not open");
+                ctx.Assert(!Texts.Any(t => t.Contains(start)), "a setting is suggested");
+                ctx.Assert(!Buttons.Contains("AW_SettingUseSuggested".Translate()),
+                    "there is a button to use a suggestion");
+            });
+        }
+
+        [When("I press the use suggested button in the mod options")]
+        public Task PressUseSuggested(PickleContext ctx) => Press(ctx, "AW_SettingUseSuggested");
+
         [When("I press the back to defaults button in the mod options")]
-        public async Task PressDefaults(PickleContext ctx)
+        public Task PressDefaults(PickleContext ctx) => Press(ctx, "AW_SettingDefaults");
+
+        private static async Task Press(PickleContext ctx, string key)
         {
             await OnMain(() =>
             {
-                string label = "AW_SettingDefaults".Translate();
+                string label = key.Translate();
                 ctx.Assert(Buttons.Contains(label), $"no button \"{label}\"");
                 buttonToPress = label;
             });
@@ -250,6 +289,7 @@ namespace AethericWonders.Steps
                 Sliders.Clear();
                 Checkboxes.Clear();
                 Buttons.Clear();
+                Texts.Clear();
             });
             await ctx.WaitFrames(DrawFrames);
         }
@@ -267,6 +307,8 @@ namespace AethericWonders.Steps
             harmony.Patch(Called(l => l.CheckboxLabeled("", ref flag, null, 0f, 1f)),
                 prefix: Own(nameof(CheckboxDrawn)));
             harmony.Patch(Called(l => l.ButtonText("", null, 1f)), postfix: Own(nameof(ButtonDrawn)));
+            harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.Label),
+                new[] { typeof(UnityEngine.Rect), typeof(string) }), prefix: Own(nameof(TextDrawn)));
             watching = true;
         }
 
@@ -288,6 +330,14 @@ namespace AethericWonders.Steps
         private static void CheckboxDrawn(object[] __args)
         {
             Checkboxes[(string)__args[0]] = (bool)__args[1];
+        }
+
+        private static void TextDrawn(object[] __args)
+        {
+            if (__args[1] is string text)
+            {
+                Texts.Add(text);
+            }
         }
 
         private static void ButtonDrawn(object[] __args, ref bool __result)

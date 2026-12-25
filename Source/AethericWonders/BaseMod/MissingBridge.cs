@@ -1,3 +1,4 @@
+using System;
 using Verse;
 
 namespace AethericWonders
@@ -19,6 +20,10 @@ namespace AethericWonders
         public bool TrySpendMana(Pawn pawn, float amount) => false;
 
         public bool InActiveSuppressor(Map map, IntVec3 cell) => false;
+
+        public void ReadPumpSteps(Thing altar, Action<ThingDef, float, bool, float> record)
+        {
+        }
 
         public void PrepareSummoned(Pawn pawn)
         {

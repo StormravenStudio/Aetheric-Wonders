@@ -8,6 +8,9 @@
   <AW_SettingTimeOpenDesc>How long an aether portal stays open. A portal that is already open keeps its own time.</AW_SettingTimeOpenDesc>
   <AW_SettingPipeCharge>Charge from pumps and pipes: {0}</AW_SettingPipeCharge>
   <AW_SettingPipeChargeDesc>How much the altar gets from the aether that pumps and reservoirs send it through pipes. Mages, psycasters and the first opening are not affected.\n\nLower it if an update to A RimWorld of Magic makes the altar charge too fast, and raise it if too slow.</AW_SettingPipeChargeDesc>
+  <AW_SettingPumpNone>No pump measured yet</AW_SettingPumpNone>
+  <AW_SettingPumpStrength>Your pumps deliver about {0} of what the altar was balanced for. Suggested setting: {1}</AW_SettingPumpStrength>
+  <AW_SettingUseSuggested>Use suggested</AW_SettingUseSuggested>
   <AW_SettingEncounters>What can happen while a portal is open:</AW_SettingEncounters>
   <AW_SettingDefaults>Back to defaults</AW_SettingDefaults>
 

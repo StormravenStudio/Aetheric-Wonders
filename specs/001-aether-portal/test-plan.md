@@ -12,10 +12,10 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
 | `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 40 |
 | `us7-make-it-safer.feature` | US7 | 3 to 9 | 12 |
-| `us8-set-to-taste.feature` | US8 | 3 to 10 | 5 |
-| `looks.feature` | look check | each tagged `@phase3` to `@phase10` | 29 |
+| `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
+| `looks.feature` | look check | each tagged `@phase3` to `@phase10` | 30 |
 
-215 scenario runs in all.
+240 scenario runs in all.
 
 ## Running
 
@@ -89,6 +89,12 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | Upgrading while the portal is open (decided) | us7: the second US7-4 | odds use the step at each roll |
 | US8-1 to US8-3 | us8: same numbers | |
 | US8-4 | us8: US8-4 (2) | written to disk and read back; a real restart is manual M10 |
+| US8-5, US8-6 | us8: same numbers | |
+| US8-7 | us8: US8-7 (2) | nothing measured, and too few samples |
+| US8-8 | us8: US8-8; us8: US8-8 US8-10 (real pump) | samples handed to the meter, except in the real run |
+| US8-9 | us8: US8-9 | |
+| US8-10 | us8: US8-10 (2), US8-8 US8-10 | only the real run shows that the measuring ignores the slider |
+| FR-026a | us8: the FR-026a scenarios | range, what is not counted, own baselines, not saved, no readout; reservoirs left out: the real run. Skipped flow steps: not reproduced (the median covers them). Look: `options-window`, `options-window-pump-suggestion`. From the main menu: manual M11 |
 
 ### Edge cases
 
@@ -442,6 +448,13 @@ Also: `the ghost {string} is given {int} {string} as loot` (into its inventory, 
 | `the {string} encounter is {word} in the options` | `on` or `off` (check) |
 | `the mod options are saved and read back from disk` | Write, discard the values in memory, read |
 | `I press the back to defaults button in the mod options` | |
+| `the pump meter records {int} samples of {float} from {string}` | Hand that many samples for that pump def to the method the real sampling uses, so that its own rules apply: pump active, air density 1 |
+| `... from {string} in air of density {float}` / `... from {string} while it is switched off` | The same with that density, or with the pump not active |
+| `the mod options read {string}` | A text the window drew contains it |
+| `the mod options read a strength of {int} percent and suggest {int} percent` | The window drew both figures and the "Use suggested" button |
+| `the mod options suggest no setting` | No "Use suggested" button and no suggested percentage was drawn |
+| `I press the use suggested button in the mod options` | Press it as the back to defaults step does |
+| `a full aether reservoir hangs on the same conduits and is kept full` | A reservoir holding 1,500 on the conduits, topped up in the tick upkeep |
 
 ## Test map (the master test save)
 
@@ -495,6 +508,7 @@ The master is built with this mod active, so it does not by itself show that the
 - **M8** Charge with one mage, then with a reservoir beside the altar, then with a pump, at normal and at top game speed. Do the times feel right, and does top speed make it slower in game days?
 - **M9** Let ghosts and elementals come on their own over several trips. Is it fair, and is a new colony able to cope?
 - **M10** Change the options, quit the game, start it again: are they still set?
+- **M11** Open the mod options from the main menu, with no game loaded: they say "No pump measured yet", the slider works and there is no error.
 
 ## Decided
 

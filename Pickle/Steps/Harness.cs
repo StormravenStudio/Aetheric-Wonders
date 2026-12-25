@@ -187,6 +187,10 @@ namespace AethericWonders.Steps
             {
                 AetherSteps.KeepPumpsRunning(state.Home(ctx));
             }
+            if (state.ReservoirKeptFull)
+            {
+                AetherSteps.TopUpReservoir(state.Home(ctx));
+            }
             if (maxTicks < GenDate.TicksPerDay / 2)
             {
                 return;
@@ -221,6 +225,9 @@ namespace AethericWonders.Steps
 
         /// <summary>Pumps were placed, so they need looking after while the game runs.</summary>
         public bool PumpsPlaced;
+
+        /// <summary>The reservoir on the conduits is topped up while the game runs.</summary>
+        public bool ReservoirKeptFull;
 
         /// <summary>The mages and psycasters of the scenario.</summary>
         public readonly HashSet<int> Chargers = new HashSet<int>();

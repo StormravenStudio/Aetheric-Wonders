@@ -22,6 +22,9 @@ namespace AethericWonders.Steps
         /// <summary>What a stocked reservoir holds: the measured amount (research.md).</summary>
         private const float Stock = 150f;
 
+        /// <summary>All a reservoir takes.</summary>
+        private const float Capacity = 1500f;
+
         /// <summary>Right beside the altar's east edge, when the altar stands at (100, 100).</summary>
         private static readonly IntVec3 BesideCell = new IntVec3(102, 0, 100);
 
@@ -125,6 +128,31 @@ namespace AethericWonders.Steps
             return OnMain(() => Reservoir(ctx, BesideCell, Stock));
         }
 
+        [Given("a full aether reservoir hangs on the same conduits and is kept full")]
+        public Task FullOnConduits(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                Reservoir(ctx, OnConduitsCell, Capacity);
+                TestState.Of(ctx).ReservoirKeptFull = true;
+            });
+        }
+
+        internal static void TopUpReservoir(Map map)
+        {
+            Thing thing = OnConduitsCell.GetThingList(map).FirstOrDefault(t => t.def.defName == ReservoirDef);
+            if (thing != null)
+            {
+                Store(TestPawns.CompNamed(thing, "CompAetherReservoir"), Capacity);
+            }
+        }
+
+        private static void Store(ThingComp reservoir, float units)
+        {
+            AccessTools.Method(reservoir.GetType(), "SetStoredForTesting")
+                .Invoke(reservoir, new object[] { units, -1, 0f });
+        }
+
         /// <summary>Left in its default buffer mode, never switched.</summary>
         private static void Reservoir(PickleContext ctx, IntVec3 cell, float units)
         {
@@ -133,8 +161,7 @@ namespace AethericWonders.Steps
             ctx.Require(comp != null, "the reservoir has no reservoir comp");
             if (units > 0f)
             {
-                AccessTools.Method(comp.GetType(), "SetStoredForTesting")
-                    .Invoke(comp, new object[] { units, -1, 0f });
+                Store(comp, units);
             }
         }
 
