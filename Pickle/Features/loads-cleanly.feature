@@ -33,7 +33,6 @@ Feature: Aetheric Wonders loads cleanly
     And def "AW_PortalDestination" of type "WorldObjectDef" exists
 
   # Phase 7 (US5)
-  @wip
   Scenario: phase 7 - the elemental encounter exists as a def
     Then def "AW_Elementals" exists
 

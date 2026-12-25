@@ -121,6 +121,8 @@
 - [x] T043 [P] [US5] Create `Defs/Encounters/Encounter_Elementals.xml` with all twelve kinds
 - [x] T044 [US5] Create `Main/Debug/DebugActions_Encounters.cs` and the steps for US5 in `Pickle/Steps/`. Lead: run `us5-*.feature`
 
+Run 2026-12-25: loads-cleanly passes; us5 passes 10 of 11. US5-7 (Combat Extended) is not verified: the only Combat Extended on the test PC is for 1.6 and the game does not load it, so no earlier run had it either.
+
 ---
 
 ## Phase 8: User Story 6 - Ghost thieves (P3)
