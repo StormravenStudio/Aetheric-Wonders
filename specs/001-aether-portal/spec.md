@@ -30,14 +30,21 @@ Asked for by the customer and agreed by the owner for the MVP. It replaces two r
 - Q: Which psycasters can use the altar? → A: Any psycaster, whatever their meditation focus types.
 - Q: What does Mana storage add? (dev side) → A: It unlocks the base mod's aether reservoir. A reservoir built right beside the altar feeds it without conduits. Read in the base mod's code, not yet tried in the game: see [early-charging-notes.md](early-charging-notes.md).
 - Q: What style is the art, after mockup round 1? → A: Simple, as in RimWorld: a thick dark outline, flat colours, little shading and little detail. The portal is a ragged, uneven tear in space, black inside, with a bright white-gold edge and wispy trails (it replaces the blue-violet swirl). The altar is drawn at an angle with its side showing, so it looks solid. Its runes glow gold and are math symbols, clear at the front and indistinct towards the back. The crystals are chunky, with a few flat faces. Sizes and positions are settled once a mockup is approved.
-- Q: What changed after mockup round 2? → A: A new direction, being mocked up in round 3 and not approved yet. It replaces the standing tear above for the time being, along with the crystals on the altar and the symbols that fade towards the back. The angled altar stays.
+- Q: What changed after mockup round 2? → A: A new direction, settled after round 4 (below). It replaces the standing tear above, along with the crystals on the altar and the symbols that fade towards the back. The angled altar stays.
   - The open portal lies flat inside the altar like a pool: a black hole with a white-gold ring, a starry background and ripples. Closed, the altar is an empty, plain grey stone basin.
   - Every altar block has a raised gold math symbol.
-  - Crystals float around the altar. They show the upgrades: two, then four, then four with everything glowing brighter _(default, waiting for the customer)_.
+  - Crystals float around the altar. They show the upgrades: two, then four, then four with everything glowing brighter.
   - The way back on the far side looks like a rippling puddle, sky blue with a little white, as if looking up at the sky.
-- Q: What changed after mockup round 3? → A: The simple, flat style is dropped for the altar, portal, crystals and puddle: the customer found it too cartoonish. They now match her own reference pictures, with their detail, shading and glow. The layout from round 2's answer stays, with the crystals in metal rings on glowing gold chains. Mocked up in round 4, not approved yet.
+- Q: What changed after mockup round 3? → A: The simple, flat style is dropped for the altar, portal, crystals and puddle: the customer found it too cartoonish. They now match her own reference pictures, with their detail, shading and glow. The layout from round 2's answer stays, with the crystals in metal rings on glowing gold chains. Mocked up in round 4 (see below).
 - Q: Which ghost look? → A: The one from mockup round 1, approved by the customer: cloaked, purple and see-through; cloak broken, blue and wrapped.
-- **Still open with the customer:** what the early upgrades cost, and whether "stabilizing" means staying open longer. Until she answers, this spec uses the defaults she was offered: magicyte for the first upgrade with crystals only for the later ones, and staying open longer, which is step 2 of the build order.
+- Q: What came out of mockup round 4? → A: The customer likes it. The altar (closed and open), the black hole, the crystals on chains and the three upgrade looks are settled. Only the puddle changes: a gold outline, ripples around it and a full 2x2 tiles, so that the player can find the way back. Mocked up in round 5, waiting for the customer's reply.
+  - **Sizes to build from**, in tiles, measured from the middle of the altar as drawn, side included, which is not necessarily the middle of the footprint (x right, y down): altar 2.86 x 2.55 on a 3x3 footprint; back crystals 0.81 x 1.49 at (-1.87, -1.82) and (+1.91, -1.82); front crystals 0.89 x 1.68 at (-1.95, +1.21) and (+1.98, +1.21); everything together about 4.82 x 4.61.
+  - **Symbols**, clockwise from the back: ≠ λ ∫ √ Δ Ω π (front) ÷ Σ ∞ φ ±.
+  - **Puddle in round 5:** a 2x2 footprint, drawn 2.29 x 2.03 with its outline and 3.22 x 2.96 with the ripples.
+- Q: Is the scenario list right? → A: Yes, all of it, with our choices and the C1 additions (customer: "All good.").
+- Q: What does "stabilizing" mean? → A: The portal stays open longer. It is step 2 of the build order, with its research at Portals and Aether engineering.
+- Q: What do the early upgrades cost? → A: The first costs magicyte. Only the later two need aether crystals.
+- Q: How does the player find the way back, besides its look? (dev side, because it matters to the customer) → A: While a trip lasts, one click takes the camera to the portal back. Added after the customer approved the scenario list, and mentioned to her with mockup round 5.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -51,7 +58,7 @@ The player switches on a charged altar, sends a group through to a random spot o
 
 **Acceptance Scenarios**:
 
-1. **Given** an opened altar with a full charge, **When** any colonist who can walk to it is told to switch it on, **Then** the portal opens above the altar, the charge is used up, and a portal back appears at a random destination.
+1. **Given** an opened altar with a full charge, **When** any colonist who can walk to it is told to switch it on, **Then** the portal opens in the altar, the charge is used up, and a portal back appears at a random destination.
 2. **Given** an open portal, **When** the player sends a group of colonists, slaves and colony animals through, **Then** they all arrive beside the portal back, each with everything they wore, held and carried.
 3. **Given** travellers on the far side, **When** the player sends them back through while the portal is open, **Then** they arrive beside the altar with everything they carry, including loot picked up there.
 4. **Given** an open portal, **When** travellers go through, come back and go through again, **Then** each crossing works in both directions until the portal closes.
@@ -62,6 +69,7 @@ The player switches on a charged altar, sends a group through to a random spot o
 9. **Given** the group arrives, **When** the map is shown, **Then** it is the normal map for that place, with its usual plants, animals and ore, as if a caravan had stopped there.
 10. **Given** an altar that is open, **When** the player looks for a way to open a second portal, **Then** it isn't possible until the first has closed.
 11. **Given** a portal has just opened, **When** the player reads the message, **Then** it names the kind of land and the temperature on the far side, before anyone has gone through.
+12. **Given** travellers on the far side and an open portal, **When** the player wants to find the way back, **Then** one click takes the camera to the portal back.
 
 ---
 
@@ -198,8 +206,8 @@ The player upgrades the altar in three steps. Each costs more than the last, sho
 **Acceptance Scenarios**:
 
 1. **Given** an altar, **When** the player orders the next upgrade and the materials are there, **Then** colonists bring them and do the work, and the altar gains one step.
-2. **Given** the three steps, **When** their costs are compared, **Then** each costs more than the one before, the first needs magicyte and no aether crystals, and the second and third need aether crystals _(default, waiting for the customer)_.
-3. **Given** each step in turn, **When** the player looks at the altar, **Then** it shows visibly more glowing runes or crystals than the step before.
+2. **Given** the three steps, **When** their costs are compared, **Then** each costs more than the one before, the first needs magicyte and no aether crystals, and the second and third need aether crystals.
+3. **Given** each step in turn, **When** the player looks at the altar, **Then** it looks clearly different from the step before: two floating crystals at the first, four at the second, and four with everything glowing brighter at the third.
 4. **Given** each step in turn, **When** the odds of elementals and ghosts are compared, **Then** both are lower than at the step before.
 5. **Given** the third step, **When** many open portals are sampled, **Then** ghosts are really rare, but do still come.
 6. **Given** an altar at the third step, **When** the player looks for another upgrade, **Then** there is none.
@@ -265,7 +273,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-011**: The far map MUST be the normal one for its place, with the game's own rare extras.
 - **FR-012**: Colonists, slaves and colony animals MUST be able to cross both ways with everything they wear and carry, alone or as a group. Nobody else can be sent.
 - **FR-013**: Downed colonists, and babies and children who can't walk, MUST be able to be carried through.
-- **FR-014**: The portal back MUST stay open for three days by default. Both ends MUST show the time left, and one warning MUST be given when it runs low.
+- **FR-014**: The portal back MUST stay open for three days by default. It MUST take up 2x2 tiles, stand out on any ground, and be reachable by the camera in one click while the trip lasts. Both ends MUST show the time left, and one warning MUST be given when it runs low.
 - **FR-015**: The player MUST be able to close the portal early from home, after confirming.
 - **FR-016**: When a portal closes for any reason, everyone MUST stay unharmed on the side they are on, and colonists MUST be able to form a caravan and walk home with their animals. The far map MUST stay while any colonist, slave or colony animal is on it, unless the player chooses to give up animals left there alone.
 - **FR-017**: No crossing, closing, save or load may delete, duplicate or trap a pawn or item. The only exceptions are loot a ghost carries through the portal, and items left lying on a far map that is removed.
@@ -282,7 +290,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 **Upgrades and options**
 
-- **FR-025**: The altar MUST have three upgrade steps, each costing more than the last (the first with magicyte and no aether crystals, the later two with crystals; default, waiting for the customer), each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
+- **FR-025**: The altar MUST have three upgrade steps, each costing more than the last (the first with magicyte and no aether crystals, the later two with crystals), each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
 - **FR-026**: The mod options MUST cover the cooldown, the time open, and an on/off switch for each encounter.
 
 **Compatibility**
@@ -317,7 +325,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 **Decisions the customer accepted with the PRD** (PRD section 9): one trip at a time and one altar per colony, the cooldown starts when the portal closes, the player can close it early, no prisoners, and a cut-off ghost drops its loot and fades.
 
-**Decisions we made, for the scenario review**
+**Decisions we made, accepted by the customer in the scenario review** (2026-12-24)
 
 - **How a mage breaks a cloak:** the player orders any colonist with the base mod's magic to do it. It is a short cast from a distance, costs some mana, and needs no spell to be learned.
 - **Ghosts come only to the home side.** There is nothing to steal on the far side but what travellers carry, and ghosts never take that.
