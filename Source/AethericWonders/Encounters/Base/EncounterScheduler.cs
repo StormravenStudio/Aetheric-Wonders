@@ -27,6 +27,10 @@ namespace AethericWonders
 
         private static List<EncounterDef> Defs => DefDatabase<EncounterDef>.AllDefsListForReading;
 
+        /// <summary>Whether the game's own ticking brings encounters. Only the tests switch it
+        /// off; <see cref="HourlyCheck"/> and <see cref="Force"/> work either way.</summary>
+        public static bool RunsByItself = true;
+
         /// <summary>A game has been started or loaded.</summary>
         public static void Reset() => Broken.Clear();
 

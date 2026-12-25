@@ -18,6 +18,7 @@ namespace AethericWonders.Steps
         public void ResetSeams(PickleContext ctx)
         {
             DestinationFinder.RejectEveryTile = false;
+            EncounterScheduler.RunsByItself = true;
         }
 
         [Given("the test colony is ready", TimeoutSeconds = 60)]
@@ -31,6 +32,8 @@ namespace AethericWonders.Steps
                 TestPawns.SetAether(true);
                 AethericWondersMod.Settings.ResetToDefaults();
                 DestinationFinder.RejectEveryTile = false;
+                // Encounters come only when a step brings them.
+                EncounterScheduler.RunsByItself = false;
                 TestState.Of(ctx).HomeMapId = map.uniqueID;
             });
         }

@@ -119,7 +119,7 @@
 - [x] T041 [US5] Create `Main/Encounters/Base/EncounterScheduler.cs`: rolls, the hour between encounters, the switch, errors kept inside, and the test seam
 - [x] T042 [US5] Create `Main/Encounters/Base/EncounterWorker_HostilePawns.cs`: names looked up safely, strength from the home colony's threat points, arrival beside the portal end, an assault job, `PrepareSummoned` through the bridge (research R9)
 - [x] T043 [P] [US5] Create `Defs/Encounters/Encounter_Elementals.xml` with all twelve kinds
-- [ ] T044 [US5] Create `Main/Debug/DebugActions_Encounters.cs` and the steps for US5 in `Pickle/Steps/`. Lead: run `us5-*.feature`
+- [x] T044 [US5] Create `Main/Debug/DebugActions_Encounters.cs` and the steps for US5 in `Pickle/Steps/`. Lead: run `us5-*.feature`
 
 ---
 

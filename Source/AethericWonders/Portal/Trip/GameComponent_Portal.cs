@@ -108,7 +108,8 @@ namespace AethericWonders
                 WarnTimeLow();
             }
             // Once an hour, counted from the opening.
-            if (now > trip.openedTick && (now - trip.openedTick) % GenDate.TicksPerHour == 0)
+            if (EncounterScheduler.RunsByItself && now > trip.openedTick
+                && (now - trip.openedTick) % GenDate.TicksPerHour == 0)
             {
                 EncounterScheduler.HourlyCheck(trip, now);
             }
