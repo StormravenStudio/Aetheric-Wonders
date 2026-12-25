@@ -1,0 +1,205 @@
+# Tasks: Aether Portal (MVP)
+
+**Input**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
+
+**Tests**: Required (constitution VIII). The QA Analyst writes all scenarios from the spec before any code, as `Pickle/Features/us<N>-*.feature`. During the build, only the scenarios of the phase just built are run, plus `loads-cleanly`.
+
+**Format**: `[ID] [P?] [Story?] Description`. **[P]** = different files and nothing unfinished it depends on.
+
+**Paths**: `Main/` below stands for `Source/AethericWonders/`, and `Bridge/` for `Source/AethericWonders.Bridge/`.
+
+**Handing out work**: each phase is one or more developer calls of at most 5 tasks, in ID order. "Lead" marks tasks that the Lead Developer does or hands to another agent. The developer never runs the game.
+
+---
+
+## Phase 1: Setup
+
+**Purpose**: Projects that build, a test setup, and tests to build against.
+
+- [ ] T001 Create `Source/AethericWonders.slnx`, `Main/AethericWonders.csproj` and `Bridge/AethericWonders.Bridge.csproj`: both `net10.0`, output to `Assemblies/`, nothing but our two DLLs copied. Only the bridge references `TorannMagic.dll`, from the local install through a property that can be overridden. Publish step to the game's `Mods/` folder, as in the studio's other 1.7 mods
+- [ ] T002 [P] Create `Main/Core/AethericWondersMod.cs` (mod class, one Harmony instance, patches applied one by one, a failure logged once) and `Main/Core/LogOnce.cs`
+- [ ] T003 [P] Lead: write the Pickle scenarios, look states and manual checks from the spec (QA Analyst) in `Pickle/Features/`, including `loads-cleanly.feature` and `looks.feature`
+- [ ] T004 [P] Lead: build the isolated test setup with the base mod, the mods it needs, Pickle and RimLogging (Environment Engineer), and a second one with Combat Extended. Record whether Combat Extended loads on 1.7 in `specs/001-aether-portal/research.md`, R10
+- [ ] T005 Create the step project `Pickle/Steps/AethericWonders.Steps.csproj` with a main-thread helper, building to `Pickle/Assemblies/`, following the studio's step template
+
+---
+
+## Phase 2: Foundation
+
+**Purpose**: What every story needs. No story can start before this is done.
+
+- [ ] T006 Create `Main/BaseMod/IBaseModBridge.cs`, `BaseMod.cs` and `MissingBridge.cs` as in `contracts/bridge.md`
+- [ ] T007 Implement `Bridge/BaseModBridge.cs`: startup check per area, each base mod call in its own method that isn't inlined, a failure logged once and the area marked unavailable (`contracts/bridge.md`, Rules)
+- [ ] T008 [P] Create `Main/Core/AethericWondersSettings.cs` with the cooldown and time open (ranges and defaults: `data-model.md`, Mod settings), without a settings window yet
+- [ ] T009 [P] Create `Main/Portal/Buildings/PortalAltarExtension.cs`, the Def extension with every balance number of the altar (`data-model.md`, Numbers for balancing)
+- [ ] T010 Lead: run `loads-cleanly` with the bridge, and once with the bridge DLL taken away. Both must start without errors of ours. Record the result in `specs/001-aether-portal/research.md`
+
+**Checkpoint**: the mod loads with and without the bridge.
+
+---
+
+## Phase 3: User Story 1 - Step through and come home (P1)
+
+**Goal**: A full round trip.
+
+**Independent Test**: With an altar set to opened and full by a debug action, a colonist, a slave and an animal go there and back with what they carry.
+
+- [ ] T011 [US1] Create `Main/Portal/Trip/PortalTrip.cs` and `GameComponent_Portal.cs`: one open trip, saved fields and lifecycle as in `data-model.md` (`Trip.openedTick`, `Trip.closesTick`, `Trip.warned`, `Trip.lastEncounterTick`), and a check every 250 ticks that the altar and both maps still exist
+- [ ] T012 [P] [US1] Create `Main/Portal/Trip/DestinationFinder.cs` for the tile and the arrival spot (research R3), with a method that samples many tiles for SC-001
+- [ ] T013 [P] [US1] Create `Main/Portal/Trip/PortalDestination.cs` and `Defs/Portal/WorldObjects_Portal.xml` (research R2; `data-model.md`, `Destination.tripOpen`): keeps the map while the trip is open
+- [ ] T014 [P] [US1] Create `Main/Portal/Trip/TravellerRules.cs`, with a reason for every refusal (`data-model.md`, Who can travel)
+- [ ] T015 [US1] Create `Main/Portal/Buildings/Building_PortalEnd.cs` (shared `MapPortal` base) and `Building_PortalBack.cs`: the overrides in research R1, the unload flag cleared on the far side, late deliveries kept on their own side
+- [ ] T016 [US1] Create `Main/Portal/Buildings/Building_PortalAltar.cs`: saved `opened` and `charge` (`data-model.md`, `Portal altar.opened`, `Portal altar.charge`), states, and closing the trip when it leaves the map
+- [ ] T017 [US1] Create `Defs/Portal/Buildings_Portal.xml` with both buildings, placeholder textures in `Textures/AethericWonders/Portal/`, and labels that never say just "portal"
+- [ ] T018 [US1] Implement opening in `GameComponent_Portal.cs`: long event, map, portal back, charge used, letter with the land and temperature, everything undone if a part fails, a reason when there is no destination
+- [ ] T019 [US1] Create the switch-on job in `Main/Portal/Trip/JobDriver_SwitchOnPortal.cs` and `Defs/Portal/Jobs_Portal.xml`, with its right-click option for any colonist who can reach the altar
+- [ ] T020 [US1] Create `Main/Portal/UI/Dialog_SendThroughPortal.cs`, using `TravellerRules`, and swap it in for the game's own button on both ends
+- [ ] T021 [US1] Create `Main/Portal/UI/Patch_EnterPortalOption.cs`, the plan's one Harmony patch
+- [ ] T022 [P] [US1] Create `Main/Portal/UI/Alert_PortalOpen.cs` (time left, one click to the portal back) and the same as a button on the altar
+- [ ] T023 [US1] Create `Main/Debug/DebugActions_Portal.cs` (finish the opening, fill the charge, open, close, set the time left) and the steps for US1 in `Pickle/Steps/`
+- [ ] T024 [US1] Lead: a fixture save is needed, `Pickle/Fixtures/aw-colony.rws` (`quickstart.md`, What you need). Ask the owner for it as soon as T004 is done, then run `us1-*.feature`
+
+**Checkpoint**: nobody and nothing is lost in a round trip, including with a save and load in the middle.
+
+---
+
+## Phase 4: User Story 2 - The clock runs out (P1)
+
+**Goal**: Closing, being stranded, walking home, cleaning up.
+
+**Independent Test**: Let a portal close with people away, then bring them home by caravan.
+
+- [ ] T025 [US2] Implement the single closing method in `Main/Portal/Trip/GameComponent_Portal.cs`, in the order of `data-model.md`, Trip, with the letter naming the stranded
+- [ ] T026 [US2] Add the time left to both ends' inspect text and the low-time warning, pointing at the travellers (`data-model.md`, `Trip.warned`), in `Building_PortalEnd.cs` and `GameComponent_Portal.cs`
+- [ ] T027 [US2] Add closing early at the altar, with a confirmation that names who is away, in `Main/Portal/Buildings/Building_PortalAltar.cs`
+- [ ] T028 [US2] Complete `Main/Portal/Trip/PortalDestination.cs`: removal rules, camp raids counted from closing, and giving up animals left alone (`data-model.md`, `Destination.animalsGivenUp`)
+- [ ] T029 [US2] Add the steps for US2 in `Pickle/Steps/`, including closing during a crossing, losing the altar and losing the colony. Lead: run `us2-*.feature`
+
+**Checkpoint**: P1 is complete. The trip works from start to end.
+
+---
+
+## Phase 5: User Story 3 - Build the altar and tear the portal open (P2)
+
+**Goal**: From research to the first opening.
+
+**Independent Test**: Open one altar with a mage and one with a psycaster, from nothing.
+
+- [ ] T030 [US3] Set the altar's research, menu, cost and work in `Defs/Portal/Buildings_Portal.xml`, and create `Main/Portal/Buildings/PlaceWorker_OneAltarPerMap.cs`, counting blueprints and frames
+- [ ] T031 [US3] Create `Main/Portal/Charging/AltarCharge.cs`: the one place that adds progress or charge, by source, with hourly income (`data-model.md`, `Portal altar.openingProgress`, `Portal altar.charge`). A full opening also fills the first charge (research R6)
+- [ ] T032 [US3] Create the mages' job in `Main/Portal/Charging/JobDriver_ChannelMana.cs` and `WorkGiver_ChannelMana.cs`, with Defs in `Defs/Portal/Jobs_Portal.xml` and `Defs/Portal/WorkGivers_Portal.xml`: starts at full mana, stops at the share they keep (`data-model.md`, `Portal altar.manaToKeep`, `Portal altar.magesMayCharge`)
+- [ ] T033 [US3] Create `Main/Portal/Charging/JobDriver_MeditateAtAltar.cs`, count any psylinked pawn meditating nearby, add the meditation focus only with Royalty, and give everyone else a disabled option with the reason
+- [ ] T034 [US3] Add the inspect text for an unopened altar, the letter at the opening, and the steps for US3 in `Pickle/Steps/`. Lead: run `us3-*.feature`, with and without Royalty
+
+---
+
+## Phase 6: User Story 4 - Charge it with the colony's aether (P2)
+
+**Goal**: Every way of charging, alone and together.
+
+**Independent Test**: Fill one altar by mage, one by psycaster, one from a reservoir and one from pumps, and compare the times.
+
+- [ ] T035 [US4] Create `Bridge/CompAetherIntake.cs` and add it to the altar's Def at startup, in code (research R4)
+- [ ] T036 [US4] Lead: measure items 2 to 4 of "To prove or measure first" in `specs/001-aether-portal/research.md`, write down the results and set the numbers in `Defs/Portal/Buildings_Portal.xml`. If a reservoir hardly helps, stop and raise it as a design question
+- [ ] T037 [US4] Add the altar's inspect text for all states: charge, estimate, the ways to charge it, why it is unavailable (`data-model.md`, Portal altar, States), in `Main/Portal/Buildings/Building_PortalAltar.cs`
+- [ ] T038 [US4] Add the altar's controls for the share mages keep and for switching mage charging off, in `Main/Portal/Charging/AltarChargeGizmos.cs`
+- [ ] T039 [US4] Add the steps for US4 in `Pickle/Steps/`. Lead: run `us4-*.feature`
+
+**Checkpoint**: P2 is complete. A Neolithic colony can use the portal without aether buildings.
+
+---
+
+## Phase 7: User Story 5 - Elementals slip through (P3)
+
+**Goal**: The encounter base, and the first encounter.
+
+**Independent Test**: Force it at each end and fight it. Compare the odds at different ages.
+
+- [ ] T040 [US5] Create `EncounterDef.cs`, `EncounterWorker.cs` and `EncounterContext.cs` in `Main/Encounters/Base/`, as in `contracts/encounter-def.md`
+- [ ] T041 [US5] Create `Main/Encounters/Base/EncounterScheduler.cs`: rolls, the hour between encounters, the switch, errors kept inside, and the test seam
+- [ ] T042 [US5] Create `Main/Encounters/Base/EncounterWorker_HostilePawns.cs`: names looked up safely, strength from the home colony's threat points, arrival beside the portal end, an assault job, `PrepareSummoned` through the bridge (research R9)
+- [ ] T043 [P] [US5] Create `Defs/Encounters/Encounter_Elementals.xml` with all twelve kinds
+- [ ] T044 [US5] Create `Main/Debug/DebugActions_Encounters.cs` and the steps for US5 in `Pickle/Steps/`. Lead: run `us5-*.feature`
+
+---
+
+## Phase 8: User Story 6 - Ghost thieves (P3)
+
+**Goal**: The second encounter, and proof that the base carries more than a fight.
+
+**Independent Test**: Force it in a stocked colony and stop it in each way.
+
+- [ ] T045 [US6] Create `Main/Encounters/GhostThieves/Pawn_GhostThief.cs` and `CompGhostThief.cs`: cloak, resilience, loot dropped on every way out but the portal, speed (`data-model.md`, `Ghost thief.cloaked`, `Ghost thief.resilience`, `Ghost thief.target`)
+- [ ] T046 [US6] Create `Defs/Encounters/GhostThieves/` with the race, pawn kind, hidden faction, think tree and the two duties (`threatDisabled` on the cloaked one only), and create the faction when it is first needed
+- [ ] T047 [US6] Create `Main/Encounters/GhostThieves/TheftRules.cs` with the list and exclusions in research R7, set in XML
+- [ ] T048 [US6] Create the ghosts' AI in `Main/Encounters/GhostThieves/GhostJobs.cs`: reserve and take a stack, back to the altar, leave with a message about what was taken, wait when there is no way
+- [ ] T049 [US6] Create `Main/Encounters/GhostThieves/EncounterWorker_GhostThieves.cs` and `Defs/Encounters/Encounter_GhostThieves.xml`, including what happens when the portal closes
+- [ ] T050 [US6] Break the cloak by grenade (`Notify_Explosion`) and by field suppressor, in `Main/Encounters/GhostThieves/CloakBreaking.cs`
+- [ ] T051 [US6] Create the mages' order in `Main/Encounters/GhostThieves/JobDriver_BreakCloak.cs`, with its button and targeting
+- [ ] T052 [US6] Create `Main/Encounters/GhostThieves/PawnRenderNode_Ghost.cs` for the two looks, with placeholder textures in `Textures/AethericWonders/Ghosts/`
+- [ ] T053 [US6] Add the steps for US6 in `Pickle/Steps/`. Lead: run `us6-*.feature`
+
+**Checkpoint**: P3 is complete.
+
+---
+
+## Phase 9: User Story 7 - Make it safer (P4)
+
+**Goal**: Three upgrade steps that show.
+
+**Independent Test**: Upgrade one altar through all three steps and compare the odds.
+
+- [ ] T054 [US7] Create `Main/Portal/Upgrades/AltarUpgrade.cs`: order, cancel, materials, work (`data-model.md`, `Portal altar.upgradeStep`, `Portal altar.upgradeWork`, `Portal altar.upgradeMaterials`), with the costs in `Defs/Portal/Buildings_Portal.xml`
+- [ ] T055 [US7] Create the haul and work jobs in `Main/Portal/Upgrades/` and their Defs in `Defs/Portal/WorkGivers_Portal.xml`
+- [ ] T056 [US7] Create `Main/Portal/Buildings/AltarLayers.cs`: black hole, glow, crystals and chains by state and step, with sizes and positions from the spec's Clarifications in XML (research R11)
+- [ ] T057 [US7] Add the steps for US7 in `Pickle/Steps/`. Lead: run `us7-*.feature`
+
+---
+
+## Phase 10: User Story 8 - Set it to taste (P4)
+
+**Goal**: The mod options.
+
+**Independent Test**: Change each option and see its effect.
+
+- [ ] T058 [US8] Build the settings window in `Main/Core/AethericWondersSettings.cs`: both times, one switch per `EncounterDef` found, back to defaults (`data-model.md`, Mod settings)
+- [ ] T059 [US8] Add the steps for US8 in `Pickle/Steps/`. Lead: run `us8-*.feature`
+
+---
+
+## Phase 11: Art, compatibility and polish
+
+- [ ] T060 [P] Lead: art rounds with the customer (Artist), starting once T017 has fixed the texture paths: altar, black hole, crystals and chains, puddle and ripples, both ghosts, button icons, in `Textures/AethericWonders/`
+- [ ] T061 [P] Go through all text in `Languages/English/Keyed/` and the Defs: names, reasons for refusals, and that SC-008 holds from the altar's text alone
+- [ ] T062 Add what Combat Extended needs on our own ghost Def in `Patches/`, if T004 showed that it runs on 1.7. Lead: run `us5-*` and `us6-*` with it
+- [ ] T063 Lead: run everything with no DLCs and with all DLCs that are available, and record it in `specs/001-aether-portal/tasks.md`
+- [ ] T064 Lead: code review, security review, the full test run and the look check, as in the studio's workflow. Record the results in `specs/001-aether-portal/tasks.md`
+- [ ] T065 Lead: write the progress update in `docs/updates/` and the playtest instructions, mentioning the first charge that comes with the opening, and camp raids after closing
+
+---
+
+## Dependencies
+
+```text
+Setup → Foundation → US1 → US2 → US3 → US4
+                      US1 + US2 → US5 → US6
+                      US1 → US7 (its effect on odds needs US5 and US6)
+                      US5 → US8 (its switches need encounters)
+Everything → Polish (art starts after T017)
+```
+
+- US3 and US5 don't need each other. Debug actions stand in for the opening and the charge.
+- T004 comes before every test run. T024 needs the owner, so it is asked early.
+
+## Parallel work
+
+- Setup: T002, T003 and T004 together, after T001.
+- US1: T012, T013 and T014 together.
+- The art (T060) runs alongside everything from US2 on.
+- Otherwise one developer works in ID order, since most tasks in a story touch the same few files.
+
+## Strategy
+
+US1 and US2 together are the smallest thing worth trying: a trip there and back, and the walk home. The customer's playtest comes when all eight stories are done, because the approved MVP includes both encounters and the upgrades.
+
+**Total**: 65 tasks. Setup 5, foundation 5, US1 14, US2 5, US3 5, US4 5, US5 5, US6 9, US7 4, US8 2, polish 6.

@@ -1,0 +1,134 @@
+# Data model: Aether Portal (MVP)
+
+What the mod keeps track of, and the rules on it. Reasons are in [research.md](research.md). "Saved" means written to the save game.
+
+## Portal altar (`Building_PortalAltar : MapPortal`)
+
+3x3, solid, one per map (including blueprints and frames).
+
+| Field | Saved | Rules |
+|---|---|---|
+| `openingProgress` | yes | 0 to `openingUnits`. Never falls |
+| `opened` | yes | Turns true once, when the progress is full. Never goes back |
+| `charge` | yes | 0 to the full charge. Kept when nothing comes in. Set to 0 when a trip begins |
+| `upgradeStep` | yes | 0 to 3. Only goes up, by one |
+| `upgradeWork`, `upgradeMaterials` | yes | The step being built. Materials are given back if it is cancelled or the altar is lost |
+| `magesMayCharge` | yes | On by default |
+| `manaToKeep` | yes | 0 to 0.9, 0.2 by default |
+| recent income | yes | Hourly totals for the last day, for the estimate |
+
+**States**, worked out from the fields and never stored:
+
+| State | When | Can be switched on |
+|---|---|---|
+| Unavailable | aether is switched off, or the bridge is missing, and no trip is open | no |
+| Not opened | `opened` is false | no |
+| Charging | opened, not full, something came in during the last hour | no |
+| Nothing charging it | opened, not full, nothing came in | no |
+| Ready | opened and full | yes, if no other trip is open |
+| Open | the current trip belongs to this altar | no |
+
+- Progress and charge only change in the states Not opened, Charging and Nothing charging it.
+- If the cooldown option is lowered, a charge above the new maximum counts as full.
+- An open trip isn't affected by aether being switched off (FR-008).
+
+## Trip (`PortalTrip`, kept by `GameComponent_Portal`)
+
+At most one is open in the whole game.
+
+| Field | Saved | Rules |
+|---|---|---|
+| `altar`, `portalBack`, `destination` | yes, as references | |
+| `openedTick`, `closesTick` | yes | `closesTick` is fixed at opening, so changed options don't affect it |
+| `warned` | yes | One warning per trip, at half a day left. A trip shorter than a day warns at half its time |
+| `lastEncounterTick` | yes | No new encounter within an hour of it |
+| `closing` | no | Guards against closing twice |
+
+**Lifecycle:** none → opening (map being made) → open → closed.
+
+- **Opening:** pick the tile, make the world object and map, place the portal back, take the charge, send the letter. If any part fails, undo it all and keep the charge.
+- **Closing**, always through one method, whatever the cause (time, player, altar lost, a map lost):
+  1. Stop group and haul jobs at both ends.
+  2. Tell the encounters, so that ghosts drop their loot and fade.
+  3. Remove the portal back.
+  4. Tell the destination, which starts its camp countdown.
+  5. Tell the player who is stranded.
+- **Order matters:** nobody is moved during closing. Everyone stays on the map they are on.
+
+## Portal back (`Building_PortalBack : MapPortal`)
+
+2x2, can be walked over, can't be damaged, moved, claimed or deconstructed. Belongs to one trip and is removed with it. Saves only the reference to its altar.
+
+## Destination (`PortalDestination : MapParent`)
+
+| Field | Saved | Rules |
+|---|---|---|
+| `tripOpen` | yes | True from opening to closing |
+| `animalsGivenUp` | yes | Set by the player, after confirming. Only possible when no colonist or slave is there |
+
+Removed when all are true: the trip is closed, no pawn blocks removal, no transporter is on its way, and no colony animal is there (or they were given up).
+
+## Who can travel (`TravellerRules`)
+
+One place decides, for the window, the right-click option and the group job.
+
+| Pawn | Allowed | How |
+|---|---|---|
+| Colonist, slave | yes | walks |
+| Downed colonist or slave, baby, child who can't walk | yes | carried |
+| Colony animal that can be led | yes | led or carried by the group |
+| Prisoner, guest, quest lodger | no | "only your own people can go through" |
+| Mechanoid, golem, vehicle | no | "too unstable for machines" |
+
+Final wording is in the Keyed file.
+
+## Encounter (`EncounterDef`, `EncounterWorker`)
+
+Fields are in [contracts/encounter-def.md](contracts/encounter-def.md). Nothing is saved for an encounter except its on/off switch, in the mod settings, by `defName`. A Def that isn't in the settings yet counts as on.
+
+## Ghost thief (`Pawn_GhostThief`, `CompGhostThief`)
+
+| Field | Saved | Rules |
+|---|---|---|
+| `cloaked` | yes | Starts true. Goes false once, for good |
+| `resilience` | yes | 400 to start with. Falls only while uncloaked |
+| `target` | yes | The stack it is heading for. Two ghosts never choose the same one |
+| `altar` | yes | Where it leaves |
+| loot | yes, in the pawn's inventory | One stack, at most `maxLootValue` of it |
+
+**Lifecycle:** arrives → heads for its target → carries loot → leaves through the portal (the loot is gone, the player is told what).
+
+| Event | Result |
+|---|---|
+| Its target is gone | picks another, or leaves with empty hands |
+| No way to the target or the portal | waits nearby and tries again. Never attacks |
+| `resilience` reaches 0 | drops its loot and fades away |
+| The portal closes | drops its loot and fades away |
+| Removed in any other way | drops its loot first |
+
+## Mod settings
+
+| Setting | Default | Range |
+|---|---|---|
+| Cooldown | 5 days | 1 to 20 |
+| Time open | 3 days | 1 to 10 |
+| One switch per `EncounterDef` | on | |
+
+With a button for going back to the defaults.
+
+## Numbers for balancing
+
+All in the altar's Def, the ghost's Def or the `EncounterDef`s. First guesses:
+
+| Number | Value |
+|---|---|
+| Altar | 400 stone blocks, 100 unrefined magicyte, 75 silver, 24,000 work |
+| First opening | 650 units |
+| Full charge | 1,300 units at 5 days |
+| Upgrade 1 | 150 stone blocks, 150 unrefined magicyte |
+| Upgrade 2 | 200 stone blocks, 250 unrefined magicyte, 6 mana crystals |
+| Upgrade 3 | 250 stone blocks, 400 unrefined magicyte, 15 mana crystals |
+| Upgrade factor on odds, steps 0 to 3 | elementals 1, 0.7, 0.45, 0.25; ghosts 1, 0.6, 0.3, 0.05 |
+| Ghosts at once | 1 to 3, by colony wealth |
+
+Upgrade crystals can be any of the five kinds.

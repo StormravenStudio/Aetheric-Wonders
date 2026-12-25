@@ -1,0 +1,165 @@
+# Research: Aether Portal (MVP)
+
+Phase 0 of the [plan](plan.md). It builds on [base-mod-notes.md](base-mod-notes.md) and [early-charging-notes.md](early-charging-notes.md). Read on 2026-12-24 in the game's 1.7 code and Defs, and in the installed base mod 1.7.2.118. **Everything here was read, not tried in the running game.** What has to be measured or proven first is listed at the end.
+
+## R1. Crossing: build on the game's own portal classes
+
+**Decision:** The altar and the portal back are both subclasses of the game's `MapPortal`. We override `IsEnterable`, `GetOtherMap`, `GetDestinationLocation`, `OnEntered` and `GetGizmos`.
+
+**Why:** The game already has everything around it in Core, with no DLC needed: the right-click "Enter" option, the enter job, the group job, and hauling of items, downed pawns, babies and animals to the other side (`EnterPortal`, `HaulToPortal`, `LordJob_LoadAndEnterPortal`). That is the code most likely to lose a pawn if we wrote it ourselves.
+
+**Things to handle in our subclasses:**
+
+- `MapPortal.OnEntered` uses `exit`, which is a pocket map exit. Ours isn't one, so we override the method fully and call `Notify_ThingAdded` ourselves.
+- After `OnEntered`, the enter job sets `inventory.UnloadEverything` to true whenever the other map isn't a pocket map. On the far side, travellers would then unload their packs onto the ground. Our portal remembers who has just crossed and clears the flag on its next tick, on the far side only. At home, unloading is what we want.
+- `PortalContainerProxy` calls `GetOtherMap` when something is delivered. If the portal has closed by then, we return our own map and a cell beside us, so the delivery lands on the side it is on. This also covers "no crossing is ever half done".
+- `GetDestinationLocation` returns a standable cell beside the other end, never the solid altar itself.
+- On closing, we clear `leftToLoad` (null-checked, because `CancelLoad` doesn't) and end the group job. The haul job then ends through `WasLoadingCanceled`, and the enter job through `IsEnterable`.
+- Fleeing pawns and visitors only use portals to leave when they are on a pocket map. Our far map isn't one, so raiders and guests won't walk into the altar.
+
+**Who may go:** The game's dialog also lists prisoners, guests and mechanoids. We open our own window instead (`Dialog_SendThroughPortal`), with the same widgets and our filter.
+
+**The one Harmony patch:** The right-click option comes from `FloatMenuOptionProvider_EnterMapPortal`, which also offers entry to mechanoids and has no hook per pawn. A postfix on its `GetSingleOptionFor`, for our two buildings only, replaces the option with a disabled one that says why. It patches RimWorld's code, not the base mod's.
+
+**Alternatives considered:** Our own jobs and group job (much more code in the riskiest place). A pocket map (it isn't on the world map, so nobody could walk home).
+
+## R2. The far map: a world object of our own
+
+**Decision:** `PortalDestination`, a `MapParent` with its own `WorldObjectDef`, modelled on the game's `Camp`: the same map generator (the default one), the same 200x200 size and `WorldObjectCompProperties_FormCaravan`. The map is made with `GetOrGenerateMapUtility` when the portal opens.
+
+**Why:** A camp is exactly "as if a caravan had stopped there". The form-caravan component gives the walk home for free. We need our own class because `Camp` disappears as soon as no colonist is on it, and the spec also wants the map kept while the portal is open or a colony animal is there.
+
+- `ShouldRemoveMapNow` is false while the trip is open, while `AnyPawnBlockingMapRemoval` (it includes downed colonists, slaves and corpses of colonists), while a transporter is on its way, or while a colony animal is there and hasn't been given up.
+- "Give up the animals left here" is a button on the world object, with a confirmation that names them.
+- The map has to exist at opening, because the message names the land and temperature and the portal back must be there. Generation runs in a long event. If it fails, the charge is given back and the world object is removed.
+- The game's camps attract raids after some days (`TimedDetectionRaids`). We include it, but start its countdown only when the portal closes. An open portal's dangers are then only the ones the customer approved, and staying for good is no safer than any camp.
+- Game over: `GameEnder` counts colonists on every map and in caravans. Nothing to do.
+
+## R3. Choosing the destination
+
+**Decision:** Pick random tiles on the altar's own planet layer. Accept one if `TileFinder.IsValidTileForNewSettlement` is true, nothing else is on it, and `WorldReachability.CanReach` finds a route from home. After 2,000 misses, go through every tile once and pick at random from the valid ones. If there are none, the portal doesn't open, the altar says why and the charge is kept.
+
+**Why:** These are the game's own rules for settling and for caravans, so they match "any place where the game would let a colony settle". `RandomSettlementTileFor` isn't suitable: it favours some climates and logs an error when it fails. An altar in orbit finds nothing, because routes never cross layers, and that is the edge case the spec describes.
+
+**The arrival spot:** a 2x2 area that is standable, dry and unroofed, in a room of at least 600 cells that reaches the map's edge (the rule caravans use), searched from the middle outwards.
+
+## R4. Two assemblies, so that a base mod update can't take us down (FR-029)
+
+**Decision:** Two DLLs in `Assemblies/`:
+
+- `AethericWonders.dll` has the whole feature and **no reference to the base mod's assembly**. It talks to an interface of its own, `IBaseModBridge`.
+- `AethericWonders.Bridge.dll` references `TorannMagic.dll` and implements that interface. It also has `CompAetherIntake`, which implements the base mod's `IAetherPipeConsumer`.
+
+**Why:** The game calls `GetTypes()` on every mod assembly and drops the **whole** assembly if one type can't be loaded (`ModAssemblyHandler.AssemblyIsUsable`). If the base mod renamed `IAetherPipeConsumer`, a single-assembly mod would vanish, and with it every altar, trip and stranded traveller in the save. With two, only the bridge is lost.
+
+- The bridge registers itself at startup and adds `CompAetherIntake` to the altar's Def in code. The XML never names a bridge class, so a missing bridge causes no XML errors.
+- Every bridge call is wrapped. The first failure in an area (aether, mana, suppressors, elementals) is logged once and that area is marked unavailable. A changed member shows up as `MissingMethodException` when the calling method is first compiled, so each call sits in its own small method that isn't inlined.
+- What each lost area means for the player is in [contracts/bridge.md](contracts/bridge.md).
+- To check: the load order of the two DLLs. The bridge needs the main one to be found.
+
+**Alternatives considered:** Reflection for everything (a class can't implement an unknown interface without generating code at run time). One assembly (see above).
+
+## R5. Charging
+
+**Decision:** The altar holds a charge in units of aether. Three sources add to it:
+
+| Source | How | First guess |
+|---|---|---|
+| Pipes and reservoirs | `CompAetherIntake.AcceptFluidFromPipe`, every slot equally | about 260 units a day from one standard pump |
+| Mages | Our own job and `WorkGiver` in the base mod's `TM_Magic` work type, modelled on its mana siphon | 270 units for 1.0 of mana |
+| Psycasters | Anyone with a psylink who meditates within 4 cells of the altar | 0.0065 units a tick |
+
+A full charge is **1,300 units** at the default five days, and scales with the cooldown option.
+
+- **Mages:** they start only at full mana and pay 0.01 a second until they reach the share they keep. One visit gives about 0.8 of mana. By its code, mana comes back at roughly 0.5 a day for a basic mage, which gives about 130 units a day, so ten days for one mage. More skilled mages are faster.
+- **Psycasters:** two ways in. The altar counts any psylinked pawn doing the game's own meditation nearby, whatever its focus. A right-click order, "Meditate at the altar", starts our own job (a subclass of `JobDriver_Meditate`), which checks only for a psylink. Focus types never decide anything, which is what the customer asked for.
+- **A meditation focus on the altar:** we add the game's `CompProperties_MeditationFocus`, only with Royalty active, so that psycasters choose the altar by themselves in their meditation hours when it suits them.
+- **Time left** is worked out from what came in over the last day, or since charging began if that is shorter.
+- **When the network asks:** `CanAcceptFromPipe` is false when the altar is full, open or not yet opened. The first opening is work by mages and psycasters (PRD 5.1), so pipes don't help with it.
+
+## R6. The first opening
+
+**Decision:** It uses the same two jobs, and fills a separate bar of **650 units** (about five days for one mage). When it is full, the altar counts as opened **and starts with a full charge**, so the first trip can begin at once.
+
+**Why:** "Until the portal tears open for the first time" reads as the reward for the work. Opening it and then waiting another ten days would feel like a mistake. The spec doesn't say either way, so the playtest instructions mention it.
+
+## R7. Ghost thieves
+
+**Decision:** A pawn subclass, `Pawn_GhostThief`, with one component, `CompGhostThief`, for the cloak, damage and loot. It has its own small think tree, and a hidden, permanently hostile faction that is created when it is first needed (so existing saves work).
+
+- **Cloaked means no damage:** `PostPreApplyDamage` absorbs everything. It runs before armour and hit locations, so it also holds with Combat Extended.
+- **Nobody shoots at a cloaked ghost unprompted:** the game's `DutyDef` has a `threatDisabled` switch that all automatic targeting respects. The cloaked duty has it on, the uncloaked duty off. Ordered attacks still work. No code needed.
+- **Silence grenades:** the game calls `Notify_Explosion` on things around an explosion, and `Pawn` lets a subclass override it. The ghost checks the damage type (`TM_AetherSilenceBlast`, by name), its distance against the explosion's radius, and that aether is switched on. This is better than watching the map for explosions (option 1 in the base mod notes), and needs no event from the base mod. Grenade radii are 3.6 and 3.8.
+- **Field suppressors:** checked every 30 ticks, only while a cloaked ghost is on the map, through the bridge (`IsActive`, `EffectiveRadius`).
+- **Mages:** a button on any colonist who has mana, shown only while a cloaked ghost is on the map. It targets a ghost and starts a short cast at up to 24 cells, for 0.15 of mana.
+- **The void grenade's speed boost** only affects humanlike pawns. Our ghost isn't one.
+- **Toughness:** once uncloaked, damage goes into a pool of our own (**400 points** to start with) instead of injuries. When it is empty, the ghost drops everything and fades away. A pool can't bleed, lose limbs or be downed, it behaves the same with Combat Extended, and the player can read what's left in its inspect text.
+- **Loot** is carried in the pawn's own inventory, so the game saves it. Leaving the map in any way except through the portal drops it first.
+- **Speed:** a stat factor from the component: 1.0 with empty hands, 0.45 with loot.
+- **Look:** two graphics (see-through purple, solid blue), chosen by a render node of ours and refreshed when the cloak breaks.
+
+**What they may steal:** a list in XML, checked against everything on the map that isn't worn, held or carried.
+
+| Customer's words | Rule |
+|---|---|
+| Gold, silver | `Gold`, `Silver` |
+| Unrefined magicyte | `RawMagicyte` |
+| Ore | whatever mineable rock yields, except stone chunks, worked out at startup so modded ores count |
+| Gems | `Jade`, and the category `TM_Magicyte` (the base mod's cut gems) |
+| Leather, cloth | categories `Leathers` and `Textiles` |
+| Magical crafting material | the five `TM_ManaCrystal_*`, `TM_Syrrium` |
+
+Never: anything that is a weapon, apparel, book or building, or in `TM_Scrolls`, `TM_SkillBooks`, `TM_MagicEquipment`, `TM_MagicWeapons` or `TM_MagicImplants`. The exclusions win. The base mod's general category `TM_MagicItems` isn't used, because it also contains the scrolls, skill books, tonics and artifacts.
+
+## R8. Encounters: how far XML can go
+
+This answers the owner's question in PRD 5.9.
+
+**Decision:** An `EncounterDef` (see [contracts/encounter-def.md](contracts/encounter-def.md)) holds everything about when, where and how often: odds by age, a factor for each upgrade step, which ends, the alert and the options label. A worker class does what happens. Both the options switch and the scheduling come from the Def, so the portal never changes when one is added.
+
+| Encounter | Only XML? |
+|---|---|
+| Elementals | **Yes**, with the general worker `EncounterWorker_HostilePawns` (a list of pawn kinds with costs, and a faction) |
+| Ghost thieves | XML for odds, numbers, speed and the theft list. **Code** for the cloak and the stealing |
+| Visions (later) | Needs a second general worker for travellers, once. After that, each vision is XML |
+| Raid (later) | The fighters are XML with the general worker. The warning and the three choices need code, once |
+| Tentacle (later) | Code: a new creature with its own behaviour |
+
+So any "these creatures come through and attack" encounter is one XML file. New behaviour needs a class. Only the two MVP workers are built now (constitution IV).
+
+**Timing:** once an hour, each encounter that is allowed gets one roll from its average days between events. After one has started, none can start for the next hour, so two never begin together.
+
+## R9. Elementals
+
+**Decision:** Pawn kinds by name in our XML, made with the game's `PawnGenerator` for `TM_ElementalFaction`, with an assault job on the map they arrive on. The bridge then sets `validSummoning = true` and `Temporary = false`, as the base mod's own rift does. Without that they delete themselves.
+
+**Strength:** the game's threat points for that map, never less than one lesser elemental (800) and capped in XML. A new colony gets exactly one lesser elemental. On the far side, the points come from the home colony.
+
+## R10. Combat Extended: an open risk
+
+- **The installed Workshop copy lists only RimWorld 1.6.** A web search on 2026-12-24 found no confirmation of a 1.7 release.
+- **Decision:** build so that it doesn't matter. Ghost damage is decided before armour, elementals are the base mod's own, and we add nothing with ammo. If Combat Extended wants body data for our ghost, that goes on our own Def in `Patches/`, applied only when it is active.
+- The scenarios with Combat Extended can only run if it loads on 1.7. We try it early in an isolated setup. If it doesn't load, that half of FR-028 and SC-007 can't be verified, and the owner decides whether to release without it.
+
+## R11. Drawing
+
+- **Altar:** the stone is the building's own graphic. The black hole, the glow and the crystals are separate layers drawn on top, so states can be combined without a picture for each. The back pair of crystals is drawn below the altar, the front pair above it. Sizes and positions come from the spec's Clarifications and live in XML.
+- **Portal back:** a flat 2x2 building with the puddle, and the ripples as a separate layer that reaches past its footprint. Pawns walk over both.
+- **Finding it:** an entry in the alert list on the right for as long as a trip lasts, showing the time left. One click takes the camera to the portal back, with nothing selected first. The altar has the same as a button.
+- Placeholders come first. The altar, crystal and chain cut-outs from the approved mockup exist already.
+
+## R12. State and existing saves
+
+A `GameComponent` holds the one open trip and the past far maps. The game creates missing game components when an old save loads, so adding the mod to an existing save works. The altar keeps its own progress, charge, upgrade step and settings.
+
+The altar closes the trip when it leaves the map for any reason. The game component also checks every 250 ticks that the altar and both maps still exist, which covers a colony that is abandoned.
+
+## To prove or measure first
+
+In this order, before the parts that depend on them:
+
+1. The mod loads with the base mod, with both DLLs, and also loads safely when the bridge is missing.
+2. One pump through conduits, over five days, at normal and at top speed: is 1,300 right, and does game speed change it?
+3. A reservoir touching the altar, with and without a ley-tap. If it hardly helps, it comes back as a design question.
+4. One mage from empty to full, over several days.
+5. Whether Combat Extended loads on 1.7 at all.
