@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AethericWonders/AethericWonders.csproj" />
+  <Project Path="AethericWonders.Bridge/AethericWonders.Bridge.csproj" />
+</Solution>
