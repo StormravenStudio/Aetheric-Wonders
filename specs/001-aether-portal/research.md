@@ -140,6 +140,7 @@ So any "these creatures come through and attack" encounter is one XML file. New 
 - The installed Workshop copy lists only RimWorld 1.6, but the owner has played with it on 1.7 and it worked (2026-12-24).
 - **Decision:** build so that it doesn't matter. Ghost damage is decided before armour, elementals are the base mod's own, and we add nothing with ammo. If Combat Extended wants body data for our ghost, that goes on our own Def in `Patches/`, applied only when it is active.
 - We test with it in its own isolated setup. T004 notes what it logs by itself there, so that it isn't taken for ours.
+- **Recorded 2026-12-24 (T004):** in `_investigations/aether-portal-ce/`, `loads-cleanly` SC-007 (no errors at startup, no warnings from us) passes on 1.7.5041 with Combat Extended 16.7.4.0. So it logs no startup errors of its own there. Its warnings and in-play messages haven't been looked at.
 
 ## R11. Drawing
 

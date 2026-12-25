@@ -19,7 +19,7 @@
 - [x] T001 Create `Source/AethericWonders.slnx`, `Main/AethericWonders.csproj` and `Bridge/AethericWonders.Bridge.csproj`: both `net10.0`, output to `Assemblies/`, nothing but our two DLLs copied. Only the bridge references `TorannMagic.dll`, from the local install through a property that can be overridden. Publish step to the game's `Mods/` folder, as in the studio's other 1.7 mods
 - [x] T002 [P] Create `Main/Core/AethericWondersMod.cs` (mod class, one Harmony instance, patches applied one by one, a failure logged once) and `Main/Core/LogOnce.cs`
 - [x] T003 [P] Lead: write the Pickle scenarios, look states and manual checks from the spec (QA Analyst) in `Pickle/Features/`, including `loads-cleanly.feature` and `looks.feature`. Coverage, the test steps each phase must deliver and the manual checks are in [test-plan.md](test-plan.md)
-- [ ] T004 [P] Lead: build the isolated test setup with the base mod, the mods it needs, Pickle and RimLogging (Environment Engineer), and a second one with Combat Extended. Record what Combat Extended logs by itself on 1.7 in `specs/001-aether-portal/research.md`, R10
+- [x] T004 [P] Lead: build the isolated test setup with the base mod, the mods it needs, Pickle and RimLogging (Environment Engineer), and a second one with Combat Extended. Record what Combat Extended logs by itself on 1.7 in `specs/001-aether-portal/research.md`, R10
 - [x] T005 Create the step project `Pickle/Steps/AethericWonders.Steps.csproj` with a main-thread helper, building to `Pickle/Assemblies/`, following the studio's step template
 
 ---
