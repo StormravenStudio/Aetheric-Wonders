@@ -15,4 +15,31 @@
     <canBeDoneByMechs>false</canBeDoneByMechs>
   </WorkGiverDef>
 
+  <!-- The materials and the work of an ordered altar upgrade. -->
+  <WorkGiverDef>
+    <defName>AW_HaulToAltarUpgrade</defName>
+    <label>bring upgrade materials to the portal altar</label>
+    <giverClass>AethericWonders.WorkGiver_HaulToAltarUpgrade</giverClass>
+    <workType>Hauling</workType>
+    <priorityInType>90</priorityInType>
+    <verb>bring materials to</verb>
+    <gerund>bringing materials to</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
+  <WorkGiverDef>
+    <defName>AW_BuildAltarUpgrade</defName>
+    <label>upgrade the portal altar</label>
+    <giverClass>AethericWonders.WorkGiver_BuildAltarUpgrade</giverClass>
+    <workType>Construction</workType>
+    <priorityInType>60</priorityInType>
+    <verb>upgrade</verb>
+    <gerund>upgrading</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+
 </Defs>

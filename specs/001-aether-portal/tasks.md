@@ -153,8 +153,8 @@ Run 2026-12-25: us6 39 passed, 1 skipped (US6-15, on hold), loads-cleanly 7 of 7
 
 **Independent Test**: Upgrade one altar through all three steps and compare the odds.
 
-- [ ] T054 [US7] Create `Main/Portal/Upgrades/AltarUpgrade.cs`: order, cancel, materials, work (`data-model.md`, `Portal altar.upgradeStep`, `Portal altar.upgradeWork`, `Portal altar.upgradeMaterials`), with the costs in `Defs/Portal/Buildings_Portal.xml`
-- [ ] T055 [US7] Create the haul and work jobs in `Main/Portal/Upgrades/` and their Defs in `Defs/Portal/WorkGivers_Portal.xml`
+- [x] T054 [US7] Create `Main/Portal/Upgrades/AltarUpgrade.cs`: order, cancel, materials, work (`data-model.md`, `Portal altar.upgradeStep`, `Portal altar.upgradeWork`, `Portal altar.upgradeMaterials`), with the costs in `Defs/Portal/Buildings_Portal.xml`
+- [x] T055 [US7] Create the haul and work jobs in `Main/Portal/Upgrades/` and their Defs in `Defs/Portal/WorkGivers_Portal.xml`
 - [ ] T056 [US7] Create `Main/Portal/Buildings/AltarLayers.cs`: black hole, glow, crystals and chains by state and step, with sizes and positions from the spec's Clarifications in XML (research R11)
 - [ ] T057 [US7] Add the steps for US7 in `Pickle/Steps/`. Lead: run `us7-*.feature`
 

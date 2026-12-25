@@ -14,6 +14,8 @@ namespace AethericWonders
         public static JobDef AW_SwitchOnPortal;
         public static JobDef AW_ChannelMana;
         public static JobDef AW_MeditateAtAltar;
+        public static JobDef AW_HaulToAltarUpgrade;
+        public static JobDef AW_BuildAltarUpgrade;
         public static JobDef AW_GhostSteal;
         public static JobDef AW_GhostLeave;
         public static JobDef AW_GhostWait;

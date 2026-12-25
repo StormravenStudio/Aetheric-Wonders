@@ -335,7 +335,7 @@ namespace AethericWonders.Steps
 
         /// <summary>How many of each kind there are, on every map (held and carried too) and in
         /// caravans, leaving out what the far side already had.</summary>
-        private static Dictionary<ThingDef, int> Count(TestState state, IEnumerable<ThingDef> defs)
+        internal static Dictionary<ThingDef, int> Count(TestState state, IEnumerable<ThingDef> defs)
         {
             var inCaravans = new List<Thing>();
             foreach (Caravan caravan in Find.WorldObjects.Caravans)

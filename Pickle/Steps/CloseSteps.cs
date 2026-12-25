@@ -321,8 +321,9 @@ namespace AethericWonders.Steps
         [When("the portal altar is taken off the map")]
         public Task DespawnAltar(PickleContext ctx) => LoseAltar(ctx, altar => altar.DeSpawn());
 
-        /// <summary>What the altar leaves behind is cleared away, so that a census is not thrown off
-        /// by stone and silver that come back from it.</summary>
+        /// <summary>What the altar leaves behind of itself is cleared away, so that a census is not
+        /// thrown off by stone and silver that come back from it. The materials it held for an
+        /// upgrade stay: by count, because the two may end up in one stack.</summary>
         private static Task LoseAltar(PickleContext ctx, Action<Building_PortalAltar> lose)
         {
             return OnMain(() =>
@@ -330,11 +331,27 @@ namespace AethericWonders.Steps
                 Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
                 Map map = altar.Map;
                 CellRect area = altar.OccupiedRect().ExpandedBy(6).ClipInsideMap(map);
-                HashSet<Thing> before = new HashSet<Thing>(ItemsIn(map, area));
-                lose(altar);
-                foreach (Thing thing in ItemsIn(map, area).Where(t => !before.Contains(t)).ToList())
+                Dictionary<ThingDef, int> keep = new Dictionary<ThingDef, int>();
+                foreach (Thing thing in ItemsIn(map, area).Concat(altar.Upgrade.Held))
                 {
-                    thing.Destroy();
+                    keep.TryGetValue(thing.def, out int count);
+                    keep[thing.def] = count + thing.stackCount;
+                }
+                lose(altar);
+                foreach (IGrouping<ThingDef, Thing> kind in ItemsIn(map, area).Distinct().GroupBy(t => t.def).ToList())
+                {
+                    keep.TryGetValue(kind.Key, out int wanted);
+                    int surplus = kind.Sum(t => t.stackCount) - wanted;
+                    foreach (Thing thing in kind.ToList())
+                    {
+                        if (surplus <= 0)
+                        {
+                            break;
+                        }
+                        int gone = Math.Min(surplus, thing.stackCount);
+                        surplus -= gone;
+                        thing.SplitOff(gone).Destroy();
+                    }
                 }
             });
         }

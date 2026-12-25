@@ -324,6 +324,13 @@ namespace AethericWonders.Steps
                 $"{SampleNamed(ctx, larger)} is not above {SampleNamed(ctx, smaller)}"));
         }
 
+        [Then("the sample {string} is at most {int} percent of the sample {string}")]
+        public Task SampleShare(PickleContext ctx, string part, int percent, string whole)
+        {
+            return OnMain(() => ctx.Assert(SampleNamed(ctx, part) * 100L <= SampleNamed(ctx, whole) * (long)percent,
+                $"{SampleNamed(ctx, part)} is more than {percent} percent of {SampleNamed(ctx, whole)}"));
+        }
+
         [Then("the odds of {string} at {float} days open are higher than at {float} days open")]
         public Task Odds(PickleContext ctx, string label, float later, float earlier)
         {

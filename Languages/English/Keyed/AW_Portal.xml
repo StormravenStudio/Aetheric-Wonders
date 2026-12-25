@@ -28,6 +28,17 @@
   <AW_ManaKept>Mages keep {0}</AW_ManaKept>
   <AW_ManaKeptDesc>The share of their mana that mages keep when they channel into the altar.</AW_ManaKeptDesc>
 
+  <AW_UpgradeAltar>Upgrade the altar</AW_UpgradeAltar>
+  <AW_UpgradeAltarDesc>Make what comes through the aether portal rarer. Step {0} of {1}.\n\nColonists bring the materials and do the work: {2}.</AW_UpgradeAltarDesc>
+  <AW_CancelUpgrade>Cancel the upgrade</AW_CancelUpgrade>
+  <AW_CancelUpgradeDesc>Stop the upgrade. What was brought for it is put down beside the altar.</AW_CancelUpgradeDesc>
+  <AW_UpgradeStep>Upgrade: step {0} of {1}</AW_UpgradeStep>
+  <AW_UpgradeMaterials>Upgrading. Materials: {0}</AW_UpgradeMaterials>
+  <AW_UpgradeWork>Upgrading. Work: {0} done.</AW_UpgradeWork>
+  <AW_UpgradeStoneBlocks>stone blocks</AW_UpgradeStoneBlocks>
+  <AW_UpgradeManaCrystals>mana crystals of any kind</AW_UpgradeManaCrystals>
+  <AW_AltarUpgraded>The aether portal altar is upgraded: step {0} of {1}.</AW_AltarUpgraded>
+
   <AW_TornOpenLabel>Aether portal torn open</AW_TornOpenLabel>
   <AW_TornOpenText>The aether portal has torn open in the altar for the first time. It is charged and can be switched on. This altar never needs a first opening again.</AW_TornOpenText>
 

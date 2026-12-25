@@ -46,6 +46,12 @@ namespace AethericWonders
         /// <summary>How near a meditating psycaster counts, in cells.</summary>
         public float meditationRadius = 4f;
 
+        /// <summary>The upgrades' unrefined magicyte.</summary>
+        public ThingDef magicyte;
+
+        /// <summary>The kinds of mana crystal the upgrades take.</summary>
+        public List<ThingDef> manaCrystalKinds;
+
         /// <summary>Upgrade steps 1 to 3, in order.</summary>
         public List<AltarUpgradeCost> upgrades = new List<AltarUpgradeCost>
         {
@@ -71,6 +77,10 @@ namespace AethericWonders
             if (upgrades == null || upgrades.Count != 3)
             {
                 yield return "upgrades must have exactly three steps";
+            }
+            if (magicyte == null || manaCrystalKinds.NullOrEmpty())
+            {
+                yield return "magicyte and manaCrystalKinds must be set";
             }
         }
     }

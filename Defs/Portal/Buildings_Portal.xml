@@ -71,6 +71,15 @@
         <defaultManaToKeep>0.2</defaultManaToKeep>
         <unitsPerMeditationTick>0.0144</unitsPerMeditationTick>
         <meditationRadius>4</meditationRadius>
+        <!-- What the upgrades take. "Stone blocks" are those of any stone. -->
+        <magicyte>RawMagicyte</magicyte>
+        <manaCrystalKinds>
+          <li>TM_ManaCrystal_Pure</li>
+          <li>TM_ManaCrystal_Necrotic</li>
+          <li>TM_ManaCrystal_Wild</li>
+          <li>TM_ManaCrystal_Anima</li>
+          <li>TM_ManaCrystal_Void</li>
+        </manaCrystalKinds>
         <upgrades>
           <li>
             <stoneBlocks>150</stoneBlocks>

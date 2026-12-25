@@ -20,13 +20,14 @@ namespace AethericWonders
 
     /// <summary>The portal altar, the colony's end of the portal
     /// (specs/001-aether-portal/data-model.md, Portal altar).</summary>
-    public class Building_PortalAltar : Building_PortalEnd
+    public class Building_PortalAltar : Building_PortalEnd, IThingHolder
     {
         /// <summary>How often meditating psycasters are counted.</summary>
         private const int MeditationInterval = 60;
 
         private bool opened;
         private AltarCharge store;
+        private AltarUpgrade upgrade;
 
         private bool magesMayCharge = true;
         private float manaToKeep = -1f;
@@ -37,6 +38,7 @@ namespace AethericWonders
         public Building_PortalAltar()
         {
             store = new AltarCharge(this);
+            upgrade = new AltarUpgrade(this);
         }
 
         public PortalAltarExtension Numbers => def.GetModExtension<PortalAltarExtension>() ?? new PortalAltarExtension();
@@ -51,9 +53,17 @@ namespace AethericWonders
             set => opened = value;
         }
 
-        /// <summary>The upgrade step the encounters' odds follow, 0 to 3. No upgrades can be made
-        /// yet.</summary>
-        public int UpgradeStep => 0;
+        public AltarUpgrade Upgrade => upgrade;
+
+        /// <summary>The upgrade step the encounters' odds follow, 0 to 3.</summary>
+        public int UpgradeStep => upgrade.Step;
+
+        /// <summary>The game's portal has no children. The materials for an upgrade are one, so
+        /// that they are found like any other held thing.</summary>
+        public new void GetChildHolders(List<IThingHolder> outChildren)
+        {
+            outChildren.Add(upgrade);
+        }
 
         /// <summary>Units of aether held, never more than a full charge.</summary>
         public float Charge
@@ -232,7 +242,13 @@ namespace AethericWonders
             {
                 GameComponent_Portal.Instance.CloseTrip();
             }
+            Map map = Map;
             base.DeSpawn(mode);
+            // After, so that the materials can lie where the altar stood.
+            if (mode != DestroyMode.WillReplace)
+            {
+                upgrade.Cancel(map);
+            }
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
@@ -244,6 +260,10 @@ namespace AethericWonders
             if (Faction == Faction.OfPlayer)
             {
                 foreach (Gizmo gizmo in AltarChargeGizmos.For(this))
+                {
+                    yield return gizmo;
+                }
+                foreach (Gizmo gizmo in AltarUpgradeControls.Gizmos(this))
                 {
                     yield return gizmo;
                 }
@@ -401,6 +421,7 @@ namespace AethericWonders
                 lines.Add(own);
             }
             AddStateLines(lines);
+            AltarUpgradeControls.AddInspectLines(this, lines);
             AddNotWorkingLines(lines);
             return string.Join("\n", lines);
         }
@@ -493,12 +514,14 @@ namespace AethericWonders
             base.ExposeData();
             Scribe_Values.Look(ref opened, "opened");
             Scribe_Deep.Look(ref store, "store", this);
+            Scribe_Deep.Look(ref upgrade, "upgrade", this);
             Scribe_Values.Look(ref magesMayCharge, "magesMayCharge", true);
             Scribe_Values.Look(ref manaToKeep, "manaToKeep", -1f);
             Scribe_Values.Look(ref noDestination, "noDestination");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 store ??= new AltarCharge(this);
+                upgrade ??= new AltarUpgrade(this);
             }
         }
 

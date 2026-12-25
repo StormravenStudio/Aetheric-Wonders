@@ -24,4 +24,16 @@
     <isCrawlingIfDowned>false</isCrawlingIfDowned>
   </JobDef>
 
+  <JobDef>
+    <defName>AW_HaulToAltarUpgrade</defName>
+    <driverClass>AethericWonders.JobDriver_HaulToAltarUpgrade</driverClass>
+    <reportString>hauling TargetA to the portal altar.</reportString>
+  </JobDef>
+
+  <JobDef>
+    <defName>AW_BuildAltarUpgrade</defName>
+    <driverClass>AethericWonders.JobDriver_BuildAltarUpgrade</driverClass>
+    <reportString>upgrading the portal altar.</reportString>
+  </JobDef>
+
 </Defs>

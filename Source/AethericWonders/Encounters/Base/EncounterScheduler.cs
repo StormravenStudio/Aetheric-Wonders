@@ -34,6 +34,10 @@ namespace AethericWonders
         /// <summary>A game has been started or loaded.</summary>
         public static void Reset() => Broken.Clear();
 
+        /// <summary>The upgrade step the clock goes by for this trip, read afresh at every
+        /// roll.</summary>
+        public static int StepFor(PortalTrip trip) => trip?.altar?.UpgradeStep ?? 0;
+
         /// <summary>The chance that one hourly roll succeeds.</summary>
         public static float ChancePerRoll(EncounterDef def, float ageDays, int step)
         {
@@ -54,7 +58,7 @@ namespace AethericWonders
                 return null;
             }
             float ageDays = (now - trip.openedTick) / (float)GenDate.TicksPerDay;
-            int step = trip.altar?.UpgradeStep ?? 0;
+            int step = StepFor(trip);
             // In random order, so that none always has the first go at the hour.
             foreach (EncounterDef def in Defs.InRandomOrder().ToList())
             {
@@ -108,7 +112,7 @@ namespace AethericWonders
             EncounterContext context;
             try
             {
-                context = EncounterContext.For(trip, end, trip.altar?.UpgradeStep ?? 0);
+                context = EncounterContext.For(trip, end, StepFor(trip));
                 if (context == null || !def.Worker.CanHappen(context))
                 {
                     return null;
