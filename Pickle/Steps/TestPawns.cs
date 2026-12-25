@@ -21,6 +21,8 @@ namespace AethericWonders.Steps
                 pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, faction,
                     forceGenerateNewPawn: true, canGeneratePawnRelations: false, allowAddictions: false,
                     mustBeCapableOfViolence: stage == DevelopmentalStage.Adult,
+                    // A baby is always downed, and the generator has to be told that is fine.
+                    allowDowned: stage == DevelopmentalStage.Baby,
                     fixedBiologicalAge: age, fixedChronologicalAge: age, developmentalStages: stage));
                 RemoveMagic(pawn);
                 if (stage != DevelopmentalStage.Adult

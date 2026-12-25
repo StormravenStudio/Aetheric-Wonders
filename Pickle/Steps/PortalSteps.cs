@@ -370,7 +370,9 @@ namespace AethericWonders.Steps
                 string text = OpeningLetter(ctx).Text.Resolve();
                 string biome = TestState.Of(ctx).Far(ctx).Biome.label;
                 ctx.Assert(text.IndexOf(biome, StringComparison.OrdinalIgnoreCase) >= 0, "the kind of land is not named: " + text);
-                ctx.Assert(Regex.IsMatch(text, "-?\\d+\\s*(\u00B0[CF]|K|\u00B0R)"), "no temperature is given: " + text);
+                // The unit as the game writes it, in the player's choice of scale.
+                string unit = 0f.ToStringTemperature("F0").TrimStart("-0123456789".ToCharArray());
+                ctx.Assert(Regex.IsMatch(text, "-?\\d+" + Regex.Escape(unit)), "no temperature is given: " + text);
             });
         }
 

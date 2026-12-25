@@ -113,6 +113,15 @@ namespace AethericWonders
             {
                 portal.AddToTheToLoadList(transferable, transferable.CountToTransfer);
             }
+            // Coming home marks a pack for unloading, and the group job unloads it before entering.
+            // Someone sent through again takes what they carry, as with the right-click option.
+            foreach (Pawn pawn in pawns)
+            {
+                if (pawn.inventory != null)
+                {
+                    pawn.inventory.UnloadEverything = false;
+                }
+            }
             EnterPortalUtility.MakeLordsAsAppropriate(pawns, portal);
             return true;
         }

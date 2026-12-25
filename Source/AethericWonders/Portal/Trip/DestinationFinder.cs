@@ -15,14 +15,16 @@ namespace AethericWonders
         /// <summary>Test seam: acts out a planet with nowhere to go.</summary>
         public static bool RejectEveryTile;
 
-        /// <summary>A place where the game would let a colony settle, with nothing on it, from which
-        /// a caravan can walk to the colony.</summary>
+        /// <summary>A place on land where the game would let a colony settle, with nothing on it,
+        /// from which a caravan can walk to the colony. The game also allows settling on sea ice,
+        /// which floats on water.</summary>
         public static bool IsValid(PlanetTile home, PlanetTile tile)
         {
             return !RejectEveryTile
                 && tile.Valid
                 && tile != home
                 && !Find.WorldObjects.AnyWorldObjectAt(tile)
+                && !Find.WorldGrid[tile].WaterCovered
                 && TileFinder.IsValidTileForNewSettlement(tile)
                 && Find.WorldReachability.CanReach(home, tile);
         }
