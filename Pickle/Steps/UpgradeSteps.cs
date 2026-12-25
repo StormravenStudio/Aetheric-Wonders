@@ -180,6 +180,42 @@ namespace AethericWonders.Steps
                 $"the altar is at step {Altar(ctx).UpgradeStep}"));
         }
 
+        /// <summary>The layers the drawing code draws now, each with a picture that loaded. A
+        /// missing one would be drawn as the game's error picture.</summary>
+        private static List<AltarLayer> Drawn(PickleContext ctx)
+        {
+            Building_PortalAltar altar = Altar(ctx);
+            ctx.Require(altar.Spawned, "the altar is not on a map");
+            List<AltarLayer> layers = AltarLayers.Shown(altar).ToList();
+            List<string> missing = layers.Where(l => l.graphic.Graphic.MatSingle == BaseContent.BadMat)
+                .Select(l => l.graphic.texPath).Distinct().ToList();
+            ctx.Assert(missing.Count == 0, "no picture for: " + string.Join(", ", missing));
+            return layers;
+        }
+
+        [Then("the altar shows {int} floating crystals")]
+        public Task Crystals(PickleContext ctx, int count)
+        {
+            return OnMain(() =>
+            {
+                int drawn = Drawn(ctx).Count(l => l.kind == AltarLayerKind.Crystal);
+                ctx.Assert(drawn == count, $"{drawn} crystals are drawn");
+            });
+        }
+
+        [Then("the altar is drawn with the brighter glow")]
+        public Task Brighter(PickleContext ctx)
+        {
+            return OnMain(() => ctx.Assert(Drawn(ctx).Any(l => l.kind == AltarLayerKind.Glow && l.brighter),
+                "no brighter glow is drawn"));
+        }
+
+        [Then("the altar is not drawn with the brighter glow")]
+        public Task NotBrighter(PickleContext ctx)
+        {
+            return OnMain(() => ctx.Assert(!Drawn(ctx).Any(l => l.brighter), "the brighter glow is drawn"));
+        }
+
         [Then("the encounter clock uses upgrade step {int}")]
         public Task ClockStep(PickleContext ctx, int step)
         {

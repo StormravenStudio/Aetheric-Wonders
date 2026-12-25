@@ -205,6 +205,14 @@ namespace AethericWonders
             noDestination = false;
         }
 
+        /// <summary>The stone is the Def's graphic; the layers that change are drawn over and
+        /// around it.</summary>
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            base.DrawAt(drawLoc, flip);
+            AltarLayers.Draw(this, drawLoc);
+        }
+
         protected override void Tick()
         {
             base.Tick();
