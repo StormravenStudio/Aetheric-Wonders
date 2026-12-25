@@ -28,10 +28,10 @@
 
 **Purpose**: What every story needs. No story can start before this is done.
 
-- [ ] T006 Create `Main/BaseMod/IBaseModBridge.cs`, `BaseMod.cs` and `MissingBridge.cs` as in `contracts/bridge.md`
-- [ ] T007 Implement `Bridge/BaseModBridge.cs`: startup check per area, each base mod call in its own method that isn't inlined, a failure logged once and the area marked unavailable (`contracts/bridge.md`, Rules)
-- [ ] T008 [P] Create `Main/Core/AethericWondersSettings.cs` with the cooldown and time open (ranges and defaults: `data-model.md`, Mod settings), without a settings window yet
-- [ ] T009 [P] Create `Main/Portal/Buildings/PortalAltarExtension.cs`, the Def extension with every balance number of the altar (`data-model.md`, Numbers for balancing)
+- [x] T006 Create `Main/BaseMod/IBaseModBridge.cs`, `BaseMod.cs` and `MissingBridge.cs` as in `contracts/bridge.md`
+- [x] T007 Implement `Bridge/BaseModBridge.cs`: startup check per area, each base mod call in its own method that isn't inlined, a failure logged once and the area marked unavailable (`contracts/bridge.md`, Rules)
+- [x] T008 [P] Create `Main/Core/AethericWondersSettings.cs` with the cooldown and time open (ranges and defaults: `data-model.md`, Mod settings), without a settings window yet
+- [x] T009 [P] Create `Main/Portal/Buildings/PortalAltarExtension.cs`, the Def extension with every balance number of the altar (`data-model.md`, Numbers for balancing)
 - [ ] T010 Lead: run `loads-cleanly` with the bridge, and once with the bridge DLL taken away. Both must start without errors of ours. Record the result in `specs/001-aether-portal/research.md`
 
 **Checkpoint**: the mod loads with and without the bridge.

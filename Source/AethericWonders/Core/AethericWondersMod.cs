@@ -10,8 +10,11 @@ namespace AethericWonders
     {
         public const string HarmonyId = "stormravenstudio.aethericwonders";
 
+        public static AethericWondersSettings Settings { get; private set; }
+
         public AethericWondersMod(ModContentPack content) : base(content)
         {
+            Settings = GetSettings<AethericWondersSettings>();
             ApplyPatches(new Harmony(HarmonyId));
         }
 

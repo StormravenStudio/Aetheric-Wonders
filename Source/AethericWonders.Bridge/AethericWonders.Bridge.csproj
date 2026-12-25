@@ -20,13 +20,19 @@
   </PropertyGroup>
 
   <!-- A RimWorld of Magic: Aetheric, compile-time only and never copied: read from the local
-       install. Override BaseModPath if it is somewhere else. -->
+       install. JecsLite holds the base class of its pawn comps. Override the paths if they are
+       somewhere else. -->
   <PropertyGroup>
     <BaseModPath Condition="'$(BaseModPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\3823345404</BaseModPath>
+    <JecsLitePath Condition="'$(JecsLitePath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\3312959701</JecsLitePath>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="TorannMagic">
       <HintPath>$(BaseModPath)\v1.7\Assemblies\TorannMagic.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AbilityUser">
+      <HintPath>$(JecsLitePath)\1.7\Assemblies\AbilityUser.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
