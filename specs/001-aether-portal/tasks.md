@@ -169,7 +169,7 @@
 
 ## Phase 11: Art, compatibility and polish
 
-- [ ] T060 [P] Lead: art rounds with the customer (Artist), starting once T017 has fixed the texture paths: altar, black hole, crystals and chains, puddle and ripples, both ghosts, button icons, in `Textures/AethericWonders/`
+- [ ] T060 [P] Lead: art rounds with the customer (Artist), starting once T017 has fixed the texture paths: altar, black hole, crystals and chains, the ripples around the puddle, in `Textures/AethericWonders/`. The customer makes the puddle and both ghosts (art kit 1) and the button icons (a second kit) from our prompts: turn those pictures into textures, without a new round
 - [ ] T061 [P] Go through all text in `Languages/English/Keyed/` and the Defs: names, reasons for refusals, and that SC-008 holds from the altar's text alone
 - [ ] T062 Add what Combat Extended needs on our own ghost Def in `Patches/`, if it needs anything. Lead: run `us5-*` and `us6-*` with it
 - [ ] T063 Lead: run everything with no DLCs and with all DLCs that are available, and record it in `specs/001-aether-portal/tasks.md`

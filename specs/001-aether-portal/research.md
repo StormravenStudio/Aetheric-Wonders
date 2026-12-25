@@ -96,7 +96,7 @@ A full charge is **1,300 units** at the default five days, and scales with the c
 - **Toughness:** once uncloaked, damage goes into a pool of our own (**400 points** to start with) instead of injuries. When it is empty, the ghost drops everything and fades away. A pool can't bleed, lose limbs or be downed, it behaves the same with Combat Extended, and the player can read what's left in its inspect text.
 - **Loot** is carried in the pawn's own inventory, so the game saves it. Leaving the map in any way except through the portal drops it first.
 - **Speed:** a stat factor from the component: 1.0 with empty hands, 0.45 with loot.
-- **Look:** two graphics (see-through purple with the darker body inside, solid blue), in four views, chosen by a render node of ours and refreshed when the cloak breaks. A second node draws the stolen stack floating in front of the ghost.
+- **Look:** two graphics (see-through purple with the darker body inside, solid blue), in four views, chosen by a render node of ours and refreshed when the cloak breaks. A second node draws the stolen stack floating in front of the ghost. The cloaked graphic has partial transparency, so it needs a transparent shader, not a cutout one, which would lose the see-through effect.
 
 **What they may steal:** a list in XML, checked against everything on the map that isn't worn, held or carried.
 

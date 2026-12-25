@@ -32,7 +32,7 @@ Decisions and reasons are in [research.md](research.md).
 
 **Scale/Scope**: 8 user stories, 2 buildings, 1 world object, 1 creature, 2 encounters, about 3,500 lines of C#
 
-**Open points**: none that hold up the build. Five things to prove or measure in game first are at the end of [research.md](research.md). The puddle and the ghosts still need the customer's OK on their pictures. That mostly affects textures.
+**Open points**: none that hold up the build. Five things to prove or measure in game first are at the end of [research.md](research.md). The customer makes the final pictures of the puddle and the ghosts. Until they arrive, the build uses placeholders.
 
 ## Constitution Check
 
