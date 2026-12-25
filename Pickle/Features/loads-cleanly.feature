@@ -16,6 +16,7 @@ Feature: Aetheric Wonders loads cleanly
   Scenario: SC-007 - the game starts without errors, and without warnings from this mod
     Then no errors were logged while the game started
     And no warnings from mod "stormravenstudio.aethericwonders"
+    And Aetheric Wonders has logged no warning or error, startup included
 
   Scenario: the base mod's research that the feature relies on exists
     Then def "TM_MagicCircle" exists
