@@ -18,17 +18,18 @@ Feature: US8 - Set it to taste
     And the mod options show the "ghost thieves" switch on
     And no errors were logged
 
-  @slow @timeout:900
+  # A pump's output changes from one stretch of time to the next, so "the same flow" is given as the
+  # same amount of aether through the pipes. US4 covers the real pumps.
   Scenario: US8-2 - with the cooldown halved, the same flow charges in about half the time
-    Given 1 aether pumps are joined to the altar by conduits
-    And the cooldown option is set to 10 days
+    Given the cooldown option is set to 10 days
+    And the altar's progress is set to 0 percent
     When I note the altar's progress
-    And the game runs for 20000 ticks
+    And 100 units of pure aether arrive at the altar through the pipes
     And I record the altar's rise as "long cooldown"
     Given the cooldown option is set to 5 days
     And the altar's progress is set to 0 percent
     When I note the altar's progress
-    And the game runs for 20000 ticks
+    And 100 units of pure aether arrive at the altar through the pipes
     And I record the altar's rise as "half cooldown"
     Then the rise "half cooldown" is about 2 times the rise "long cooldown"
 

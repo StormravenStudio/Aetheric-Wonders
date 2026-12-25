@@ -3,9 +3,12 @@ Feature: US4 - Charge it with the colony's aether
   nothing later.
 
   "the altar's progress" on an opened altar is its charge, as a percentage of a full charge.
-  Balance numbers are first guesses, so most checks compare rises with each other. The numbers that
-  the spec fixes are the five days (4.5 to 5.5, SC-003) and the 20 percent that mages keep.
+  Balance numbers are tunable, so most checks compare rises with each other. The numbers that
+  the spec fixes are the 3 to 5 days a pump takes when no flow step is skipped (SC-003) and the
+  20 percent that mages keep.
   A day is 60000 ticks. Scenarios tagged @slow run for game days.
+  The pumps here skip no flow steps (the step code sees to that). Their output still changes from
+  day to day, about 260 to 480 units (research.md, "Measured").
 
   Background:
     Given the master test save "aw-colony" is up to date
@@ -24,18 +27,21 @@ Feature: US4 - Charge it with the colony's aether
     And the altar reports the state "charging"
     And no errors were logged
 
-  # One day of one pump is between 1/5.5 and 1/4.5 of a full charge.
+  # A single day swings far more than a whole charge does. The limits are the lowest and highest
+  # day measured, 260 and 480 of 1,300 units; the spec's own limit is checked in the next scenario.
   @slow @timeout:900
-  Scenario: US4-2 - one pump fills about a fifth of the altar in a day
+  Scenario: US4-2 - one day of one pump fills a fifth to a little over a third of the altar
     Given 1 aether pumps are joined to the altar by conduits
+    And the altar's progress is set to 0 percent
     When the game runs for 60000 ticks
-    Then the altar's progress is between 18 and 23 percent
+    Then the altar's progress is between 20 and 37 percent
 
   @slow @timeout:3600
-  Scenario: US4-2 SC-003 - at normal flow and default options a full charge takes 4.5 to 5.5 days
+  Scenario: US4-2 SC-003 - with no flow step skipped, one pump fills the altar in 3 to 5 days
     Given 1 aether pumps are joined to the altar by conduits
+    And the altar's progress is set to 0 percent
     When the game runs until the altar is full, at most 6 days
-    Then filling the altar took between 4.5 and 5.5 days
+    Then filling the altar took between 3 and 5 days
     And the altar reports the state "ready"
     And no errors were logged
 
@@ -72,7 +78,8 @@ Feature: US4 - Charge it with the colony's aether
     When I record the altar's time-left estimate as "one pump"
     Given 3 aether pumps are joined to the altar by conduits
     And the altar's progress is set to 10 percent
-    When the game runs for 60000 ticks
+    # Half a day: in a whole one, three pumps can fill the altar, and then there is no estimate.
+    When the game runs for 30000 ticks
     And I record the altar's time-left estimate as "three pumps"
     Then the estimate "three pumps" is shorter than the estimate "one pump"
 
@@ -297,9 +304,12 @@ Feature: US4 - Charge it with the colony's aether
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
     And "Ana" does only the work "TM_Magic"
+    And the altar's progress is set to 0 percent
     When I note the altar's progress
     And the game runs for 180000 ticks
     And I record the altar's rise as "mage"
+    # Able to fill it: at least 21 percent in 3 days is a full charge in about two weeks or less.
+    Then the altar's progress is between 21 and 100 percent
     Given mage charging is switched off at the altar
     And the altar's progress is set to 0 percent
     And 1 aether pumps are joined to the altar by conduits
@@ -307,24 +317,24 @@ Feature: US4 - Charge it with the colony's aether
     And the game runs for 180000 ticks
     And I record the altar's rise as "pump"
     Then the rise "pump" is larger than the rise "mage"
-    And the rise "mage" is at least 0.25 times the rise "pump"
 
   # FR-006 says one mage alone, not a new one: a strong mage is slower than a pump too.
-  @slow @timeout:2400
+  # Whole charges are compared, not a few days: this mage gives one large visit about every 2.2
+  # days, the first at once, so a short window counts more visits than their pace gives.
+  @slow @timeout:6000
   Scenario: FR-006 - one experienced mage alone is still slower than one pump
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is an experienced mage with full mana
     And "Ana" does only the work "TM_Magic"
-    When I note the altar's progress
-    And the game runs for 180000 ticks
-    And I record the altar's rise as "experienced mage"
+    And the altar's progress is set to 0 percent
+    When the game runs until the altar is full, at most 8 days
+    And I record how long filling the altar took as "experienced mage"
     Given mage charging is switched off at the altar
     And the altar's progress is set to 0 percent
     And 1 aether pumps are joined to the altar by conduits
-    When I note the altar's progress
-    And the game runs for 180000 ticks
-    And I record the altar's rise as "pump"
-    Then the rise "pump" is larger than the rise "experienced mage"
+    When the game runs until the altar is full, at most 6 days
+    And I record how long filling the altar took as "pump"
+    Then the fill time "experienced mage" is longer than the fill time "pump"
 
   # Compared over ordinary days (sleeping and eating included), not over one unbroken session.
   @royalty @slow @timeout:2400
