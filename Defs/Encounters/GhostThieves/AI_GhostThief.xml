@@ -26,6 +26,12 @@
   </DutyDef>
 
   <JobDef>
+    <defName>AW_BreakCloak</defName>
+    <driverClass>AethericWonders.JobDriver_BreakCloak</driverClass>
+    <reportString>breaking the cloak of TargetA.</reportString>
+  </JobDef>
+
+  <JobDef>
     <defName>AW_GhostSteal</defName>
     <driverClass>AethericWonders.JobDriver_GhostSteal</driverClass>
     <reportString>stealing TargetA.</reportString>

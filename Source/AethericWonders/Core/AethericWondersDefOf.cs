@@ -17,6 +17,7 @@ namespace AethericWonders
         public static JobDef AW_GhostSteal;
         public static JobDef AW_GhostLeave;
         public static JobDef AW_GhostWait;
+        public static JobDef AW_BreakCloak;
         public static DutyDef AW_GhostCloaked;
         public static DutyDef AW_GhostUncloaked;
         public static PawnKindDef AW_GhostThief;

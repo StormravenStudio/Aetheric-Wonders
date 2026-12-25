@@ -135,11 +135,11 @@ Run 2026-12-25: loads-cleanly passes; us5 passes 10 of 11. US5-7 (Combat Extende
 - [x] T046 [US6] Create `Defs/Encounters/GhostThieves/` with the race, pawn kind, hidden faction, think tree and the two duties (`threatDisabled` on the cloaked one only), and create the faction when it is first needed
 - [x] T047 [US6] Create `Main/Encounters/GhostThieves/TheftRules.cs` with the list and exclusions in research R7, set in XML
 - [x] T048 [US6] Create the ghosts' AI in `Main/Encounters/GhostThieves/GhostJobs.cs`: reserve and take a stack, back to the altar, leave with a message about what was taken, wait when there is no way
-- [ ] T049 [US6] Create `Main/Encounters/GhostThieves/EncounterWorker_GhostThieves.cs` and `Defs/Encounters/Encounter_GhostThieves.xml`, including what happens when the portal closes
-- [ ] T050 [US6] Break the cloak by grenade (`Notify_Explosion`) and by field suppressor, in `Main/Encounters/GhostThieves/CloakBreaking.cs`
-- [ ] T051 [US6] Create the mages' order in `Main/Encounters/GhostThieves/JobDriver_BreakCloak.cs`, with its button and targeting
+- [x] T049 [US6] Create `Main/Encounters/GhostThieves/EncounterWorker_GhostThieves.cs` and `Defs/Encounters/Encounter_GhostThieves.xml`, including what happens when the portal closes
+- [x] T050 [US6] Break the cloak by grenade (`Notify_Explosion`) and by field suppressor, in `Main/Encounters/GhostThieves/CloakBreaking.cs`
+- [x] T051 [US6] Create the mages' order in `Main/Encounters/GhostThieves/JobDriver_BreakCloak.cs`, with its button and targeting
 - [ ] T052 [US6] Create `Main/Encounters/GhostThieves/PawnRenderNode_Ghost.cs` for the two looks and the loot floating in front, with placeholder textures in `Textures/AethericWonders/Ghosts/`
-- [ ] T053 [US6] Add the steps for US6 in `Pickle/Steps/`. Lead: run `us6-*.feature`
+- [x] T053 [US6] Add the steps for US6 in `Pickle/Steps/`. Lead: run `us6-*.feature`
 
 **Checkpoint**: P3 is complete.
 

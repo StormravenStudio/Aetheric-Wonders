@@ -61,7 +61,7 @@ namespace AethericWonders.Steps
             }
         }
 
-        private static EncounterDef Def(PickleContext ctx, string label)
+        internal static EncounterDef Def(PickleContext ctx, string label)
         {
             EncounterDef def = DefDatabase<EncounterDef>.AllDefsListForReading
                 .FirstOrDefault(d => string.Equals(d.label, label, StringComparison.OrdinalIgnoreCase));
@@ -115,7 +115,7 @@ namespace AethericWonders.Steps
         // --- what came through -------------------------------------------------------------------
 
         /// <summary>The newcomers as they are now; a load makes new objects.</summary>
-        private static List<Pawn> Newcomers(PickleContext ctx)
+        internal static List<Pawn> Newcomers(PickleContext ctx)
         {
             State state = Of(ctx);
             ctx.Require(state.Newcomers.Count > 0, "no encounter has brought anything in this scenario");

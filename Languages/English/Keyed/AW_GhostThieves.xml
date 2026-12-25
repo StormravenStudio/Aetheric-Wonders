@@ -3,4 +3,8 @@
   <AW_GhostCloaked>Cloaked: nothing can hurt it.</AW_GhostCloaked>
   <AW_GhostUncloaked>Cloak broken. It gives up after {0} of {1} more damage.</AW_GhostUncloaked>
   <AW_GhostTook>A ghost thief escaped through the aether portal. It took: {0}</AW_GhostTook>
+  <AW_BreakCloak>Break cloak</AW_BreakCloak>
+  <AW_BreakCloakDesc>Spend {0} of this mage's mana to break a ghost thief's cloak for good. Choose a cloaked ghost; the mage goes within range and sight of it first.</AW_BreakCloakDesc>
+  <AW_BreakCloakNoMana>{0} has not enough mana.</AW_BreakCloakNoMana>
+  <AW_BreakCloakDowned>{0} is down.</AW_BreakCloakDowned>
 </LanguageData>

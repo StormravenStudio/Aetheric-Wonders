@@ -20,6 +20,14 @@ namespace AethericWonders
         /// steal.</summary>
         public int emptyHandedTicks = 2500;
 
+        /// <summary>A mage breaks the cloak from up to this far away.</summary>
+        public float breakCloakRange = 24f;
+
+        /// <summary>What it costs the mage, of their mana.</summary>
+        public float breakCloakMana = 0.15f;
+
+        public int breakCloakWarmupTicks = 60;
+
         public TheftList steals;
         public TheftExclusions neverSteals;
 
@@ -82,6 +90,12 @@ namespace AethericWonders
         public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
         {
             absorbed = true;
+            // A silence pulse breaks the cloak, and does no more than that.
+            if (cloaked && CloakBreaking.IsSilence(dinfo.Def))
+            {
+                Ghost.BreakCloak();
+                return;
+            }
             if (cloaked || !dinfo.Def.harmsHealth || parent.Destroyed)
             {
                 return;
@@ -92,6 +106,11 @@ namespace AethericWonders
                 resilience = 0f;
                 Ghost.FadeAway();
             }
+        }
+
+        public override void CompTick()
+        {
+            CloakBreaking.CheckSuppressors(Ghost);
         }
 
         public override float GetStatFactor(StatDef stat)

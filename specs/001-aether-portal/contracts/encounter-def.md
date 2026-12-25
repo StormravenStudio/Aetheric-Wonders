@@ -27,7 +27,9 @@ An encounter is one `AethericWonders.EncounterDef` in `Defs/Encounters/`. Adding
 | Class | For | Settings |
 |---|---|---|
 | `EncounterWorker_HostilePawns` | Creatures that come through and attack | `faction`, `options` (pawn kind, cost, weight), `minPoints`, `maxPoints`, `pointsFactor` |
-| `EncounterWorker_GhostThieves` | Ghost thieves | `pawnKind`, `countByWealth`, `maxLootValue`, `steals` (Defs, categories, `anyOre`), `neverSteals` |
+| `EncounterWorker_GhostThieves` | Ghost thieves | `pawnKind`, `countByWealth` (home colony wealth to ghosts at once) |
+
+What a ghost takes and how tough it is belong to the ghost, not to the encounter: `resilience`, `loadedSpeedFactor`, `maxLootValue`, `emptyHandedTicks`, `breakCloakRange`, `breakCloakMana`, `breakCloakWarmupTicks`, `steals` (Defs, categories, `anyOre`) and `neverSteals` are in `CompProperties_GhostThief`, on its race Def.
 
 A new worker extends `EncounterWorker`:
 

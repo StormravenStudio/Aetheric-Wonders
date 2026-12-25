@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace AethericWonders
@@ -35,6 +36,21 @@ namespace AethericWonders
             Comp.cloaked = false;
             Comp.SetDuty();
             Drawer?.renderer?.SetAllGraphicsDirty();
+        }
+
+        public override void Notify_Explosion(Explosion explosion)
+        {
+            base.Notify_Explosion(explosion);
+            CloakBreaking.FromExplosion(this, explosion);
+        }
+
+        public override void DynamicDrawPhaseAt(DrawPhase phase, Vector3 drawLoc, bool flip = false)
+        {
+            base.DynamicDrawPhaseAt(phase, drawLoc, flip);
+            if (phase == DrawPhase.Draw)
+            {
+                GhostLootDrawing.Draw(this, drawLoc);
+            }
         }
 
         /// <summary>Takes a stack, or part of it, into empty hands.</summary>

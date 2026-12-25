@@ -25,6 +25,7 @@
     <race>
       <intelligence>ToolUser</intelligence>
       <thinkTreeMain>AW_GhostThief</thinkTreeMain>
+      <renderTree>AW_GhostThief</renderTree>
       <body>Snake</body>
       <baseBodySize>1</baseBodySize>
       <lifeExpectancy>500</lifeExpectancy>
@@ -51,6 +52,10 @@
         <!-- One ghost takes no more of a stack than is worth this, but at least one. -->
         <maxLootValue>500</maxLootValue>
         <emptyHandedTicks>2500</emptyHandedTicks>
+        <!-- A mage's order to break the cloak: how far, what it costs in mana, how long. -->
+        <breakCloakRange>24</breakCloakRange>
+        <breakCloakMana>0.15</breakCloakMana>
+        <breakCloakWarmupTicks>60</breakCloakWarmupTicks>
         <steals>
           <things>
             <li>Gold</li>
@@ -95,14 +100,47 @@
     <canArriveManhunter>false</canArriveManhunter>
     <lifeStages>
       <li>
-        <!-- A stand-in from the game until the ghost's own looks are drawn (T052). -->
+        <!-- What is drawn is chosen by the render tree below; the game wants this too. -->
         <bodyGraphicData>
           <texPath>Things/Pawn/Animal/Squirrel/Squirrel</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
+          <shaderType>Transparent</shaderType>
           <drawSize>1.5</drawSize>
         </bodyGraphicData>
       </li>
     </lifeStages>
   </PawnKindDef>
+
+  <!-- The two looks. Transparent, because a cutout shader would lose the see-through cloak.
+       Placeholders: a texture of the game, tinted, until the ghost's own pictures are in
+       Textures/AethericWonders/Ghosts/. -->
+  <PawnRenderTreeDef>
+    <defName>AW_GhostThief</defName>
+    <root Class="PawnRenderNodeProperties_Parent">
+      <debugLabel>Root</debugLabel>
+      <tagDef>Root</tagDef>
+      <children>
+        <li Class="AethericWonders.PawnRenderNodeProperties_Ghost">
+          <debugLabel>Body</debugLabel>
+          <tagDef>Body</tagDef>
+          <nodeClass>AethericWonders.PawnRenderNode_Ghost</nodeClass>
+          <cloaked>
+            <texPath>Things/Pawn/Animal/Squirrel/Squirrel</texPath>
+            <graphicClass>Graphic_Multi</graphicClass>
+            <shaderType>Transparent</shaderType>
+            <color>(0.65, 0.4, 0.9, 0.4)</color>
+            <drawSize>1.5</drawSize>
+          </cloaked>
+          <uncloaked>
+            <texPath>Things/Pawn/Animal/Squirrel/Squirrel</texPath>
+            <graphicClass>Graphic_Multi</graphicClass>
+            <shaderType>Transparent</shaderType>
+            <color>(0.25, 0.5, 1.0, 1.0)</color>
+            <drawSize>1.5</drawSize>
+          </uncloaked>
+        </li>
+      </children>
+    </root>
+  </PawnRenderTreeDef>
 
 </Defs>
