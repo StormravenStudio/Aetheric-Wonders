@@ -437,8 +437,9 @@ namespace AethericWonders.Steps
             await FinishLongEvents(ctx);
         }
 
-        /// <summary>The far map's own form-caravan window, with just these pawns and what they carry,
-        /// and the colony as the destination.</summary>
+        /// <summary>The far map's own form-caravan window, with just these pawns, every item that is the
+        /// colony's (carried or lying there, as a downed pawn's things are), and the colony as the
+        /// destination. What is left behind goes with the far map, so it has to be chosen.</summary>
         private static void FormCaravan(PickleContext ctx, Map map, List<Pawn> pawns, Map home)
         {
             FormCaravanComp comp = map.Parent.GetComponent<FormCaravanComp>();
@@ -457,6 +458,20 @@ namespace AethericWonders.Steps
             foreach (Pawn pawn in pawns)
             {
                 ctx.Assert(choices.Any(c => c.things.Contains(pawn)), pawn.LabelShort + " can't be chosen for the caravan");
+            }
+            // The far side's own items stay out: stacked with the colony's, they would upset the census.
+            HashSet<int> farItems = TestState.Of(ctx).FarItems;
+            foreach (TransferableOneWay choice in choices.Where(c => c.HasAnyThing && !(c.AnyThing is Pawn)).ToList())
+            {
+                choice.things.RemoveAll(t => farItems.Contains(t.thingIDNumber));
+                if (choice.HasAnyThing)
+                {
+                    choice.AdjustTo(choice.GetMaximumToTransfer());
+                }
+                else
+                {
+                    choices.Remove(choice);
+                }
             }
             window.Notify_ChoseRoute(home.Tile);
             AccessTools.Method(typeof(Dialog_FormCaravan), "TrySend").Invoke(window, null);
