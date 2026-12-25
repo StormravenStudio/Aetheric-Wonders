@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <AW_GhostCloaked>Cloaked: nothing can hurt it.</AW_GhostCloaked>
-  <AW_GhostUncloaked>Cloak broken. It gives up after {0} of {1} more damage.</AW_GhostUncloaked>
+  <AW_GhostUncloaked>Cloak broken. It gives up after {0} more damage (of {1}).</AW_GhostUncloaked>
   <AW_GhostTook>A ghost thief escaped through the aether portal. It took: {0}</AW_GhostTook>
   <AW_BreakCloak>Break cloak</AW_BreakCloak>
   <AW_BreakCloakDesc>Spend {0} of this mage's mana to break a ghost thief's cloak for good. Choose a cloaked ghost; the mage goes within range and sight of it first.</AW_BreakCloakDesc>
-  <AW_BreakCloakNoMana>{0} has not enough mana.</AW_BreakCloakNoMana>
-  <AW_BreakCloakDowned>{0} is down.</AW_BreakCloakDowned>
+  <AW_BreakCloakNoMana>{0} does not have enough mana.</AW_BreakCloakNoMana>
+  <AW_BreakCloakDowned>{0} is downed.</AW_BreakCloakDowned>
 </LanguageData>

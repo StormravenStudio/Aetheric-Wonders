@@ -14,9 +14,8 @@ namespace AethericWonders
 
     /// <summary>
     /// One picture drawn with the altar. Places are in cells from the middle of the altar as drawn,
-    /// x to the right and y down, as in the spec's Clarifications. A layer either stands at
-    /// <see cref="offset"/> with the size of its graphic, or, with a <see cref="width"/>, is
-    /// stretched from <see cref="from"/> to <see cref="to"/>.
+    /// x to the right and y down, as in the spec's Clarifications. A layer stands at
+    /// <see cref="offset"/> with the size of its graphic.
     /// </summary>
     public class AltarLayer
     {
@@ -24,10 +23,6 @@ namespace AethericWonders
         public GraphicData graphic;
 
         public Vector2 offset;
-
-        public Vector2 from;
-        public Vector2 to;
-        public float width;
 
         public AltitudeLayer altitude = AltitudeLayer.Building;
 
@@ -70,8 +65,8 @@ namespace AethericWonders
         }
     }
 
-    /// <summary>Draws what lies over and floats around the altar: the black hole of the open
-    /// portal, and the crystals, chains and glow of its upgrades.</summary>
+    /// <summary>Draws what lies under, over and around the altar: the black hole of the open
+    /// portal, the ground around it, and the crystals, chains and glow of its upgrades.</summary>
     public static class AltarLayers
     {
         /// <summary>The layers the altar is drawn with now.</summary>
@@ -103,24 +98,10 @@ namespace AethericWonders
             Vector3 centre = At(drawLoc, extension.drawnCentre);
             foreach (AltarLayer layer in Shown(altar))
             {
-                Vector3 position;
-                Quaternion rotation = Quaternion.identity;
-                Vector3 size;
-                if (layer.width > 0f)
-                {
-                    Vector3 start = At(centre, layer.from);
-                    Vector3 line = At(centre, layer.to) - start;
-                    position = start + line / 2f;
-                    rotation = Quaternion.LookRotation(line);
-                    size = new Vector3(layer.width, 1f, line.magnitude);
-                }
-                else
-                {
-                    position = At(centre, layer.offset);
-                    size = new Vector3(layer.graphic.drawSize.x, 1f, layer.graphic.drawSize.y);
-                }
+                Vector3 position = At(centre, layer.offset);
                 position.y = layer.altitude.AltitudeFor() + layer.nudge;
-                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(position, rotation, size),
+                Vector3 size = new Vector3(layer.graphic.drawSize.x, 1f, layer.graphic.drawSize.y);
+                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(position, Quaternion.identity, size),
                     layer.graphic.Graphic.MatSingle, 0);
             }
         }

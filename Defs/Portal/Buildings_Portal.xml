@@ -5,7 +5,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>AW_PortalAltar</defName>
     <label>aether portal altar</label>
-    <description>A broad stone altar ringed with glowing symbols. Once it has been charged with aether, an aether portal can be torn open in it.</description>
+    <description>A broad stone altar ringed with glowing symbols. It has to be fed magic until it first tears open. After that, charge it with aether and switch it on to open an aether portal.</description>
     <thingClass>AethericWonders.Building_PortalAltar</thingClass>
     <graphicData>
       <texPath>AethericWonders/Portal/Altar</texPath>
@@ -100,350 +100,195 @@
           </li>
         </upgrades>
       </li>
-      <!-- What is drawn over and around the stone (spec, Clarifications: sizes to build from).
-           Places are in tiles from the middle of the altar as drawn, x right and y down.
-           The pictures are tinted game textures standing in until ours arrive. -->
+      <!-- What is drawn under, over and around the stone (spec, Clarifications: sizes to build
+           from). Places are in tiles from the middle of the altar as drawn, x right and y down. -->
       <li Class="AethericWonders.AltarLayersExtension">
         <drawnCentre>(0, 0)</drawnCentre>
         <layers>
-          <!-- The open portal: a dark pool, its white-gold band and the hole itself. -->
+          <!-- The open portal: the altar drawn again with the hole in it. -->
           <li>
             <kind>BlackHole</kind>
             <openOnly>true</openOnly>
-            <offset>(0, -0.17)</offset>
             <nudge>0.02</nudge>
             <graphic>
-              <texPath>Things/Mote/Black</texPath>
+              <texPath>AethericWonders/Portal/AltarOpen</texPath>
               <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>Transparent</shaderType>
-              <color>(0.25, 0.12, 0.45, 1)</color>
-              <drawSize>(1.76, 1.42)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>BlackHole</kind>
-            <openOnly>true</openOnly>
-            <offset>(0, -0.17)</offset>
-            <nudge>0.03</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(1, 0.85, 0.55, 1)</color>
-              <drawSize>(1.9, 0.65)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>BlackHole</kind>
-            <openOnly>true</openOnly>
-            <offset>(0, -0.17)</offset>
-            <nudge>0.04</nudge>
-            <graphic>
-              <texPath>Things/Mote/Black</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>Transparent</shaderType>
-              <drawSize>(0.6, 0.55)</drawSize>
+              <drawSize>(2.97, 2.97)</drawSize>
             </graphic>
           </li>
 
-          <!-- The last upgrade: the symbols glow. -->
+          <!-- The ground around the altar, one picture for each step. -->
+          <li>
+            <kind>Glow</kind>
+            <maxStep>0</maxStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground0</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Glow</kind>
+            <minStep>1</minStep>
+            <maxStep>1</maxStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground1</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Glow</kind>
+            <minStep>2</minStep>
+            <maxStep>2</maxStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground2</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Glow</kind>
+            <brighter>true</brighter>
+            <minStep>3</minStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground3</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+
+          <!-- The symbols glow from step 1, brighter with the last upgrade. -->
+          <li>
+            <kind>Glow</kind>
+            <minStep>1</minStep>
+            <maxStep>2</maxStep>
+            <nudge>0.06</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/SymbolGlow</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
           <li>
             <kind>Glow</kind>
             <brighter>true</brighter>
             <minStep>3</minStep>
             <nudge>0.06</nudge>
             <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
+              <texPath>AethericWonders/Portal/SymbolGlowBright</texPath>
               <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(1, 0.75, 0.3, 0.35)</color>
-              <drawSize>(3.5, 3.1)</drawSize>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
             </graphic>
           </li>
 
-          <!-- Back pair, from step 1: below the altar. Chain, soft halo, crystal. -->
+          <!-- Back pair, from step 1. -->
           <li>
             <kind>Chain</kind>
             <minStep>1</minStep>
-            <from>(-1.15, -0.79)</from>
-            <to>(-1.75, -1.35)</to>
-            <width>0.16</width>
-            <nudge>-0.03</nudge>
-            <graphic>
-              <texPath>UI/Overlays/Rope</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>Transparent</shaderType>
-              <color>(1, 0.78, 0.25, 1)</color>
-            </graphic>
-          </li>
-          <li>
-            <kind>Chain</kind>
-            <minStep>1</minStep>
-            <from>(1.17, -0.79)</from>
-            <to>(1.78, -1.35)</to>
-            <width>0.16</width>
-            <nudge>-0.03</nudge>
-            <graphic>
-              <texPath>UI/Overlays/Rope</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>Transparent</shaderType>
-              <color>(1, 0.78, 0.25, 1)</color>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <minStep>1</minStep>
-            <maxStep>2</maxStep>
-            <offset>(-1.87, -1.82)</offset>
-            <nudge>-0.025</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.45, 0.65, 1, 0.25)</color>
-              <drawSize>(1.2, 1.9)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <minStep>1</minStep>
-            <maxStep>2</maxStep>
-            <offset>(1.91, -1.82)</offset>
-            <nudge>-0.025</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.45, 0.65, 1, 0.25)</color>
-              <drawSize>(1.2, 1.9)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Crystal</kind>
-            <minStep>1</minStep>
-            <offset>(-1.87, -1.82)</offset>
-            <nudge>-0.02</nudge>
-            <graphic>
-              <texPath>Things/Item/Resource/Jade</texPath>
-              <graphicClass>Graphic_StackCount</graphicClass>
-              <color>(0.7, 0.85, 1, 1)</color>
-              <drawSize>(0.81, 1.49)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Crystal</kind>
-            <minStep>1</minStep>
-            <offset>(1.91, -1.82)</offset>
-            <nudge>-0.02</nudge>
-            <graphic>
-              <texPath>Things/Item/Resource/Jade</texPath>
-              <graphicClass>Graphic_StackCount</graphicClass>
-              <color>(0.7, 0.85, 1, 1)</color>
-              <drawSize>(0.81, 1.49)</drawSize>
-            </graphic>
-          </li>
-
-          <!-- Front pair, from step 2: above the altar and above pawns. -->
-          <li>
-            <kind>Chain</kind>
-            <minStep>2</minStep>
-            <from>(-1.04, 0.57)</from>
-            <to>(-1.75, 1.25)</to>
-            <width>0.16</width>
+            <offset>(-1.369, -1.003)</offset>
             <nudge>0.07</nudge>
             <graphic>
-              <texPath>UI/Overlays/Rope</texPath>
+              <texPath>AethericWonders/Portal/ChainBackLeft</texPath>
               <graphicClass>Graphic_Single</graphicClass>
               <shaderType>Transparent</shaderType>
-              <color>(1, 0.78, 0.25, 1)</color>
+              <drawSize>(1.102, 1.102)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Chain</kind>
+            <minStep>1</minStep>
+            <offset>(1.395, -0.995)</offset>
+            <nudge>0.07</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/ChainBackRight</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 1.102)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Crystal</kind>
+            <minStep>1</minStep>
+            <offset>(-1.873, -1.821)</offset>
+            <nudge>0.08</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/CrystalBackLeft</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Crystal</kind>
+            <minStep>1</minStep>
+            <offset>(1.908, -1.821)</offset>
+            <nudge>0.08</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/CrystalBackRight</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
+            </graphic>
+          </li>
+
+          <!-- Front pair, from step 2. The crystals are drawn above pawns. -->
+          <li>
+            <kind>Chain</kind>
+            <minStep>2</minStep>
+            <offset>(-1.227, 0.853)</offset>
+            <nudge>0.07</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/ChainFrontLeft</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 1.102)</drawSize>
             </graphic>
           </li>
           <li>
             <kind>Chain</kind>
             <minStep>2</minStep>
-            <from>(1.04, 0.57)</from>
-            <to>(1.77, 1.25)</to>
-            <width>0.16</width>
+            <offset>(1.231, 0.848)</offset>
             <nudge>0.07</nudge>
             <graphic>
-              <texPath>UI/Overlays/Rope</texPath>
+              <texPath>AethericWonders/Portal/ChainFrontRight</texPath>
               <graphicClass>Graphic_Single</graphicClass>
               <shaderType>Transparent</shaderType>
-              <color>(1, 0.78, 0.25, 1)</color>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <minStep>2</minStep>
-            <maxStep>2</maxStep>
-            <offset>(-1.95, 1.21)</offset>
-            <altitude>PawnState</altitude>
-            <nudge>-0.01</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.45, 0.65, 1, 0.25)</color>
-              <drawSize>(1.3, 2.1)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <minStep>2</minStep>
-            <maxStep>2</maxStep>
-            <offset>(1.98, 1.21)</offset>
-            <altitude>PawnState</altitude>
-            <nudge>-0.01</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.45, 0.65, 1, 0.25)</color>
-              <drawSize>(1.3, 2.1)</drawSize>
+              <drawSize>(1.102, 1.102)</drawSize>
             </graphic>
           </li>
           <li>
             <kind>Crystal</kind>
             <minStep>2</minStep>
-            <offset>(-1.95, 1.21)</offset>
+            <offset>(-1.951, 1.21)</offset>
             <altitude>PawnState</altitude>
             <graphic>
-              <texPath>Things/Item/Resource/Jade</texPath>
-              <graphicClass>Graphic_StackCount</graphicClass>
-              <color>(0.7, 0.85, 1, 1)</color>
-              <drawSize>(0.89, 1.68)</drawSize>
+              <texPath>AethericWonders/Portal/CrystalFrontLeft</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
             </graphic>
           </li>
           <li>
             <kind>Crystal</kind>
             <minStep>2</minStep>
-            <offset>(1.98, 1.21)</offset>
+            <offset>(1.976, 1.21)</offset>
             <altitude>PawnState</altitude>
             <graphic>
-              <texPath>Things/Item/Resource/Jade</texPath>
-              <graphicClass>Graphic_StackCount</graphicClass>
-              <color>(0.7, 0.85, 1, 1)</color>
-              <drawSize>(0.89, 1.68)</drawSize>
-            </graphic>
-          </li>
-
-          <!-- The last upgrade: larger, stronger halos and glowing chains. -->
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <offset>(-1.87, -1.82)</offset>
-            <nudge>-0.025</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
+              <texPath>AethericWonders/Portal/CrystalFrontRight</texPath>
               <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.55, 0.75, 1, 0.75)</color>
-              <drawSize>(1.9, 2.8)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <offset>(1.91, -1.82)</offset>
-            <nudge>-0.025</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.55, 0.75, 1, 0.75)</color>
-              <drawSize>(1.9, 2.8)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <offset>(-1.95, 1.21)</offset>
-            <altitude>PawnState</altitude>
-            <nudge>-0.01</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.55, 0.75, 1, 0.75)</color>
-              <drawSize>(2.0, 3.0)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <offset>(1.98, 1.21)</offset>
-            <altitude>PawnState</altitude>
-            <nudge>-0.01</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(0.55, 0.75, 1, 0.75)</color>
-              <drawSize>(2.0, 3.0)</drawSize>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <from>(-1.05, -0.7)</from>
-            <to>(-1.85, -1.45)</to>
-            <width>0.7</width>
-            <nudge>-0.028</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(1, 0.75, 0.3, 0.55)</color>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <from>(1.07, -0.7)</from>
-            <to>(1.88, -1.45)</to>
-            <width>0.7</width>
-            <nudge>-0.028</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(1, 0.75, 0.3, 0.55)</color>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <from>(-0.94, 0.47)</from>
-            <to>(-1.85, 1.35)</to>
-            <width>0.7</width>
-            <nudge>0.072</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(1, 0.75, 0.3, 0.55)</color>
-            </graphic>
-          </li>
-          <li>
-            <kind>Glow</kind>
-            <brighter>true</brighter>
-            <minStep>3</minStep>
-            <from>(0.94, 0.47)</from>
-            <to>(1.87, 1.35)</to>
-            <width>0.7</width>
-            <nudge>0.072</nudge>
-            <graphic>
-              <texPath>Things/Mote/LightningGlow</texPath>
-              <graphicClass>Graphic_Single</graphicClass>
-              <shaderType>MoteGlow</shaderType>
-              <color>(1, 0.75, 0.3, 0.55)</color>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
             </graphic>
           </li>
         </layers>

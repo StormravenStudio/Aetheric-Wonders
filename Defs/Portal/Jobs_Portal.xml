@@ -11,7 +11,7 @@
   <JobDef>
     <defName>AW_ChannelMana</defName>
     <driverClass>AethericWonders.JobDriver_ChannelMana</driverClass>
-    <reportString>channelling mana into the portal altar.</reportString>
+    <reportString>channeling mana into the portal altar.</reportString>
   </JobDef>
 
   <!-- A psycaster ordered to meditate at the altar. One session lasts joyDuration ticks. -->

@@ -10,7 +10,7 @@
   <AW_AltarNeedsMagesOrPsycasters>Needs mages to channel mana into it, or psycasters to meditate by it.</AW_AltarNeedsMagesOrPsycasters>
   <AW_AltarState_Charging>State: charging</AW_AltarState_Charging>
   <AW_AltarState_NothingChargingIt>State: nothing is charging it</AW_AltarState_NothingChargingIt>
-  <AW_AltarState_Ready>State: ready</AW_AltarState_Ready>
+  <AW_AltarState_Ready>State: ready. Right-click it with a colonist selected to switch it on.</AW_AltarState_Ready>
   <AW_AltarState_Open>State: open</AW_AltarState_Open>
   <AW_AltarState_Unavailable>State: unavailable</AW_AltarState_Unavailable>
   <AW_AltarCharge>Charge: {0}</AW_AltarCharge>
@@ -19,7 +19,7 @@
   <AW_ChargeWay_MagesOrPsycasters>Charge it: mages channel mana into it, or psycasters meditate by it.</AW_ChargeWay_MagesOrPsycasters>
   <AW_ChargeWay_Psycasters>Charge it: psycasters meditate by it.</AW_ChargeWay_Psycasters>
   <AW_ChargeWay_Pipes>Also: aether pumps joined by conduits, or an aether reservoir touching it or joined by conduits.</AW_ChargeWay_Pipes>
-  <AW_ChargeWay_Reservoir>A reservoir left alone passes its store on once. By hand: set it to Siphon &amp; Capture to fill, then back to Auto-Buffer.</AW_ChargeWay_Reservoir>
+  <AW_ChargeWay_Reservoir>A reservoir left alone passes its store on only once. To use it again, set it to Siphon &amp; Capture until full, then back to Auto-Buffer.</AW_ChargeWay_Reservoir>
   <AW_AltarNotWorking_Aether>Not working with this version of A RimWorld of Magic: pipes and reservoirs.</AW_AltarNotWorking_Aether>
   <AW_AltarNotWorking_Mana>Not working with this version of A RimWorld of Magic: mages and their mana.</AW_AltarNotWorking_Mana>
 
@@ -29,7 +29,7 @@
   <AW_ManaKeptDesc>The share of their mana that mages keep when they channel into the altar.</AW_ManaKeptDesc>
 
   <AW_UpgradeAltar>Upgrade the altar</AW_UpgradeAltar>
-  <AW_UpgradeAltarDesc>Make what comes through the aether portal rarer. Step {0} of {1}.\n\nColonists bring the materials and do the work: {2}.</AW_UpgradeAltarDesc>
+  <AW_UpgradeAltarDesc>Make what comes through the aether portal rarer. Step {0} of {1}.\n\nMaterials: {2}.\n\nColonists bring them and do the work.</AW_UpgradeAltarDesc>
   <AW_CancelUpgrade>Cancel the upgrade</AW_CancelUpgrade>
   <AW_CancelUpgradeDesc>Stop the upgrade. What was brought for it is put down beside the altar.</AW_CancelUpgradeDesc>
   <AW_UpgradeStep>Upgrade: step {0} of {1}</AW_UpgradeStep>
@@ -54,7 +54,7 @@
   <AW_SwitchOn>Switch on the aether portal</AW_SwitchOn>
   <AW_CannotSwitchOn>Cannot switch on the aether portal: {0}</AW_CannotSwitchOn>
   <AW_CannotSwitchOn_Open>It is already open.</AW_CannotSwitchOn_Open>
-  <AW_CannotSwitchOn_AetherOff>Aether is switched off.</AW_CannotSwitchOn_AetherOff>
+  <AW_CannotSwitchOn_AetherOff>Aether is switched off in A RimWorld of Magic.</AW_CannotSwitchOn_AetherOff>
   <AW_CannotSwitchOn_NoLink>The altar can't work with this version of A RimWorld of Magic: the link to it is missing.</AW_CannotSwitchOn_NoLink>
   <AW_CannotSwitchOn_NotOpened>The altar has not torn open for the first time yet.</AW_CannotSwitchOn_NotOpened>
   <AW_CannotSwitchOn_NotFull>The altar is not fully charged.</AW_CannotSwitchOn_NotFull>
@@ -69,8 +69,8 @@
 
   <AW_PortalAlertLabel>Aether portal open: {0}</AW_PortalAlertLabel>
   <AW_PortalAlertText>The aether portal stays open for another {0}. Anyone still on the far side when it closes has to walk home.</AW_PortalAlertText>
-  <AW_PortalAlertJump>Click to see the portal back</AW_PortalAlertJump>
-  <AW_ViewPortalBack>View the portal back</AW_ViewPortalBack>
+  <AW_PortalAlertJump>Click to see the far side</AW_PortalAlertJump>
+  <AW_ViewPortalBack>View the far side</AW_ViewPortalBack>
   <AW_ViewPortalBackDesc>Look at the far side of the aether portal. It stays open for another {0}.</AW_ViewPortalBackDesc>
 
   <AW_PortalTimeLeft>Aether portal open for another {0}</AW_PortalTimeLeft>
@@ -93,7 +93,7 @@
   <AW_CannotSend_Dead>The dead cannot go through.</AW_CannotSend_Dead>
   <AW_CannotSend_NotOwnPeople>Only your own people can go through.</AW_CannotSend_NotOwnPeople>
   <AW_CannotSend_NotColonyAnimal>Only your colony's animals can go through.</AW_CannotSend_NotColonyAnimal>
-  <AW_CannotSend_Machine>Too unstable for machines.</AW_CannotSend_Machine>
+  <AW_CannotSend_Machine>The portal is too unstable for machines.</AW_CannotSend_Machine>
   <AW_CannotSend_CannotBeLed>This animal cannot be led through.</AW_CannotSend_CannotBeLed>
   <AW_CannotSend_MentalState>Cannot be led through in this state of mind.</AW_CannotSend_MentalState>
 

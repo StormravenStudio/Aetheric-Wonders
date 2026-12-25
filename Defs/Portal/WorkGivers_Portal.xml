@@ -10,7 +10,7 @@
     <workType>TM_Magic</workType>
     <priorityInType>90</priorityInType>
     <verb>channel mana into</verb>
-    <gerund>channelling mana into</gerund>
+    <gerund>channeling mana into</gerund>
     <directOrderable>false</directOrderable>
     <canBeDoneByMechs>false</canBeDoneByMechs>
   </WorkGiverDef>

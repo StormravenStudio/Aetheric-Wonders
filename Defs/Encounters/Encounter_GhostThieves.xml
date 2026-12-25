@@ -23,7 +23,7 @@
     </upgradeFactors>
     <ends>Home</ends>
     <letterLabel>Ghost thieves</letterLabel>
-    <letterText>Cloaked ghosts have slipped through the aether portal. They are after your materials. Break their cloaks to stop them, or shut the portal.</letterText>
+    <letterText>Cloaked ghosts have slipped through the aether portal. They are after your materials. Break their cloaks to stop them, or close the portal.</letterText>
     <letterDef>NegativeEvent</letterDef>
     <workerProperties Class="AethericWonders.GhostThievesProperties">
       <pawnKind>AW_GhostThief</pawnKind>
