@@ -104,7 +104,7 @@ Feature: US6 - Ghost thieves
 
   Scenario: US6-12 - with nothing in the colony that ghosts steal, the encounter does not happen
     Given there is nothing on the home side that ghosts may steal
-    When the "ghost thieves" encounter happens at the home end
+    When the "ghost thieves" encounter is tried at the home end
     Then nothing has come through
     When I sample 100000 hourly rolls of "ghost thieves" at 2 days open and upgrade step 0 as "empty"
     Then the sample "empty" is 0

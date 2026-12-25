@@ -367,9 +367,12 @@ namespace AethericWonders.Steps
         }
 
         [Then("the ghost {string} is heading for the altar")]
-        public Task ForAltar(PickleContext ctx, string name)
+        public async Task ForAltar(PickleContext ctx, string name)
         {
-            return OnMain(() =>
+            // After a job that succeeds, the game makes a standing pawn hold its posture for a few
+            // ticks before it thinks again.
+            await TickUntil(ctx, 30, () => Present(ctx, name).CurJobDef == AethericWondersDefOf.AW_GhostLeave);
+            await OnMain(() =>
             {
                 Pawn_GhostThief ghost = Present(ctx, name);
                 ctx.Assert(ghost.CurJobDef == AethericWondersDefOf.AW_GhostLeave
@@ -648,18 +651,61 @@ namespace AethericWonders.Steps
             return GenSpawn.Spawn(thing, cell, map);
         }
 
+        /// <summary>Conduits eastwards from a cell, so that what stands there is on the battery's
+        /// net.</summary>
+        private static void Conduits(PickleContext ctx, Map map, IntVec3 from, int length)
+        {
+            for (int i = 0; i < length; i++)
+            {
+                IntVec3 cell = from + IntVec3.East * i;
+                if (cell.GetTransmitter(map) == null)
+                {
+                    Build(ctx, map, "PowerConduit", cell);
+                }
+            }
+        }
+
+        /// <summary>Switches a device on once its net holds power. By itself the net does that only
+        /// every few hundred ticks.</summary>
+        private static async Task SwitchOn(PickleContext ctx, Thing device)
+        {
+            CompPowerTrader power = null;
+            bool fed = await TickUntil(ctx, 60, () =>
+            {
+                power = ((ThingWithComps)device).GetComp<CompPowerTrader>();
+                return power == null || (power.PowerNet != null && power.PowerNet.CurrentStoredEnergy() > 0f);
+            });
+            await OnMain(() =>
+            {
+                ctx.Require(fed, device.def.defName + " has no power");
+                if (power != null)
+                {
+                    power.PowerOn = true;
+                }
+            });
+        }
+
         private static async Task PutSuppressor(PickleContext ctx, string name, bool powered)
         {
+            Thing suppressor = null;
             await OnMain(() =>
             {
                 Pawn_GhostThief ghost = Present(ctx, name);
+                Map map = ghost.Map;
+                IntVec3 cell = ghost.Position + IntVec3.East * 2;
                 List<Thing> placed = Of(ctx).Suppressor;
-                placed.Add(Build(ctx, ghost.Map, "TM_AetherFieldSuppressor", ghost.Position + IntVec3.East * 2));
+                suppressor = Build(ctx, map, "TM_AetherFieldSuppressor", cell);
+                placed.Add(suppressor);
                 if (powered)
                 {
-                    placed.Add(Battery(ghost.Map, ghost.Position + IntVec3.East * 4));
+                    placed.Add(Battery(map, cell + IntVec3.East * 2));
+                    Conduits(ctx, map, cell, 3);
                 }
             });
+            if (powered)
+            {
+                await SwitchOn(ctx, suppressor);
+            }
         }
 
         [When("a working aether field suppressor is put up beside the ghost {string}")]
@@ -965,17 +1011,13 @@ namespace AethericWonders.Steps
                 Map home = TestState.Of(ctx).Home(ctx);
                 var turret = (ThingWithComps)Build(ctx, home, "Turret_MiniTurret", new IntVec3(x, 0, z));
                 Battery(home, new IntVec3(x + 2, 0, z));
+                Conduits(ctx, home, new IntVec3(x, 0, z), 3);
                 CompRefuelable barrel = turret.GetComp<CompRefuelable>();
                 barrel?.Refuel(barrel.Props.fuelCapacity);
                 Of(ctx).Turret = turret;
                 LoadTurret(turret);
             });
-            await TickUntil(ctx, 2, () => false);
-            await OnMain(() =>
-            {
-                CompPowerTrader power = ((ThingWithComps)Of(ctx).Turret).GetComp<CompPowerTrader>();
-                ctx.Require(power == null || power.PowerOn, "the turret has no power");
-            });
+            await SwitchOn(ctx, Of(ctx).Turret);
         }
 
         /// <summary>With Combat Extended a turret's gun needs rounds.</summary>

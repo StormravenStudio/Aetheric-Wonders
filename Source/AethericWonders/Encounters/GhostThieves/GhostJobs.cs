@@ -103,7 +103,8 @@ namespace AethericWonders
     }
 
     /// <summary>Stands still until it looks again. Not the game's wait job, which strikes at
-    /// whoever stands beside.</summary>
+    /// whoever stands beside; the game still uses that one for a moment between jobs, so the
+    /// ghost's kind cannot attack in melee either.</summary>
     public class JobDriver_GhostWait : JobDriver
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;

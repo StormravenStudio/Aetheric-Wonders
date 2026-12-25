@@ -97,6 +97,27 @@ namespace AethericWonders.Steps
             });
         }
 
+        /// <summary>Asks for an encounter that may well not happen; what came of it is checked like
+        /// a run of the clock.</summary>
+        [When("the {string} encounter is tried at the {word} end")]
+        public Task Tried(PickleContext ctx, string label, string end)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(end == "home" || end == "far", "unknown end: " + end);
+                State state = Of(ctx);
+                state.ClockStarts.Clear();
+                HashSet<int> before = SpawnedPawns();
+                EncounterStart start = EncounterScheduler.Force(Def(ctx, label),
+                    end == "home" ? EncounterEnd.Home : EncounterEnd.Away);
+                if (start != null)
+                {
+                    state.ClockStarts.Add(start);
+                }
+                state.ClockNewPawns = SpawnedPawns().Count(id => !before.Contains(id));
+            });
+        }
+
         [Given("the {string} encounter is switched {word} in the options")]
         public Task Switch(PickleContext ctx, string label, string word)
         {

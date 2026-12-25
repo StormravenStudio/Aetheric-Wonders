@@ -37,7 +37,6 @@ Feature: Aetheric Wonders loads cleanly
     Then def "AW_Elementals" exists
 
   # Phase 8 (US6)
-  @wip
-  Scenario: phase 8 - the ghost thief and its encounter exist as defs
+  Scenario: phase 8 -the ghost thief and its encounter exist as defs
     Then def "AW_GhostThief" exists
     And def "AW_GhostThieves" exists

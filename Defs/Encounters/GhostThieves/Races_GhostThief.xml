@@ -24,6 +24,9 @@
     </inspectorTabs>
     <race>
       <intelligence>ToolUser</intelligence>
+      <!-- The game gives any tool user with a faction a training record, and reads this from it
+           on load. -->
+      <trainability>None</trainability>
       <thinkTreeMain>AW_GhostThief</thinkTreeMain>
       <renderTree>AW_GhostThief</renderTree>
       <body>Snake</body>
@@ -98,6 +101,9 @@
     <race>AW_GhostThief</race>
     <combatPower>40</combatPower>
     <canArriveManhunter>false</canArriveManhunter>
+    <!-- Between two jobs the game puts a standing pawn into a wait of its own, which strikes at
+         a hostile beside it. -->
+    <canMeleeAttack>false</canMeleeAttack>
     <lifeStages>
       <li>
         <!-- What is drawn is chosen by the render tree below; the game wants this too. -->
