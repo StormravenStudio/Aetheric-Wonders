@@ -417,6 +417,13 @@ namespace AethericWonders.Steps
             await OnMain(() => ctx.Assert(shown, "the alert list does not show the open portal"));
         }
 
+        [Then("the alert list does not show the open portal", TimeoutSeconds = 120)]
+        public async Task AlertGone(PickleContext ctx)
+        {
+            bool gone = await PollUntil(ctx, () => PortalAlert() == null, 30);
+            await OnMain(() => ctx.Assert(gone, "the alert list still shows the open portal"));
+        }
+
         [When("I click the open portal's entry in the alert list")]
         public async Task ClickAlert(PickleContext ctx)
         {

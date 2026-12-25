@@ -102,6 +102,8 @@ namespace AethericWonders.Steps
             {
                 TestState state = TestState.Of(ctx);
                 Pawn pawn = Make(ctx, kind);
+                // Messages and confirmations name pawns, and the scenarios check for these names.
+                pawn.Name = pawn.RaceProps.Humanlike ? new NameTriple(name, name, "Test") : (Name)new NameSingle(name);
                 GenSpawn.Spawn(pawn, new IntVec3(x, 0, z), state.Home(ctx));
                 if (kind == "slave")
                 {

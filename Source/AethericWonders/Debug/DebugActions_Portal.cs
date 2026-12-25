@@ -64,6 +64,17 @@ namespace AethericWonders
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
+        [DebugAction(Category, "Portal: close", allowedGameStates = AllowedGameStates.Playing)]
+        private static void Close()
+        {
+            if (GameComponent_Portal.Instance?.Trip == null)
+            {
+                Messages.Message("No aether portal is open.", MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+            GameComponent_Portal.Instance.CloseTrip();
+        }
+
         private static void WithAltarUnderMouse(Action<Building_PortalAltar> action)
         {
             foreach (Thing thing in UI.MouseCell().GetThingList(Find.CurrentMap))

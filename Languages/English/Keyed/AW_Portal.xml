@@ -25,6 +25,23 @@
   <AW_ViewPortalBack>View the portal back</AW_ViewPortalBack>
   <AW_ViewPortalBackDesc>Look at the far side of the aether portal. It stays open for another {0}.</AW_ViewPortalBackDesc>
 
+  <AW_PortalTimeLeft>Aether portal open for another {0}</AW_PortalTimeLeft>
+  <AW_PortalLowLabel>Aether portal closing soon</AW_PortalLowLabel>
+  <AW_PortalLowText>The aether portal closes in {0}.</AW_PortalLowText>
+  <AW_PortalLowAwayText>The aether portal closes in {0}. Still on the far side: {1}.</AW_PortalLowAwayText>
+
+  <AW_ClosePortal>Close the aether portal</AW_ClosePortal>
+  <AW_ClosePortalDesc>Close the aether portal now, before its time runs out.</AW_ClosePortalDesc>
+  <AW_ClosePortalConfirm>Close the aether portal now?</AW_ClosePortalConfirm>
+  <AW_ClosePortalConfirmAway>Close the aether portal now?\n\nStill on the far side: {0}.\n\nThey would have to walk home.</AW_ClosePortalConfirmAway>
+  <AW_PortalClosedLabel>Aether portal closed</AW_PortalClosedLabel>
+  <AW_PortalClosedText>The aether portal has closed.</AW_PortalClosedText>
+  <AW_PortalClosedStrandedText>The aether portal has closed. Stranded on the far side: {0}.\n\nForm a caravan there to walk home. The place stays for as long as any of your people or animals are on it.</AW_PortalClosedStrandedText>
+
+  <AW_GiveUpAnimals>Give up the animals left here</AW_GiveUpAnimals>
+  <AW_GiveUpAnimalsDesc>Leave your animals here for good, so that this place can be forgotten.</AW_GiveUpAnimalsDesc>
+  <AW_GiveUpAnimalsConfirm>Give up {0}? They stay behind for good.</AW_GiveUpAnimalsConfirm>
+
   <AW_CannotSend_Dead>The dead cannot go through.</AW_CannotSend_Dead>
   <AW_CannotSend_NotOwnPeople>Only your own people can go through.</AW_CannotSend_NotOwnPeople>
   <AW_CannotSend_NotColonyAnimal>Only your colony's animals can go through.</AW_CannotSend_NotColonyAnimal>

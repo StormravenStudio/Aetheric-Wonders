@@ -79,10 +79,24 @@ namespace AethericWonders
             }
         }
 
+        public override string GetInspectString()
+        {
+            string text = base.GetInspectString();
+            if (OtherEnd == null)
+            {
+                return text;
+            }
+            string left = "AW_PortalTimeLeft".Translate(
+                GameComponent_Portal.Instance.Trip.TicksLeft.ToStringTicksToPeriod());
+            return text.NullOrEmpty() ? left : text + "\n" + left;
+        }
+
         /// <summary>Ends the group job and the hauling to this end. The enter job ends by itself
         /// once the portal is closed.</summary>
         public void StopCrossing()
         {
+            // This end may be gone before its next tick.
+            SettleCrossed();
             if (Spawned)
             {
                 // The game's method expects the list to be there.
@@ -124,6 +138,12 @@ namespace AethericWonders
         protected override void Tick()
         {
             base.Tick();
+            SettleCrossed();
+        }
+
+        /// <summary>Whoever went over to the far side keeps their pack.</summary>
+        private void SettleCrossed()
+        {
             if (justCrossed.Count == 0)
             {
                 return;

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using RimWorks.Pickle;
 using RimWorld;
 using Verse;
+using Verse.AI;
 using static AethericWonders.Steps.Harness;
 
 namespace AethericWonders.Steps
@@ -97,8 +98,47 @@ namespace AethericWonders.Steps
             await TickUntil(ctx, 2, () => false);
         }
 
+        [When("I order {string} through from the portal back")]
+        public Task OrderBack(PickleContext ctx, string names)
+        {
+            return OnMain(() => Order(ctx, names, fromAltar: false));
+        }
+
         [When("everyone in {string} is placed on the far side")]
         public Task PlaceFar(PickleContext ctx, string names)
+        {
+            return OnMain(() => MoveBeside(ctx, TestState.Of(ctx).PawnList(ctx, names), 4));
+        }
+
+        [When("every colonist of the colony is placed on the far side")]
+        public Task PlaceAllFar(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                List<Pawn> colonists = TestState.Of(ctx).Home(ctx).mapPawns.FreeColonistsSpawned.ToList();
+                ctx.Require(colonists.Count > 0, "there is no colonist to move");
+                MoveBeside(ctx, colonists, 10);
+            });
+        }
+
+        [When("everyone in {string} is placed on the portal back")]
+        public Task PlaceOn(PickleContext ctx, string names)
+        {
+            return OnMain(() =>
+            {
+                TestState state = TestState.Of(ctx);
+                Building_PortalBack portalBack = state.PortalBack(ctx);
+                List<IntVec3> cells = portalBack.OccupiedRect().Cells.ToList();
+                List<Pawn> pawns = state.PawnList(ctx, names);
+                for (int i = 0; i < pawns.Count; i++)
+                {
+                    Move(pawns[i], cells[i % cells.Count], portalBack.Map);
+                }
+            });
+        }
+
+        [When("everyone in {string} is placed {int} cells from the portal back")]
+        public Task PlaceAway(PickleContext ctx, string names, int cells)
         {
             return OnMain(() =>
             {
@@ -107,18 +147,40 @@ namespace AethericWonders.Steps
                 Map map = portalBack.Map;
                 foreach (Pawn pawn in state.PawnList(ctx, names))
                 {
-                    CellRect footprint = portalBack.OccupiedRect();
-                    ctx.Require(CellFinder.TryFindRandomCellNear(portalBack.Position, map, 4,
-                        c => c.Standable(map) && !footprint.Contains(c) && c.GetFirstPawn(map) == null, out IntVec3 cell),
-                        "no room beside the portal back");
-                    pawn.DeSpawn();
-                    GenSpawn.Spawn(pawn, cell, map);
-                    if (pawn.inventory != null)
-                    {
-                        pawn.inventory.UnloadEverything = false;
-                    }
+                    IntVec3 cell = GenRadial.RadialCellsAround(portalBack.Position, cells + 8f, false)
+                        .FirstOrDefault(c => c.InBounds(map) && c.DistanceTo(portalBack.Position) >= cells
+                            && c.Standable(map) && c.GetFirstPawn(map) == null
+                            && map.reachability.CanReach(c, portalBack, PathEndMode.Touch,
+                                TraverseParms.For(TraverseMode.PassDoors)));
+                    ctx.Require(cell != default(IntVec3), $"no room {cells} cells from the portal back");
+                    Move(pawn, cell, map);
                 }
             });
+        }
+
+        private static void MoveBeside(PickleContext ctx, List<Pawn> pawns, int radius)
+        {
+            Building_PortalBack portalBack = TestState.Of(ctx).PortalBack(ctx);
+            Map map = portalBack.Map;
+            CellRect footprint = portalBack.OccupiedRect();
+            foreach (Pawn pawn in pawns)
+            {
+                ctx.Require(CellFinder.TryFindRandomCellNear(portalBack.Position, map, radius,
+                    c => c.Standable(map) && !footprint.Contains(c) && c.GetFirstPawn(map) == null, out IntVec3 cell),
+                    "no room beside the portal back");
+                Move(pawn, cell, map);
+            }
+        }
+
+        /// <summary>Moves a pawn with everything on it, and no unload flag.</summary>
+        private static void Move(Pawn pawn, IntVec3 cell, Map map)
+        {
+            pawn.DeSpawn();
+            GenSpawn.Spawn(pawn, cell, map);
+            if (pawn.inventory != null)
+            {
+                pawn.inventory.UnloadEverything = false;
+            }
         }
 
         [Then("everyone in {string} is on the far side")]

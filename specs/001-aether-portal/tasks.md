@@ -69,11 +69,11 @@
 
 **Independent Test**: Let a portal close with people away, then bring them home by caravan.
 
-- [ ] T025 [US2] Implement the single closing method in `Main/Portal/Trip/GameComponent_Portal.cs`, in the order of `data-model.md`, Trip, with the letter naming the stranded, and add the debug action for closing
-- [ ] T026 [US2] Add the time left to both ends' inspect text and the low-time warning, pointing at the travellers (`data-model.md`, `Trip.warned`), in `Building_PortalEnd.cs` and `GameComponent_Portal.cs`
-- [ ] T027 [US2] Add closing early at the altar, with a confirmation that names who is away, in `Main/Portal/Buildings/Building_PortalAltar.cs`
-- [ ] T028 [US2] Complete `Main/Portal/Trip/PortalDestination.cs`: removal rules, camp raids counted from closing, and giving up animals left alone (`data-model.md`, `Destination.animalsGivenUp`)
-- [ ] T029 [US2] Add the steps for US2 in `Pickle/Steps/`, including closing during a crossing, losing the altar and losing the colony. Lead: run `us2-*.feature`
+- [x] T025 [US2] Implement the single closing method in `Main/Portal/Trip/GameComponent_Portal.cs`, in the order of `data-model.md`, Trip, with the letter naming the stranded, and add the debug action for closing
+- [x] T026 [US2] Add the time left to both ends' inspect text and the low-time warning, pointing at the travellers (`data-model.md`, `Trip.warned`), in `Building_PortalEnd.cs` and `GameComponent_Portal.cs`
+- [x] T027 [US2] Add closing early at the altar, with a confirmation that names who is away, in `Main/Portal/Buildings/Building_PortalAltar.cs`
+- [x] T028 [US2] Complete `Main/Portal/Trip/PortalDestination.cs`: removal rules, camp raids counted from closing, and giving up animals left alone (`data-model.md`, `Destination.animalsGivenUp`)
+- [ ] T029 [US2] Add the steps for US2 in `Pickle/Steps/`, including closing during a crossing, losing the altar and losing the colony. Lead: run `us2-*.feature` (steps written and built; the run is still the Lead's)
 
 **Checkpoint**: P1 is complete. The trip works from start to end.
 

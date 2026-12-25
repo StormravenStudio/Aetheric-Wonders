@@ -147,6 +147,33 @@ namespace AethericWonders
                 icon = ContentFinder<Texture2D>.Get("UI/Commands/ViewCave"),
                 action = () => CameraJumper.TryJumpAndSelect(trip.portalBack)
             };
+            if (Faction == Faction.OfPlayer)
+            {
+                yield return new Command_Action
+                {
+                    defaultLabel = "AW_ClosePortal".Translate(),
+                    defaultDesc = "AW_ClosePortalDesc".Translate(),
+                    icon = ContentFinder<Texture2D>.Get("UI/Designators/Cancel"),
+                    action = () => ConfirmClose(trip)
+                };
+            }
+        }
+
+        /// <summary>Closing early asks first and names who is still away.</summary>
+        private static void ConfirmClose(PortalTrip trip)
+        {
+            List<Pawn> away = trip.destination?.OwnPawns() ?? new List<Pawn>();
+            string text = away.Count > 0
+                ? "AW_ClosePortalConfirmAway".Translate(PortalDestination.Names(away))
+                : "AW_ClosePortalConfirm".Translate();
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(text, () =>
+            {
+                // It may have closed by itself while the question stood.
+                if (GameComponent_Portal.Instance?.Trip == trip)
+                {
+                    GameComponent_Portal.Instance.CloseTrip();
+                }
+            }, destructive: true));
         }
 
         public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
@@ -48,13 +49,15 @@ namespace AethericWonders
             portalBack.altar = altar;
             destination.tripOpen = true;
             altar.Notify_PortalOpened();
+            int length = AethericWondersMod.Settings.timeOpenDays * GenDate.TicksPerDay;
             trip = new PortalTrip
             {
                 altar = altar,
                 portalBack = portalBack,
                 destination = destination,
                 openedTick = now,
-                closesTick = now + AethericWondersMod.Settings.timeOpenDays * GenDate.TicksPerDay
+                closesTick = now + length,
+                lengthTicks = length
             };
             return true;
         }
@@ -68,7 +71,9 @@ namespace AethericWonders
                 return;
             }
             trip.closing = true;
-            trip.altar?.StopCrossing();
+            Building_PortalAltar altar = trip.altar;
+            PortalDestination destination = trip.destination;
+            altar?.StopCrossing();
             Building_PortalBack portalBack = trip.portalBack;
             if (portalBack != null)
             {
@@ -78,19 +83,62 @@ namespace AethericWonders
                     portalBack.Destroy();
                 }
             }
-            if (trip.destination != null)
-            {
-                trip.destination.tripOpen = false;
-            }
+            // The encounters are told here, once there are any.
+            destination?.Notify_PortalClosed();
             trip = null;
+            TellClosed(altar, destination);
         }
 
         public override void GameComponentTick()
         {
-            if (trip != null && Find.TickManager.TicksGame % CheckInterval == 0 && !BothSidesExist())
+            if (trip == null)
+            {
+                return;
+            }
+            int now = Find.TickManager.TicksGame;
+            if (now >= trip.closesTick || (now % CheckInterval == 0 && !BothSidesExist()))
             {
                 CloseTrip();
             }
+            else if (!trip.warned && trip.TicksLeft <= trip.WarnTicks)
+            {
+                trip.warned = true;
+                WarnTimeLow();
+            }
+        }
+
+        /// <summary>The one low-time warning. It takes the player to whoever is still away, or to
+        /// the portal back if nobody is.</summary>
+        private void WarnTimeLow()
+        {
+            List<Pawn> away = trip.destination?.OwnPawns() ?? new List<Pawn>();
+            string left = trip.TicksLeft.ToStringTicksToPeriod();
+            Find.LetterStack.ReceiveLetter(
+                "AW_PortalLowLabel".Translate(),
+                away.Count > 0
+                    ? "AW_PortalLowAwayText".Translate(left, PortalDestination.Names(away))
+                    : "AW_PortalLowText".Translate(left),
+                LetterDefOf.NegativeEvent,
+                away.Count > 0 ? new LookTargets(away) : new LookTargets(trip.portalBack));
+        }
+
+        private static void TellClosed(Building_PortalAltar altar, PortalDestination destination)
+        {
+            List<Pawn> stranded = destination?.OwnPawns() ?? new List<Pawn>();
+            if (stranded.Count > 0)
+            {
+                Find.LetterStack.ReceiveLetter(
+                    "AW_PortalClosedLabel".Translate(),
+                    "AW_PortalClosedStrandedText".Translate(PortalDestination.Names(stranded)),
+                    LetterDefOf.NegativeEvent,
+                    new LookTargets(stranded));
+                return;
+            }
+            Find.LetterStack.ReceiveLetter(
+                "AW_PortalClosedLabel".Translate(),
+                "AW_PortalClosedText".Translate(),
+                LetterDefOf.NeutralEvent,
+                altar != null && altar.Spawned ? new LookTargets(altar) : LookTargets.Invalid);
         }
 
         public override void ExposeData()
