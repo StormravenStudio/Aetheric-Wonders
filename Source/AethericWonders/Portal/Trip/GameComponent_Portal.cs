@@ -75,6 +75,8 @@ namespace AethericWonders
             PortalDestination destination = trip.destination;
             altar?.StopCrossing();
             Building_PortalBack portalBack = trip.portalBack;
+            // While the portal back still stands.
+            EncounterScheduler.PortalClosing(trip);
             if (portalBack != null)
             {
                 portalBack.StopCrossing();
@@ -83,7 +85,6 @@ namespace AethericWonders
                     portalBack.Destroy();
                 }
             }
-            // The encounters are told here, once there are any.
             destination?.Notify_PortalClosed();
             trip = null;
             TellClosed(altar, destination);
@@ -99,12 +100,24 @@ namespace AethericWonders
             if (now >= trip.closesTick || (now % CheckInterval == 0 && !BothSidesExist()))
             {
                 CloseTrip();
+                return;
             }
-            else if (!trip.warned && trip.TicksLeft <= trip.WarnTicks)
+            if (!trip.warned && trip.TicksLeft <= trip.WarnTicks)
             {
                 trip.warned = true;
                 WarnTimeLow();
             }
+            // Once an hour, counted from the opening.
+            if (now > trip.openedTick && (now - trip.openedTick) % GenDate.TicksPerHour == 0)
+            {
+                EncounterScheduler.HourlyCheck(trip, now);
+            }
+        }
+
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            EncounterScheduler.Reset();
         }
 
         /// <summary>The one low-time warning. It takes the player to whoever is still away, or to

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- specs/001-aether-portal/contracts/encounter-def.md. The creatures and their faction are the
+       base mod's, referred to by name only. Costs are their combat power. -->
+  <AethericWonders.EncounterDef>
+    <defName>AW_Elementals</defName>
+    <label>elementals</label>
+    <description>Hostile elementals may come through an open portal, at either end.</description>
+    <workerClass>AethericWonders.EncounterWorker_HostilePawns</workerClass>
+    <averageDaysByAge>
+      <points>
+        <li>(0, 12)</li>
+        <li>(3, 3)</li>
+        <li>(10, 1)</li>
+      </points>
+    </averageDaysByAge>
+    <upgradeFactors>
+      <li>1</li>
+      <li>0.7</li>
+      <li>0.45</li>
+      <li>0.25</li>
+    </upgradeFactors>
+    <ends>Both</ends>
+    <letterLabel>Elementals</letterLabel>
+    <letterText>Something has come through the aether portal.</letterText>
+    <letterDef>ThreatBig</letterDef>
+    <workerProperties Class="AethericWonders.HostilePawnsProperties">
+      <faction>TM_ElementalFaction</faction>
+      <summonedByBaseMod>true</summonedByBaseMod>
+      <!-- One lesser elemental for a new colony, at most seven (lesser ones) for the richest. -->
+      <minPoints>800</minPoints>
+      <maxPoints>6000</maxPoints>
+      <options>
+        <li><kind>TM_LesserEarth_Elemental</kind><cost>800</cost><weight>10</weight></li>
+        <li><kind>TM_LesserFire_Elemental</kind><cost>800</cost><weight>10</weight></li>
+        <li><kind>TM_LesserWater_Elemental</kind><cost>800</cost><weight>10</weight></li>
+        <li><kind>TM_LesserWind_Elemental</kind><cost>800</cost><weight>10</weight></li>
+        <li><kind>TM_Earth_Elemental</kind><cost>1200</cost><weight>5</weight></li>
+        <li><kind>TM_Fire_Elemental</kind><cost>1200</cost><weight>5</weight></li>
+        <li><kind>TM_Water_Elemental</kind><cost>1200</cost><weight>5</weight></li>
+        <li><kind>TM_Wind_Elemental</kind><cost>1200</cost><weight>5</weight></li>
+        <li><kind>TM_GreaterEarth_Elemental</kind><cost>1500</cost><weight>2</weight></li>
+        <li><kind>TM_GreaterFire_Elemental</kind><cost>1500</cost><weight>2</weight></li>
+        <li><kind>TM_GreaterWater_Elemental</kind><cost>1500</cost><weight>2</weight></li>
+        <li><kind>TM_GreaterWind_Elemental</kind><cost>1500</cost><weight>2</weight></li>
+      </options>
+    </workerProperties>
+  </AethericWonders.EncounterDef>
+
+</Defs>

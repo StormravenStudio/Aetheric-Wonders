@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
@@ -20,8 +21,24 @@ namespace AethericWonders
         /// <summary>How long a portal stays open. Read when a portal opens.</summary>
         public int timeOpenDays = DefaultTimeOpenDays;
 
+        /// <summary>The encounters that are switched off, by defName. Every other one is on, a new
+        /// one too.</summary>
+        private List<string> switchedOff = new List<string>();
+
+        public bool IsEncounterOn(EncounterDef def) => !switchedOff.Contains(def.defName);
+
+        public void SetEncounterOn(EncounterDef def, bool on)
+        {
+            switchedOff.Remove(def.defName);
+            if (!on)
+            {
+                switchedOff.Add(def.defName);
+            }
+        }
+
         public void ResetToDefaults()
         {
+            switchedOff.Clear();
             cooldownDays = DefaultCooldownDays;
             timeOpenDays = DefaultTimeOpenDays;
         }
@@ -31,8 +48,10 @@ namespace AethericWonders
             base.ExposeData();
             Scribe_Values.Look(ref cooldownDays, "cooldownDays", DefaultCooldownDays);
             Scribe_Values.Look(ref timeOpenDays, "timeOpenDays", DefaultTimeOpenDays);
+            Scribe_Collections.Look(ref switchedOff, "switchedOffEncounters", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
+                switchedOff = switchedOff ?? new List<string>();
                 cooldownDays = Mathf.Clamp(cooldownDays, MinCooldownDays, MaxCooldownDays);
                 timeOpenDays = Mathf.Clamp(timeOpenDays, MinTimeOpenDays, MaxTimeOpenDays);
             }

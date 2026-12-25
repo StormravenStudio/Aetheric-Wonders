@@ -51,6 +51,10 @@ namespace AethericWonders
             set => opened = value;
         }
 
+        /// <summary>The upgrade step the encounters' odds follow, 0 to 3. No upgrades can be made
+        /// yet.</summary>
+        public int UpgradeStep => 0;
+
         /// <summary>Units of aether held, never more than a full charge.</summary>
         public float Charge
         {

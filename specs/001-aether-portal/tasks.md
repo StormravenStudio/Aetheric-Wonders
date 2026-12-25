@@ -115,10 +115,10 @@
 
 **Independent Test**: Force it at each end and fight it. Compare the odds at different ages.
 
-- [ ] T040 [US5] Create `EncounterDef.cs`, `EncounterWorker.cs` and `EncounterContext.cs` in `Main/Encounters/Base/`, as in `contracts/encounter-def.md`
-- [ ] T041 [US5] Create `Main/Encounters/Base/EncounterScheduler.cs`: rolls, the hour between encounters, the switch, errors kept inside, and the test seam
-- [ ] T042 [US5] Create `Main/Encounters/Base/EncounterWorker_HostilePawns.cs`: names looked up safely, strength from the home colony's threat points, arrival beside the portal end, an assault job, `PrepareSummoned` through the bridge (research R9)
-- [ ] T043 [P] [US5] Create `Defs/Encounters/Encounter_Elementals.xml` with all twelve kinds
+- [x] T040 [US5] Create `EncounterDef.cs`, `EncounterWorker.cs` and `EncounterContext.cs` in `Main/Encounters/Base/`, as in `contracts/encounter-def.md`
+- [x] T041 [US5] Create `Main/Encounters/Base/EncounterScheduler.cs`: rolls, the hour between encounters, the switch, errors kept inside, and the test seam
+- [x] T042 [US5] Create `Main/Encounters/Base/EncounterWorker_HostilePawns.cs`: names looked up safely, strength from the home colony's threat points, arrival beside the portal end, an assault job, `PrepareSummoned` through the bridge (research R9)
+- [x] T043 [P] [US5] Create `Defs/Encounters/Encounter_Elementals.xml` with all twelve kinds
 - [ ] T044 [US5] Create `Main/Debug/DebugActions_Encounters.cs` and the steps for US5 in `Pickle/Steps/`. Lead: run `us5-*.feature`
 
 ---
