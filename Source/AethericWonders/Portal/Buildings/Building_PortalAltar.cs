@@ -129,6 +129,26 @@ namespace AethericWonders
             base.DeSpawn(mode);
         }
 
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            foreach (Gizmo gizmo in base.GetGizmos())
+            {
+                yield return gizmo;
+            }
+            PortalTrip trip = GameComponent_Portal.Instance?.Trip;
+            if (trip == null || trip.altar != this || trip.portalBack == null)
+            {
+                yield break;
+            }
+            yield return new Command_Action
+            {
+                defaultLabel = "AW_ViewPortalBack".Translate(),
+                defaultDesc = "AW_ViewPortalBackDesc".Translate(trip.TicksLeft.ToStringTicksToPeriod()),
+                icon = ContentFinder<Texture2D>.Get("UI/Commands/ViewCave"),
+                action = () => CameraJumper.TryJumpAndSelect(trip.portalBack)
+            };
+        }
+
         public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
         {
             foreach (FloatMenuOption option in base.GetFloatMenuOptions(selPawn))

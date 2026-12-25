@@ -54,10 +54,10 @@
 - [x] T018 [US1] Implement opening in `GameComponent_Portal.cs`: long event, map, portal back, charge used, letter with the land and temperature, everything undone if a part fails, a reason when there is no destination
 - [x] T019 [US1] Create the switch-on job in `Main/Portal/Trip/JobDriver_SwitchOnPortal.cs` and `Defs/Portal/Jobs_Portal.xml`, with its right-click option for any colonist who can reach the altar
 - [x] T020 [US1] Create `Main/Portal/UI/Dialog_SendThroughPortal.cs`, using `TravellerRules`, and swap it in for the game's own button on both ends
-- [ ] T021 [US1] Create `Main/Portal/UI/Patch_EnterPortalOption.cs`, the plan's one Harmony patch
-- [ ] T022 [P] [US1] Create `Main/Portal/UI/Alert_PortalOpen.cs` (time left, one click to the portal back) and the same as a button on the altar
-- [ ] T023 [US1] Create `Main/Debug/DebugActions_Portal.cs` (finish the opening, fill the charge, open, set the time left) and the steps for US1 in `Pickle/Steps/`
-- [ ] T024 [US1] Create the master test save in code, as in the Rescue Statue mod: `Pickle/Steps/MasterMap.cs` and `MasterSaveSteps.cs` define the map, build it once into `Pickle/Fixtures/aw-colony.rws` with a fingerprint, and never save over it (`test-plan.md`). Nobody makes it by hand. Lead: then run `us1-*.feature`
+- [x] T021 [US1] Create `Main/Portal/UI/Patch_EnterPortalOption.cs`, the plan's one Harmony patch
+- [x] T022 [P] [US1] Create `Main/Portal/UI/Alert_PortalOpen.cs` (time left, one click to the portal back) and the same as a button on the altar
+- [x] T023 [US1] Create `Main/Debug/DebugActions_Portal.cs` (finish the opening, fill the charge, open, set the time left) and the steps for US1 in `Pickle/Steps/`
+- [x] T024 [US1] Create the master test save in code, as in the Rescue Statue mod: `Pickle/Steps/MasterMap.cs` and `MasterSaveSteps.cs` define the map, build it once into `Pickle/Fixtures/aw-colony.rws` with a fingerprint, and never save over it (`test-plan.md`). Nobody makes it by hand. Lead: then run `us1-*.feature`
 
 **Checkpoint**: nobody and nothing is lost in a round trip, including with a save and load in the middle.
 
