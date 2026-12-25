@@ -172,6 +172,11 @@ _Each applies from the step that delivers it (section 5.9)._
 - **Stabilizing (customer, 2026-12-24):** this means the portal stays open longer (5.4), and comes in step 2. The customer's idea for its research: a first one at Portals and another at Aether engineering.
 - The customer approved the scenario list for the MVP on 2026-12-24.
 
+**Decided by the owner (2026-12-25): Combat Extended is on hold** until it has an official RimWorld 1.7 release.
+- The first version doesn't wait for it, and isn't tested with it. This replaces the Combat Extended requirement in sections 7 and 8 for now.
+- Until it has been tested, we don't say that the mod works with Combat Extended.
+- Once the official 1.7 release is out, we test with it and fix what's needed in an update.
+
 **Our choices, accepted by the customer with her sign-off (2026-12-22):**
 - If the portal closes before a ghost gets back to it, the ghost drops its loot and fades away.
 - Every encounter can be switched off in the mod options, not only the ghosts.
@@ -188,6 +193,7 @@ _Each applies from the step that delivers it (section 5.9)._
 
 - **Unicorn and nightmare** (customer, 2026-12-22): two boss-strength creatures that are very hard to tame. The unicorn cleans aether, the nightmare corrupts it. Planned separately as a later feature of this mod.
 - **Portable shield generators** (approved by the customer, 2026-12-23): the Halo Rig, a pack a colonist carries and puts down in the field, and the Marching Bulwark, a slow golem that carries a shield. Planned separately as a later feature of this mod, after the portal's first version. At first, the golem can only go through the portal powered down and packed up, carried by an animal, because of magical interference.
+- **Combat Extended support**, once it has an official RimWorld 1.7 release (owner, 2026-12-25).
 - **Mechanoids and golems** through the portal, once tested (customer, 2026-12-22).
 - **Vehicles**, if we ever make magical ones (customer, 2026-12-22).
 - **The kind of aether matters:** for example, Void Haze makes a trip riskier and Anima Grace makes the portal steadier (agreed for later, 2026-12-22).

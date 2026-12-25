@@ -21,7 +21,7 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 
 - Tags: `@royalty`, `@biotech`, `@ideology`, `@ce` need that DLC or mod; filter them out where it is missing. Everything else must pass with no DLC. `@slow` runs for game days. `@r6` marks the one scenario about the first opening also filling the first charge.
 - **Slaves need Ideology**, so the slave round trip is its own `@ideology` scenario.
-- **Combat Extended** runs on 1.7 (the owner has played with it). It needs its own mod list, hence `@ce`. Run `us5-*` and `us6-*` again in that setup: that is how US5-7 and US6-15 are covered in full.
+- **Combat Extended** runs on 1.7 (the owner has played with it). It needs its own mod list, hence `@ce`. Run `us5-*` and `us6-*` again in that setup: that is how US5-7 and US6-15 are covered in full. **[On hold: Combat Extended, owner 2026-12-25. Not tested, not passed. It replaces the "runs on 1.7" statement; `@ce` scenarios are also `@wip`.]**
 - **No hand-made save:** the test code builds the master test save itself (see "Test map").
 - **`@wip` in loads-cleanly:** the Def checks for phases 3, 7 and 8 are tagged `@wip`. Whoever builds the phase removes the tag from that scenario and changes nothing else.
 - **Def names the tests expect:** `AW_PortalAltar`, `AW_PortalBack`, `AW_PortalDestination` (WorldObjectDef), `AW_Elementals`, `AW_GhostThief`, `AW_GhostThieves`. Only `AW_Elementals` comes from the documents (contracts/encounter-def.md).

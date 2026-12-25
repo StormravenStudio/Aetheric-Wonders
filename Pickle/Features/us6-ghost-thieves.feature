@@ -1,6 +1,6 @@
 Feature: US6 - Ghost thieves
   Spec 001 (specs/001-aether-portal/spec.md), User Story 6. Needs phases 3, 4, 7 and 8 of tasks.md.
-  In the Combat Extended setup, run this whole file again (US6-15).
+  US6-15 and the rerun of this file in a Combat Extended setup are on hold (owner, 2026-12-25).
 
   "a ghost thief stands at" spawns one cloaked ghost that behaves like one from the encounter.
 
@@ -353,7 +353,8 @@ Feature: US6 - Ghost thieves
 
   # --- Combat Extended: US6-15 -------------------------------------------------------------------------------
 
-  @ce
+  # on hold: Combat Extended, owner 2026-12-25
+  @ce @wip
   Scenario: US6-15 - with Combat Extended real gunfire leaves a cloaked ghost unharmed and hurts an uncloaked one
     Then mod "CETeam.CombatExtended" is loaded
     Given a colonist named "Ana" stands at (110, 108)

@@ -1,7 +1,7 @@
 Feature: US5 - Elementals slip through
   Spec 001 (specs/001-aether-portal/spec.md), User Story 5. Needs phases 3, 4 and 7 of tasks.md
   (and no upgrades: those odds are in us7-make-it-safer.feature).
-  In the Combat Extended setup, run this whole file again (US5-7).
+  US5-7 and the rerun of this file in a Combat Extended setup are on hold (owner, 2026-12-25).
 
   "the newcomers" are whatever the last encounter brought. An encounter never happens by itself in a
   test; a step starts it, or a step runs the hourly encounter clock or samples its rolls.
@@ -87,7 +87,8 @@ Feature: US5 - Elementals slip through
     Then the newcomers that were not killed are still there
     And no errors were logged
 
-  @ce
+  # on hold: Combat Extended, owner 2026-12-25
+  @ce @wip
   Scenario: US5-7 - with Combat Extended elementals can hurt and be hurt
     Then mod "CETeam.CombatExtended" is loaded
     Given a colonist named "Ana" stands at (106, 100)

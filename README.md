@@ -12,7 +12,7 @@ In development: nothing is playable yet. The full product requirements are in [d
 - [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
 - [A RimWorld of Magic: Aetheric](https://steamcommunity.com/sharedfiles/filedetails/?id=3823345404) and what it needs: [JecsLite - A RimWorld of Magic](https://steamcommunity.com/sharedfiles/filedetails/?id=3312959701) and [RWoM Core (Ability Framework)](https://steamcommunity.com/sharedfiles/filedetails/?id=3833946439)
 - No DLC needed.
-- Combat Extended is planned as a supported soft dependency: with it or without it.
+- Not yet tested with Combat Extended. Support is planned once it has an official RimWorld 1.7 release.
 
 This is a separate mod. It contains none of the base mod's code or art, and doesn't change its files.
 

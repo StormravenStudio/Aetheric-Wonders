@@ -50,6 +50,12 @@ Asked for by the customer and agreed by the owner for the MVP. It replaces two r
 - Q: What do the early upgrades cost? → A: The first costs magicyte. Only the later two need aether crystals.
 - Q: How does the player find the way back, besides its look? (dev side, because it matters to the customer) → A: While a trip lasts, one click takes the camera to the portal back. Added after the customer approved the scenario list, and mentioned to her with mockup round 5.
 
+### Session 2026-12-25 (Combat Extended on hold)
+
+Decided by the owner. It overrides every mention of Combat Extended below.
+
+- Q: Is the first version tested with Combat Extended? → A: No. It is on hold until it has an official RimWorld 1.7 release. US5 scenario 7, US6 scenario 15 and the Combat Extended parts of FR-028 and SC-007 are set aside: not passed, not deleted. Until it has been tested, nothing says that the mod works with it.
+
 ### Session 2026-12-24 (questions from writing the tests)
 
 Answered by the dev side.

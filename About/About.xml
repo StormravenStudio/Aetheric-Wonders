@@ -6,7 +6,7 @@
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>An add-on for A RimWorld of Magic: Aetheric. Its first feature is the aether portal: a portal on a stone altar, charged with the base mod's own aether. Open it, and a group of colonists steps through to a random, unoccupied spot somewhere on the planet. A portal back stays open for three days. Get everyone home in time, or they walk. Leaving a portal open is a gamble: hostile elementals may slip through at either end, and cloaked ghost thieves may sneak in and run off with your materials. Requires A RimWorld of Magic: Aetheric and the mods it needs, including Harmony. Works with or without Combat Extended.</description>
+  <description>An add-on for A RimWorld of Magic: Aetheric. Its first feature is the aether portal: a portal on a stone altar, charged with the base mod's own aether. Open it, and a group of colonists steps through to a random, unoccupied spot somewhere on the planet. A portal back stays open for three days. Get everyone home in time, or they walk. Leaving a portal open is a gamble: hostile elementals may slip through at either end, and cloaked ghost thieves may sneak in and run off with your materials. Requires A RimWorld of Magic: Aetheric and the mods it needs, including Harmony.</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
