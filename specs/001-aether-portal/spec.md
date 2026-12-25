@@ -66,6 +66,13 @@ Answered by the dev side. Figures in [research.md](research.md), "Measured".
 - Q: How long does "about five days at normal flow" really take? → A: It depends on how many of its flow steps the base mod gets through; it skips some, more at higher game speeds. One standard pump would fill the altar in 3 to 5 days if none were skipped, and in roughly 5 to 10 at the play speeds measured. The full charge stays at 1,300 units, which keeps five days in between. We don't correct for skipped steps, because they slow all of the base mod's aether buildings alike.
 - Q: Is one mage slower than one pump? → A: A new mage is. An experienced one was too close at the first guess, so mana now counts for a quarter less. By calculation, a new mage alone then takes about 10 to 11 days and a very experienced one 4 to 5, against 3.6 for a pump that skips no steps. When many steps are skipped, that experienced mage can still beat a single pump. To look at in the playtest.
 
+### Session 2026-12-25, later (the base mod was updated)
+
+Answered by the dev side. It replaces the figures in the two answers above. Figures in [research.md](research.md), "Measured again".
+
+- Q: The base mod's update to 1.7.2.121 made its pumps about two and a half times as strong. Does the portal now recharge in under two days? → A: No. The customer asked for about five days at normal flow, so the altar's numbers follow the pump. The first opening, the full charge, and what mana and meditation give all went up by the same factor. A full charge is now 3,400 units: about 3.6 days for one standard pump in the longer measurements, where it also moved other kinds of aether, and about 4.3 at normal and 4.5 at superfast speed in the short ones. The update also skips far fewer flow steps, so game speed hardly matters now. A new mage alone still takes about ten days.
+- Q: Can one experienced mage still beat a single pump? → A: No. Measured this time instead of estimated: they need about eight days, because their mana takes nearly four days to come back.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)

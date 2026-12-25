@@ -11,7 +11,8 @@ Input for `/speckit-plan`. Read on 2026-12-23 from A RimWorld of Magic: Aetheric
 - The slot is -1 for pure mana and 0 to 3 for the other kinds. We accept all.
 - The flow step runs at most every 15 ticks, so up to 4,000 steps a day. A standard pump sends at most 0.065 units of pure mana a step through conduits, about 260 a day, and more when the air holds other kinds. A standard reservoir holds 150 and empties at up to 0.77 a step.
 - A step is skipped while the previous one is still being worked out in the background, so at high game speed or on a slow PC fewer steps may run and charging may take longer in game days. Measured in T036: 13% skipped at normal speed, about half at higher speeds (research.md). `StepNowSynchronously(steps)` is public and could make tests repeatable.
-- Full charge: **1,300 units**, kept after measuring (research.md, T036).
+- **From 1.7.2.121 (2026-12-25) the pump is much stronger:** 0.2 units of pure mana a step, about 800 a day, and about 935 with the other kinds. At normal speed no steps were skipped, at superfast 13%. Measured in the game; its code and release notes were not read. The figures in the two lines above are for 1.7.2.119.
+- Full charge: **3,400 units** (1,300 before that update; research.md, "Measured again"). When the base mod changes its flow again, scale the altar's four numbers together.
 - The interface comes from their assembly, so our comp can't load without it. The bridge needs thought: a renamed interface would break the class that implements it, not just a call (FR-029).
 
 ## Aether switched off

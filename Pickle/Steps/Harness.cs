@@ -56,6 +56,24 @@ namespace AethericWonders.Steps
             return map;
         }
 
+        /// <summary>Closes, without choosing anything in them, the windows the base mod opens by
+        /// itself (such as its "Visual Effects Upgrade" notice), which pause the game and cover
+        /// failure screenshots. Windows from any other assembly are left alone. Main thread
+        /// only.</summary>
+        internal static void CloseBaseModWindows()
+        {
+            WindowStack stack = Find.WindowStack;
+            // Backwards, because closing a window takes it out of the list.
+            for (int i = stack.Count - 1; i >= 0; i--)
+            {
+                // The full name starts with the assembly's simple name.
+                if (i < stack.Count && stack[i].GetType().Assembly.FullName.StartsWith("TorannMagic", StringComparison.Ordinal))
+                {
+                    stack.TryRemove(stack[i], false);
+                }
+            }
+        }
+
         /// <summary>Polls on the main thread until true. False when the real time runs out.</summary>
         internal static async Task<bool> PollUntil(PickleContext ctx, Func<bool> condition, double timeoutSeconds, int framesBetween = 5)
         {
@@ -107,6 +125,7 @@ namespace AethericWonders.Steps
                 bool? result = await OnMain<bool?>(() =>
                 {
                     RequireMap(ctx);
+                    CloseBaseModWindows();
                     List<MapComponent> flows = Find.Maps.SelectMany(m => m.components)
                         .Where(c => c.GetType().Name == "MapComponent_AetherFlow").ToList();
                     for (int i = 0; i < TicksPerChunk; i++)

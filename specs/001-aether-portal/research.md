@@ -65,21 +65,21 @@ Phase 0 of the [plan](plan.md). It builds on [base-mod-notes.md](base-mod-notes.
 
 | Source | How | First guess |
 |---|---|---|
-| Pipes and reservoirs | `CompAetherIntake.AcceptFluidFromPipe`, every slot equally | 260 units a day of pure mana from one standard pump, about 365 with the other kinds, fewer when steps are skipped (T036) |
-| Mages | Our own job and `WorkGiver` in the base mod's `TM_Magic` work type, modelled on its mana siphon | 200 units for 1.0 of mana (270 before T036) |
-| Psycasters | Anyone with a psylink who meditates within 4 cells of the altar | 0.0055 units a tick |
+| Pipes and reservoirs | `CompAetherIntake.AcceptFluidFromPipe`, every slot equally | About 935 units a day from one standard pump, 800 of them pure mana; fewer when steps are skipped (365 and 260 before the base mod's 1.7.2.121) |
+| Mages | Our own job and `WorkGiver` in the base mod's `TM_Magic` work type, modelled on its mana siphon | 520 units for 1.0 of mana |
+| Psycasters | Anyone with a psylink who meditates within 4 cells of the altar | 0.0144 units a tick |
 
-A full charge is **1,300 units** at the default five days, and scales with the cooldown option.
+A full charge is **3,400 units** at the default five days, and scales with the cooldown option.
 
-- **Mages:** they start only at full mana and pay 0.01 a second until they reach the share they keep. One visit gives about 0.8 of mana. Measured in T036: a basic mage comes back every 1.5 days, an experienced one about every 2.2 days but with three times the mana. At 200 units that is about 10 to 11 days for the first and 4 to 5 for the second (calculated). A daily limit per mage would hold FR-006 also when the pump skips steps; not built, to be decided from the playtest.
-- **Psycasters:** at this rate, 16 hours of meditation a day (220 units) stays below one pump, and eight hours a day fills the altar in about 12 days. Two ways in. The altar counts any psylinked pawn doing the game's own meditation nearby, whatever its focus. A right-click order, "Meditate at the altar", starts our own job (a subclass of `JobDriver_Meditate`), which checks only for a psylink. Focus types never decide anything, which is what the customer asked for.
+- **Mages:** they start only at full mana and pay 0.01 a second until they reach the share they keep. One visit gives about 0.8 of mana. A basic mage comes back every 1.34 days and needs about 9.5 days for a full charge; an experienced one gives three times as much but comes back only after nearly four days, and needs about 7.5 to 8 ("Measured again"). Both stay well behind one pump, so there is no daily limit per mage.
+- **Psycasters:** at this rate, 16 hours of meditation a day (576 units) stays below one pump, and eight hours a day fills the altar in about 12 days. Two ways in. The altar counts any psylinked pawn doing the game's own meditation nearby, whatever its focus. A right-click order, "Meditate at the altar", starts our own job (a subclass of `JobDriver_Meditate`), which checks only for a psylink. Focus types never decide anything, which is what the customer asked for.
 - **A meditation focus on the altar:** we add the game's `CompProperties_MeditationFocus`, only with Royalty active, so that psycasters choose the altar by themselves in their meditation hours when it suits them.
 - **Time left** is worked out from what came in over the last day, or since charging began if that is shorter.
 - **When the network asks:** `CanAcceptFromPipe` is false when the altar is full, open or not yet opened. The first opening is work by mages and psycasters (PRD 5.1), so pipes don't help with it.
 
 ## R6. The first opening
 
-**Decision:** It uses the same two jobs, and fills a separate bar of **650 units** (about five days for one mage). When it is full, the altar counts as opened **and starts with a full charge**, so the first trip can begin at once.
+**Decision:** It uses the same two jobs, and fills a separate bar of **1,700 units** (about five days for one mage). When it is full, the altar counts as opened **and starts with a full charge**, so the first trip can begin at once.
 
 **Why:** "Until the portal tears open for the first time" reads as the reward for the work. Opening it and then waiting another ten days would feel like a mistake. The spec doesn't say either way, so the playtest instructions mention it.
 
@@ -198,5 +198,31 @@ Decided:
 - **1.0 of mana gives 200 units, not 270.** Calculated: a basic mage alone needs 10 to 11 days, the experienced one 4 to 5. The first opening takes a basic mage about 4 to 5 days. An experienced mage can still beat one pump when many steps are skipped; whether that needs a daily limit is for the playtest.
 - **Psycasters stay at 0.0055 a tick.** 16 hours a day is 220 units.
 - **The reservoir needs no system of ours.** Left alone it adds its 150 once. Switched by hand between siphon and buffer it beats a pump, without conduits, so Mana storage is a real step before pumps. The altar's text on ways to charge it and the playtest instructions should say so.
+
+## Measured again (2026-12-25, base mod 1.7.2.121)
+
+The base mod was updated from 1.7.2.119 hours after the figures above, and one pump then filled the altar in 1.4 days. Measured again with the same probe (again deleted), every aether step run unless said. The table above stays as a record; for pumps, only this one counts.
+
+| Source | Units a day | Full charge of 3,400 | Notes |
+|---|---|---|---|
+| Standard pump, 2 days, as in T036 | 935 (976, 895) | 3.6 days | 410 on the first day in T036 |
+| Standard pump, 2 days, conduits as in the US4 steps | 939 (909, 970) | 3.6 days | So neither the steps nor the layout made the difference |
+| Two standard pumps, 1 day | 1,778 | 1.9 days | |
+| Standard pump, normal speed, 0.1 days | 801 | 4.2 days | No steps skipped (13% before). Pure mana only: 0.2 a step |
+| Standard pump, superfast, 1 day | 764 | 4.5 days | 13% skipped (49% before) |
+| Medieval pump, 1 day | 821 | 4.1 days | 351 before |
+| Neolithic pump, 1 day | 550 | 6.2 days | 291 before |
+| Reservoir worked by hand, 0.4 days | 767 | 4.4 days | As before. It fills to about 210 now, but passes on only about 150 in 0.05 days |
+| Reservoir, holding 150, 0.5 days | 215 in all | | The 150 once, then a trickle |
+| Basic mage, 2 days | 431 a visit | about 9.5 days, calculated | One visit every 1.34 days (1.5 before) |
+| Experienced mage (3.00 mana, recovery 1.25), 2.6 days | 1,376 a visit | about 7.5 to 8 days, calculated | After the visit, mana came back at 0.6 to 0.75 a day, so visits are nearly four days apart. The 2.2 days in T036 were an estimate: that run also saw only one visit |
+
+Decided:
+
+- **The altar's four numbers go up together, by about 2.6:** first opening 1,700, full charge 3,400, 520 for 1.0 of mana, 0.0144 for a tick of meditation. The pump is back at the pace set in T036, charging by hand takes as long as before, and play now comes close to the five days the customer asked for.
+- **3,400 and not more:** the days measured then give 3.5 to 4.5 days a charge, in the middle of SC-003's 3 to 5, so a pump's swings stay inside it both ways.
+- **An experienced mage is clearly slower than a pump now** (FR-006), at every play speed measured. No daily limit per mage is needed.
+- **A reservoir worked by hand no longer beats a pump.** It stands between mages and pumps, which is the order the customer described.
+- **The base mod can change its flow again.** Nothing in the altar can detect that. The US4 tests show it, so they run before every release, and the four numbers are scaled together.
 
 For the tests: a randomly made test pawn can keep the base mod's mage vocation (`TM_ClassDiscipline`) after its traits are removed. `TestPawns` has to clear that too, or a psycaster also channels.

@@ -26,6 +26,7 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 Map map = RequireMap(ctx);
+                CloseBaseModWindows();
                 MasterBuild.QuietTheGame();
                 TestPawns.SetAether(true);
                 AethericWondersMod.Settings.ResetToDefaults();

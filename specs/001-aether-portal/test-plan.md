@@ -1,6 +1,6 @@
 # Test plan: Aether Portal (MVP)
 
-For task T003 and every build run after it. The scenarios are in `Pickle/Features/`, written from [spec.md](spec.md) before any code. Nothing here has been run yet.
+For task T003 and every build run after it. The scenarios are in `Pickle/Features/`, written from [spec.md](spec.md) before any code.
 
 | File | Story | Needs tasks.md phases | Scenarios (with outline rows) |
 |---|---|---|---|
@@ -25,6 +25,7 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 - **No hand-made save:** the test code builds the master test save itself (see "Test map").
 - **`@wip` in loads-cleanly:** the Def checks for phases 3, 7 and 8 are tagged `@wip`. Whoever builds the phase removes the tag from that scenario and changes nothing else.
 - **Def names the tests expect:** `AW_PortalAltar`, `AW_PortalBack`, `AW_PortalDestination` (WorldObjectDef), `AW_Elementals`, `AW_GhostThief`, `AW_GhostThieves`. Only `AW_Elementals` comes from the documents (contracts/encounter-def.md).
+- US4 can be run in two parts: `-Filter @us4short` (21 scenarios, 24 runs, each under half a game day) and `-Filter @us4long` (7 scenarios, about 31 game days together, about 5 hours at 100 ticks a second).
 - Look check: `-Filter @looks`. In a phase build, only the `@phaseN` tags up to that phase can pass.
 
 ## Coverage
@@ -76,7 +77,7 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | US4-9 | us4: US4-9 | |
 | US4-10 to US4-12 | us4: US4-10, US4-11, US4-12 (2) | |
 | US4-13 | us4: US4-13 (2) | `@royalty` |
-| US4-14 | us4: US4-14 | mage and pump; a psycaster in the mix: us3 US3-4 only |
+| US4-14 | us4: US4-14 | mage and two pumps; a psycaster in the mix: us3 US3-4 only |
 | US4-15 | us4: US4-15 | |
 | US4-16 | us4: US4-16 (2) | |
 | US5-1 to US5-6 | us5: same numbers | |
@@ -332,7 +333,7 @@ For looks: `everyone in {string} is placed on the portal back`.
 | `the game runs until the altar is full, at most {int} days` / `filling the altar took between {float} and {float} days` | Days of game time since that wait began, the altar starting empty. The base mod skips flow steps while one is still being worked out, so tick in a way that lets them finish; report how many ran |
 | `the rise {string} is at least {float} times the rise {string}` | |
 | `the rise {string} is about {float} times the rise {string}` | Within 15 percent |
-| `the rise {string} is about the rises {string} and {string} added up` | Within 20 percent |
+| `the rise {string} is about the rises {string} and {string} added up` | Within 15 percent |
 | `the altar's inspect text shows the charge and the time left at the present flow` | |
 | `I record the altar's time-left estimate as {string}` / `the estimate {string} is shorter than the estimate {string}` | |
 | `the altar's inspect text names the ways to charge it` | |
@@ -506,12 +507,12 @@ The master is built with this mod active, so it does not by itself show that the
 - Camp raids after closing stay, and are mentioned in the playtest instructions.
 - Upgrades can be ordered and built while the portal is open; each roll uses the altar's step at that moment.
 - Stolen loot floats in front of the ghost.
-- Psycasters give 0.0055 units a tick. FR-006 is checked over days with normal needs.
+- Psycasters give 0.0144 units a tick, and 1.0 of mana gives 520 units, against a full charge of 3,400 (the altar's numbers follow the base mod's pump). FR-006 is checked over days with normal needs.
+- One pump, no flow step skipped: 895 to 976 units in the days measured, never under the 800 that are pure mana. US4-2's one day is 23 to 34 percent. The us4 pump scenarios run every flow step, and their `@timeout` values allow for 100 ticks a second.
 - A strong mage against a pump is measured in T036 and tested in us4.
 - The debug action for closing belongs to T025.
 - No hand-made save; Combat Extended runs on 1.7.
 
 ## Still open
 
-- **After T036 (2026-12-25), for the QA Analyst:** SC-003 and FR-006 changed in the spec. A pump's output swings from day to day (260 to 480 units) and drops when the base mod skips flow steps, as it does in our fast-forward. So the us4 pump scenarios need to run every flow step, and both US4-2 scenarios need new limits. FR-006 compares with a pump that skips none; an experienced mage gives in lumps (one visit in about 2.2 days), so three days may be too short to compare.
 - **PRD against spec:** PRD sections 5.1, 5.6 and 5.8 still say Aether engineering, crystals for every upgrade and the earlier looks. The spec wins, and the tests follow it.

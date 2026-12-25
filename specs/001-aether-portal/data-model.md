@@ -124,10 +124,10 @@ All in the altar's Def, the ghost's Def or the `EncounterDef`s. First guesses:
 | Number | Value |
 |---|---|
 | Altar | 400 stone blocks, 100 unrefined magicyte, 75 silver, 24,000 work |
-| First opening | 650 units |
-| Full charge | 1,300 units at 5 days |
-| Mana | 200 units for 1.0 of mana |
-| Meditation | 0.0055 units a tick |
+| First opening | 1,700 units |
+| Full charge | 3,400 units at 5 days |
+| Mana | 520 units for 1.0 of mana |
+| Meditation | 0.0144 units a tick |
 | Upgrade 1 | 150 stone blocks, 150 unrefined magicyte |
 | Upgrade 2 | 200 stone blocks, 250 unrefined magicyte, 6 mana crystals |
 | Upgrade 3 | 250 stone blocks, 400 unrefined magicyte, 15 mana crystals |

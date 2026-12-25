@@ -64,12 +64,12 @@
     <modExtensions>
       <!-- Balance numbers (specs/001-aether-portal/data-model.md, Numbers for balancing). -->
       <li Class="AethericWonders.PortalAltarExtension">
-        <firstOpeningUnits>650</firstOpeningUnits>
-        <fullChargeUnits>1300</fullChargeUnits>
-        <unitsPerMana>200</unitsPerMana>
+        <firstOpeningUnits>1700</firstOpeningUnits>
+        <fullChargeUnits>3400</fullChargeUnits>
+        <unitsPerMana>520</unitsPerMana>
         <manaPerSecond>0.01</manaPerSecond>
         <defaultManaToKeep>0.2</defaultManaToKeep>
-        <unitsPerMeditationTick>0.0055</unitsPerMeditationTick>
+        <unitsPerMeditationTick>0.0144</unitsPerMeditationTick>
         <meditationRadius>4</meditationRadius>
         <upgrades>
           <li>

@@ -351,8 +351,8 @@ namespace AethericWonders.Steps
             });
         }
 
-        // The limit allows eight days at a hundred ticks a second.
-        [When("the game runs until the altar is full, at most {int} days", TimeoutSeconds = 4800)]
+        // The limit allows twelve days at a hundred ticks a second, with a little margin.
+        [When("the game runs until the altar is full, at most {int} days", TimeoutSeconds = 7500)]
         public async Task UntilFull(PickleContext ctx, int days)
         {
             int start = await OnMain(() => Find.TickManager.TicksGame);

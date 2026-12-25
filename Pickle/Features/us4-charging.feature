@@ -8,7 +8,10 @@ Feature: US4 - Charge it with the colony's aether
   20 percent that mages keep.
   A day is 60000 ticks. Scenarios tagged @slow run for game days.
   The pumps here skip no flow steps (the step code sees to that). Their output still changes from
-  day to day, about 260 to 480 units (research.md, "Measured").
+  day to day: with the base mod's 1.7.2.121, one pump gave 895 to 976 units in the days measured,
+  never less than the 800 that are pure mana, against a full charge of 3,400 (spec.md,
+  Clarifications, "the base mod was updated").
+  @timeout values allow for a game that runs only 100 ticks a second.
 
   Background:
     Given the master test save "aw-colony" is up to date
@@ -19,6 +22,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # --- pumps: US4-1 to US4-4, SC-003 ---------------------------------------------------------------------
 
+  @us4short
   Scenario: US4-1 - an altar joined by conduits to a working pump charges
     Given 1 aether pumps are joined to the altar by conduits
     When I note the altar's progress
@@ -27,16 +31,18 @@ Feature: US4 - Charge it with the colony's aether
     And the altar reports the state "charging"
     And no errors were logged
 
-  # A single day swings far more than a whole charge does. The limits are the lowest and highest
-  # day measured, 260 and 480 of 1,300 units; the spec's own limit is checked in the next scenario.
-  @slow @timeout:900
-  Scenario: US4-2 - one day of one pump fills a fifth to a little over a third of the altar
+  # A single day swings more than a whole charge does, so these limits are wider than the 3 to 5
+  # days of the spec, which the next scenario checks. The lower one is the pure mana a pump always
+  # gives (23.5 percent). The upper one is just over the three days' pace; the days measured were
+  # 26 to 29 percent.
+  @slow @timeout:900 @us4long
+  Scenario: US4-2 - one day of one pump fills about a quarter to a third of the altar
     Given 1 aether pumps are joined to the altar by conduits
     And the altar's progress is set to 0 percent
     When the game runs for 60000 ticks
-    Then the altar's progress is between 20 and 37 percent
+    Then the altar's progress is between 23 and 34 percent
 
-  @slow @timeout:3600
+  @slow @timeout:4500 @us4long
   Scenario: US4-2 SC-003 - with no flow step skipped, one pump fills the altar in 3 to 5 days
     Given 1 aether pumps are joined to the altar by conduits
     And the altar's progress is set to 0 percent
@@ -45,7 +51,7 @@ Feature: US4 - Charge it with the colony's aether
     And the altar reports the state "ready"
     And no errors were logged
 
-  @slow @timeout:1800
+  @slow @timeout:1800 @us4long
   Scenario: US4-3 SC-003 - twice the flow charges measurably faster
     Given 1 aether pumps are joined to the altar by conduits
     When I note the altar's progress
@@ -58,7 +64,9 @@ Feature: US4 - Charge it with the colony's aether
     And I record the altar's rise as "two pumps"
     Then the rise "two pumps" is at least 1.4 times the rise "one pump"
 
-  @slow @timeout:900
+  # The reservoir's 150 units are about what the pump gives in the same 10,000 ticks, so together
+  # they give nearly twice as much. "Larger" alone could pass on the pump's own swing.
+  @slow @timeout:900 @us4short
   Scenario: US4-3 - a stocked reservoir on the conduits charges faster than the pump alone
     Given 1 aether pumps are joined to the altar by conduits
     When I note the altar's progress
@@ -69,22 +77,27 @@ Feature: US4 - Charge it with the colony's aether
     When I note the altar's progress
     And the game runs for 10000 ticks
     And I record the altar's rise as "pump and reservoir"
-    Then the rise "pump and reservoir" is larger than the rise "pump"
+    Then the rise "pump and reservoir" is at least 1.4 times the rise "pump"
 
+  # The charge is set before each estimate, so that only more flow can make the second one shorter:
+  # 80 percent is left at the first and all of it at the second.
+  @timeout:900 @us4long
   Scenario: US4-4 - a charging altar shows its charge and the time left, shorter with more flow
     Given 1 aether pumps are joined to the altar by conduits
     When the game runs for 5000 ticks
     Then the altar's inspect text shows the charge and the time left at the present flow
+    Given the altar's progress is set to 20 percent
     When I record the altar's time-left estimate as "one pump"
     Given 3 aether pumps are joined to the altar by conduits
-    And the altar's progress is set to 10 percent
     # Half a day: in a whole one, three pumps can fill the altar, and then there is no estimate.
     When the game runs for 30000 ticks
-    And I record the altar's time-left estimate as "three pumps"
+    Given the altar's progress is set to 0 percent
+    When I record the altar's time-left estimate as "three pumps"
     Then the estimate "three pumps" is shorter than the estimate "one pump"
 
   # --- US4-5 to US4-9 ------------------------------------------------------------------------------------
 
+  @us4short
   Scenario: US4-5 - with nothing coming in the altar says so, names the ways to charge it and keeps its charge
     Given the altar's progress is set to 40 percent
     Then the altar reports the state "nothing charging"
@@ -93,6 +106,7 @@ Feature: US4 - Charge it with the colony's aether
     And the game runs for 10000 ticks
     Then the altar's progress is unchanged
 
+  @us4short
   Scenario Outline: US4-6 - every kind of aether charges the altar equally well
     When I note the altar's progress
     And 100 units of pure aether arrive at the altar through the pipes
@@ -110,6 +124,7 @@ Feature: US4 - Charge it with the colony's aether
       | anima    |
       | void     |
 
+  @us4short
   Scenario: US4-7 - an open portal's altar does not charge, and charges again once it has closed
     Given 1 aether pumps are joined to the altar by conduits
     And the altar's progress is set to 100 percent
@@ -122,6 +137,7 @@ Feature: US4 - Charge it with the colony's aether
     And the game runs for 5000 ticks
     Then the altar's progress has risen
 
+  @us4short
   Scenario: US4-8 - with aether switched off a closed altar cannot charge or open, and says why
     Given 1 aether pumps are joined to the altar by conduits
     And a colonist named "Ana" stands at (97, 100)
@@ -140,6 +156,7 @@ Feature: US4 - Charge it with the colony's aether
     Then the altar's progress has risen
     And no errors were logged
 
+  @us4short
   Scenario: US4-8 - an open portal keeps its normal time and stays usable when aether is switched off
     Given a colonist named "Ana" stands at (94, 100)
     And the altar's progress is set to 100 percent
@@ -153,6 +170,7 @@ Feature: US4 - Charge it with the colony's aether
     Then everyone in "Ana" is on the home side
     And no errors were logged
 
+  @us4short
   Scenario: US4-9 - a full altar takes no more and the aether goes to other buildings
     Given 1 aether pumps are joined to the altar by conduits
     And an empty aether reservoir hangs on the same conduits
@@ -164,6 +182,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # --- mages: US4-10 to US4-12, US4-16 ----------------------------------------------------------------------
 
+  @us4short
   Scenario: US4-10 - a free mage with full mana goes to the altar by themselves and channels
     Given a colonist named "Ana" stands at (85, 100)
     And "Ana" is a mage with full mana
@@ -175,7 +194,7 @@ Feature: US4 - Charge it with the colony's aether
     And the mana of "Ana" is between 0 and 95 percent
     And no errors were logged
 
-  @slow
+  @slow @timeout:600 @us4short
   Scenario: US4-11 - a mage stops at the 20 percent they keep and waits for full mana before channelling again
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
@@ -192,7 +211,7 @@ Feature: US4 - Charge it with the colony's aether
     When the game runs until "Ana" is channelling, at most 3000 ticks
     Then "Ana" is channelling
 
-  @slow
+  @slow @timeout:600 @us4short
   Scenario: US4-12 - mages follow the share set at the altar
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
@@ -204,6 +223,7 @@ Feature: US4 - Charge it with the colony's aether
     When I save and reload the game
     Then the share that mages keep at the altar is 60 percent
 
+  @us4short
   Scenario: US4-12 - with mage charging switched off at the altar, mages leave it alone
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
@@ -216,6 +236,7 @@ Feature: US4 - Charge it with the colony's aether
     When I save and reload the game
     Then mage charging is off at the altar
 
+  @us4short
   Scenario: US4-16 - with a full altar, free mages spend no mana on it
     Given the altar's progress is set to 100 percent
     And a colonist named "Ana" stands at (97, 100)
@@ -225,6 +246,7 @@ Feature: US4 - Charge it with the colony's aether
     Then "Ana" is not channelling
     And the mana of "Ana" is between 98 and 100 percent
 
+  @us4short
   Scenario: US4-16 - with an open portal, free mages spend no mana on it
     Given the altar's progress is set to 100 percent
     And the portal is opened
@@ -237,6 +259,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # --- the first opening is not done by pipes ------------------------------------------------------------------
 
+  @us4short
   Scenario: FR-003 - pipes do not help with the first opening
     Given a new portal altar stands at (100, 100)
     And 2 aether pumps are joined to the altar by conduits
@@ -246,7 +269,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # --- psycasters and everything together: US4-13 and US4-14 -----------------------------------------------
 
-  @royalty
+  @royalty @us4short
   Scenario: US4-13 - a psycaster ordered to meditate at an opened altar charges it
     Given a colonist named "Cal" stands at (97, 100)
     And "Cal" is a psycaster with no meditation focus type
@@ -256,7 +279,7 @@ Feature: US4 - Charge it with the colony's aether
     Then the altar's progress has risen
     And no errors were logged
 
-  @royalty
+  @royalty @us4short
   Scenario: US4-13 - a psycaster meditating by the altar of their own accord charges it too
     Given a colonist named "Cal" stands at (97, 100)
     And "Cal" is a psycaster with the usual meditation focus
@@ -265,11 +288,13 @@ Feature: US4 - Charge it with the colony's aether
     And the game runs for 2500 ticks
     Then the altar's progress has risen
 
-  @slow @timeout:600
-  Scenario: US4-14 - what a mage and a pump give adds up
+  # Two pumps, so that their part is about a quarter of the sum: with one it is hardly more than the
+  # 15 percent that "about" allows, and a sum that lost the pumps could pass.
+  @slow @timeout:600 @us4short
+  Scenario: US4-14 - what a mage and pumps give adds up
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
-    And 1 aether pumps are joined to the altar by conduits
+    And 2 aether pumps are joined to the altar by conduits
     And mage charging is switched off at the altar
     When I note the altar's progress
     And the game runs for 3000 ticks
@@ -281,7 +306,7 @@ Feature: US4 - Charge it with the colony's aether
     And everyone in "Ana" is ordered to channel at the altar
     And the game runs for 3000 ticks
     And I record the altar's rise as "mage"
-    Given 1 aether pumps are joined to the altar by conduits
+    Given 2 aether pumps are joined to the altar by conduits
     And "Ana" is a mage with full mana
     When I note the altar's progress
     And everyone in "Ana" is ordered to channel at the altar
@@ -291,6 +316,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # --- by hand only: FR-006, SC-003 ----------------------------------------------------------------------------
 
+  @timeout:900 @us4short
   Scenario: FR-006 - a mage can finish a charge alone
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
@@ -299,7 +325,7 @@ Feature: US4 - Charge it with the colony's aether
     When the game runs until the altar is full, at most 1 days
     Then the altar reports the state "ready"
 
-  @slow @timeout:2400
+  @slow @timeout:4800 @us4long
   Scenario: SC-003 - one mage alone is slower than one pump
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is a mage with full mana
@@ -319,15 +345,16 @@ Feature: US4 - Charge it with the colony's aether
     Then the rise "pump" is larger than the rise "mage"
 
   # FR-006 says one mage alone, not a new one: a strong mage is slower than a pump too.
-  # Whole charges are compared, not a few days: this mage gives one large visit about every 2.2
-  # days, the first at once, so a short window counts more visits than their pace gives.
-  @slow @timeout:6000
+  # Whole charges are compared, not a few days: this mage gives one large visit about every 3.8
+  # days, the first at once, so a short window counts more visits than their pace gives. A full
+  # charge needs the third visit, after about 7.5 to 8 days.
+  @slow @timeout:12000 @us4long
   Scenario: FR-006 - one experienced mage alone is still slower than one pump
     Given a colonist named "Ana" stands at (97, 100)
     And "Ana" is an experienced mage with full mana
     And "Ana" does only the work "TM_Magic"
     And the altar's progress is set to 0 percent
-    When the game runs until the altar is full, at most 8 days
+    When the game runs until the altar is full, at most 12 days
     And I record how long filling the altar took as "experienced mage"
     Given mage charging is switched off at the altar
     And the altar's progress is set to 0 percent
@@ -337,7 +364,7 @@ Feature: US4 - Charge it with the colony's aether
     Then the fill time "experienced mage" is longer than the fill time "pump"
 
   # Compared over ordinary days (sleeping and eating included), not over one unbroken session.
-  @royalty @slow @timeout:2400
+  @royalty @slow @timeout:4800 @us4long
   Scenario: FR-006 - one psycaster alone, living ordinary days, is slower than one pump
     Given a colonist named "Cal" stands at (97, 100)
     And "Cal" is a psycaster with the usual meditation focus
@@ -355,6 +382,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # --- US4-15: a reservoir beside the altar -------------------------------------------------------------------
 
+  @us4short
   Scenario: US4-15 - with Mana storage, a stocked reservoir right beside the altar charges it without conduits
     Given the research "TM_ManaStorage" is finished
     And the research "TM_AetherEngineering" is not finished
@@ -366,7 +394,7 @@ Feature: US4 - Charge it with the colony's aether
 
   # --- FR-029: the base mod changed under us ------------------------------------------------------------------
 
-  @fr029
+  @fr029 @us4short
   Scenario: FR-029 - if the whole link to the base mod is lost, the altar says so and an open trip can still finish
     Given a colonist named "Ana" stands at (94, 100)
     And the altar's progress is set to 100 percent
