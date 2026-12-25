@@ -14,8 +14,11 @@
     </graphicData>
     <size>(3,3)</size>
     <rotatable>false</rotatable>
+    <!-- A solid but low stone basin: nobody walks through it, and it is seen and shot over. That
+         is meant, so the game's warning about that pairing is switched off. -->
     <passability>Impassable</passability>
     <fillPercent>0.5</fillPercent>
+    <disableImpassableShotOverConfigError>true</disableImpassableShotOverConfigError>
     <tickerType>Normal</tickerType>
     <drawerType>MapMeshAndRealTime</drawerType>
     <selectable>true</selectable>
