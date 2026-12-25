@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The only assembly that references the base mod (specs/001-aether-portal/contracts/bridge.md).
+       RimWorld 1.7 only (net10.0). No Harmony reference: the bridge never patches anything. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>AethericWonders.Bridge</RootNamespace>
+    <AssemblyName>AethericWonders.Bridge</AssemblyName>
+
+    <OutputPath>..\..\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <!-- A RimWorld of Magic: Aetheric, compile-time only and never copied: read from the local
+       install. Override BaseModPath if it is somewhere else. -->
+  <PropertyGroup>
+    <BaseModPath Condition="'$(BaseModPath)' == ''">$(RimWorldPath)\..\..\workshop\content\294100\3823345404</BaseModPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="TorannMagic">
+      <HintPath>$(BaseModPath)\v1.7\Assemblies\TorannMagic.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AethericWonders\AethericWonders.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4984-unstable" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <RimWorldModsPath Condition="'$(RimWorldModsPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods</RimWorldModsPath>
+    <ModPublishDir>$(RimWorldModsPath)\AethericWonders</ModPublishDir>
+  </PropertyGroup>
+
+  <Target Name="PublishBridgeToModsFolder" AfterTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModPublishDir)\Assemblies" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

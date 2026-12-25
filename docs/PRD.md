@@ -90,6 +90,7 @@ Every trip carries some risk while the portal is open.
 
 ### 5.8 Look
 - A round stone altar with glowing runes, and a swirling blue-violet portal above it, about 3 by 3 tiles. The customer has agreed to this for a mock-up and shapes the final look in art rounds.
+- **New portal look (customer, 2026-12-24, after the first mockups):** this replaces the swirling blue-violet portal. The portal is a ragged, uneven tear in space, black inside, with a bright white-gold edge and wispy trails. The altar is drawn at an angle so its side shows, and the crystals are chunky and simple. The altar's runes glow gold and are math symbols rather than made-up runes. Everything uses thick outlines, flat colours and little shading.
 - **Ghost thieves (customer, 2026-12-22):** a hooded, floating figure with no legs and overlong arms and fingers. Only glowing eyes show inside the hood. While cloaked, it's almost see-through, purple and wispy. With the cloak broken, it's blue, solid and wrapped like a mummy, with a wispy, tattered hood.
 - Creatures follow the classic RimWorld style: simple shapes, simple shadows and few colours.
 - **Hand-drawn art (customer's wish, agreed by the owner, 2026-12-22):** the customer would like to draw the final art herself, from concept pictures we make out of her ideas. The dev side makes the concepts and lists the files needed (names, sizes, views). Placeholders cover the build meanwhile, so nothing waits on her drawings. She can change her mind about any piece.
@@ -156,8 +157,16 @@ _Each applies from the step that delivers it (section 5.9)._
 
 **For the owner:**
 - **Is it possible as described?** For the MVP: charging from the base mod's own aether storage, and its silence grenades and field suppressors breaking a ghost's cloak. Later: raids from its magic factions. We've only seen the base mod's guide and update notes, not the mod itself. The owner has subscribed to the base mod and the mods it needs (2026-12-22), so the dev side can check this in the downloaded copies.
-- **Release plan:** does the MVP go on the Workshop once the customer has approved its playtest, or wait for step 2?
-- **Elementals:** use the base mod's, if it has suitable ones, or make our own?
+
+**Decided by the owner (2026-12-23):**
+- **Release plan:** the MVP goes on the Workshop once the customer has approved its playtest, without waiting for step 2.
+- **Elementals:** the base mod's own, only referred to, with nothing copied.
+
+**Approved change (2026-12-24): usable before the Industrial era.** Asked for by the customer, agreed by the owner for the MVP.
+- Building the altar and opening the portal unlock with the base mod's **Magic Circle** research. This replaces "Aether engineering" in section 5.1.
+- The portal has to work for Neolithic and Medieval colonies. The base mod's standard pumps, conduits and crystallizer need Industrial research. It also has Neolithic and Medieval versions, but they only show up with Medieval Overhaul. Without that mod, an earlier colony needs another way to charge the altar and to pay for the early upgrades.
+- **Charging (customer, 2026-12-24):** at first, mages channel into the altar or psycasters meditate by it to charge each trip. Any psycaster can do it, whatever their meditation focus type. Mages charge it the way the base mod's mana siphon works: they give some mana, keep some for themselves, and rest before giving more. The base mod's Mana storage research (Medieval) is the next step, and pumps and conduits come with Aether engineering. This adds to sections 5.1 and 5.2. How Mana storage helps is still to be worked out by the dev side.
+- Still open with the customer: what the early upgrades cost (our suggestion: something like magicyte, with crystals only for later ones), and stabilizing research (the customer's idea: a first one at Portals and another at Aether engineering).
 
 **Our choices, accepted by the customer with her sign-off (2026-12-22):**
 - If the portal closes before a ghost gets back to it, the ghost drops its loot and fades away.

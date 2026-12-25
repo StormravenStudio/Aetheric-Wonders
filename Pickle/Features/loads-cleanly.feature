@@ -1,0 +1,44 @@
+Feature: Aetheric Wonders loads cleanly
+  The first check after any change. These scenarios need no save: they run at the main menu.
+  Every phase runs this file (spec SC-007, FR-027, FR-028).
+
+  Spec: specs/001-aether-portal/spec.md. Coverage and custom steps: specs/001-aether-portal/test-plan.md.
+
+  The scenarios tagged @wip check Defs that a later phase of tasks.md creates. Whoever builds that
+  phase removes the @wip tag from the matching scenario, and changes nothing else in it.
+
+  Scenario: the mod and what it needs are loaded, in order
+    Then mod "stormravenstudio.aethericwonders" is loaded
+    And mod "Torann.ARimworldOfMagic" is loaded
+    And mod "stormravenstudio.aethericwonders" loads after "brrainz.harmony"
+    And mod "stormravenstudio.aethericwonders" loads after "Torann.ARimworldOfMagic"
+
+  Scenario: SC-007 - the game starts without errors, and without warnings from this mod
+    Then no errors were logged while the game started
+    And no warnings from mod "stormravenstudio.aethericwonders"
+
+  Scenario: the base mod's research that the feature relies on exists
+    Then def "TM_MagicCircle" exists
+    And def "TM_ManaStorage" exists
+    And def "TM_AetherEngineering" exists
+
+  Scenario: FR-027 - none of this mod's patches touch the base mod or the mods it needs
+    Then no Harmony patch of Aetheric Wonders is on a method of the base mod or the mods it needs
+
+  # Phase 3 (US1)
+  @wip
+  Scenario: phase 3 - the altar, the portal back and the far site exist as defs
+    Then def "AW_PortalAltar" exists
+    And def "AW_PortalBack" exists
+    And def "AW_PortalDestination" of type "WorldObjectDef" exists
+
+  # Phase 7 (US5)
+  @wip
+  Scenario: phase 7 - the elemental encounter exists as a def
+    Then def "AW_Elementals" exists
+
+  # Phase 8 (US6)
+  @wip
+  Scenario: phase 8 - the ghost thief and its encounter exist as defs
+    Then def "AW_GhostThief" exists
+    And def "AW_GhostThieves" exists
