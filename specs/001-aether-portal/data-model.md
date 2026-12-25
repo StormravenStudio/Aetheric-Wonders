@@ -40,6 +40,7 @@ At most one is open in the whole game.
 |---|---|---|
 | `altar`, `portalBack`, `destination` | yes, as references | |
 | `openedTick`, `closesTick` | yes | `closesTick` is fixed at opening, so changed options don't affect it |
+| `lengthTicks` | yes | How long the trip was at opening, for warning a trip shorter than a day at half its time |
 | `warned` | yes | One warning per trip, at half a day left. A trip shorter than a day warns at half its time |
 | `lastEncounterTick` | yes | No new encounter within an hour of it |
 | `closing` | no | Guards against closing twice |

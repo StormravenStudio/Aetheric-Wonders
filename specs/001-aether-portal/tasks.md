@@ -73,9 +73,9 @@
 - [x] T026 [US2] Add the time left to both ends' inspect text and the low-time warning, pointing at the travellers (`data-model.md`, `Trip.warned`), in `Building_PortalEnd.cs` and `GameComponent_Portal.cs`
 - [x] T027 [US2] Add closing early at the altar, with a confirmation that names who is away, in `Main/Portal/Buildings/Building_PortalAltar.cs`
 - [x] T028 [US2] Complete `Main/Portal/Trip/PortalDestination.cs`: removal rules, camp raids counted from closing, and giving up animals left alone (`data-model.md`, `Destination.animalsGivenUp`)
-- [ ] T029 [US2] Add the steps for US2 in `Pickle/Steps/`, including closing during a crossing, losing the altar and losing the colony. Lead: run `us2-*.feature` (steps written and built; the run is still the Lead's)
+- [x] T029 [US2] Add the steps for US2 in `Pickle/Steps/`, including closing during a crossing, losing the altar and losing the colony. Lead: run `us2-*.feature`
 
-**Checkpoint**: P1 is complete. The trip works from start to end.
+**Checkpoint**: P1 is complete. Run 2026-12-24: `us2-clock-runs-out.feature` 32 of 32 (US2-4 rerun after a test-step fix), `us1-step-through.feature` 29 of 29 and `loads-cleanly` 5 passed, 2 skipped, without Combat Extended; `us1-step-through.feature` and `loads-cleanly` also pass with it.
 
 ---
 
