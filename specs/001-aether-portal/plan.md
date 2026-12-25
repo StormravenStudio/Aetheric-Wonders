@@ -16,7 +16,7 @@ Decisions and reasons are in [research.md](research.md).
 
 **Language/Version**: C# (latest) on .NET 10, for RimWorld 1.7
 
-**Primary Dependencies**: Krafs.Rimworld.Ref (1.7), Harmony 3.0, the base mod's `TorannMagic.dll` (bridge only). All compile-time only
+**Primary Dependencies**: Krafs.Rimworld.Ref (1.7), Harmony 3.0, the base mod's `TorannMagic.dll` and `TorannMagic.Core.dll` (bridge only). All compile-time only
 
 **Storage**: The save game (`GameComponent`, building, pawn and world object data) and `ModSettings`
 
@@ -90,7 +90,7 @@ Source/
 │   │   ├── Base/                    # def, worker, context, scheduler, hostile pawns worker
 │   │   └── GhostThieves/            # pawn, comp, AI, cloak breaking, worker
 │   └── Debug/                       # dev mode actions, also used by the tests
-└── AethericWonders.Bridge/          # references TorannMagic.dll
+└── AethericWonders.Bridge/          # references TorannMagic.dll and TorannMagic.Core.dll
     ├── AethericWonders.Bridge.csproj
     ├── BaseModBridge.cs
     └── CompAetherIntake.cs

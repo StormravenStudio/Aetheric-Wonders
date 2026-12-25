@@ -59,6 +59,13 @@ Answered by the dev side.
 - Q: Can an upgrade be built while the portal is open? → A: Yes. The odds always use the altar's step at that moment.
 - Q: Which animals "can't be led"? → A: Those the game's own rules won't let a group take through a portal.
 
+### Session 2026-12-25 (measured in the game, T036)
+
+Answered by the dev side. Figures in [research.md](research.md), "Measured".
+
+- Q: How long does "about five days at normal flow" really take? → A: It depends on how many of its flow steps the base mod gets through; it skips some, more at higher game speeds. One standard pump would fill the altar in 3 to 5 days if none were skipped, and in roughly 5 to 10 at the play speeds measured. The full charge stays at 1,300 units, which keeps five days in between. We don't correct for skipped steps, because they slow all of the base mod's aether buildings alike.
+- Q: Is one mage slower than one pump? → A: A new mage is. An experienced one was too close at the first guess, so mana now counts for a quarter less. By calculation, a new mage alone then takes about 10 to 11 days and a very experienced one 4 to 5, against 3.6 for a pump that skips no steps. When many steps are skipped, that experienced mage can still beat a single pump. To look at in the playtest.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)
@@ -275,7 +282,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 - **FR-005**: The altar MUST charge in three ways that add up: mages channelling mana into it; with Royalty, any psycaster meditating by it; and aether from the base mod's own pumps, conduits and reservoirs, of every kind equally. A reservoir touching the altar MUST work without conduits.
 - **FR-005a**: Mages MUST charge it by themselves as part of the base mod's magic work, starting only with full mana, stopping at the share they keep (20% by default, set at the altar), and resting until full before the next time. The player MUST be able to switch this off at the altar.
-- **FR-006**: A full charge MUST take about five days at normal flow by default, and less with better flow. One mage or psycaster alone MUST be slower than one standard pump, but still able to fill it. It MUST show an estimate of the time left.
+- **FR-006**: A full charge MUST take about five days at normal flow by default, and less with better flow (how much it varies: SC-003). One mage or psycaster alone MUST be slower than one standard pump that skips no flow steps, but still able to fill it. It MUST show an estimate of the time left.
 - **FR-007**: Opening the portal MUST use the full charge. Charging MUST start again only when the portal closes.
 - **FR-008**: With the base mod's aether switched off, the altar MUST NOT charge or open, and MUST say why. An open portal MUST keep its normal time.
 
@@ -327,7 +334,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 - **SC-001**: In 200 sampled destinations, none is occupied, in water, impassable or without a walkable route home.
 - **SC-002**: In round trips with every allowed kind of traveller, 100% of pawns and items are accounted for, including when the game is saved and loaded before, during and after the trip.
-- **SC-003**: At normal flow and default options, a full charge takes between 4.5 and 5.5 days, and measurably less with twice the flow. A colony with one mage and no aether buildings can fill it too, in more time than the pump takes.
+- **SC-003**: At normal flow and default options, a full charge takes between 3 and 5 days when the base mod skips none of its flow steps, longer when it does, and measurably less with twice the flow. A colony with one mage and no aether buildings can fill it too, in more time than the pump takes.
 - **SC-004**: Stranded travellers can always form a caravan and set out for home.
 - **SC-005**: Over a large sample, each upgrade step lowers how often each encounter happens, and an encounter that is switched off happens 0 times.
 - **SC-006**: Over a large sample, 100% of what ghosts steal is on the approved list, and cloaked ghosts take 0 damage.
@@ -347,7 +354,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **The low-time warning** comes when half a day is left.
 - **One altar per colony** is read as one per map. A player with two colonies can have two altars, but only one open portal.
 - **"Something special" on the far side** in the MVP is what the game itself puts on such maps now and then, such as ruins. We add nothing of our own yet.
-- **Charging speed by hand (C1):** one mage or psycaster alone takes about ten days for a full charge, and two about five, like one standard pump. First guesses, to tune in the playtest.
+- **Charging speed by hand (C1):** one mage or psycaster alone takes about ten days for a full charge, and two about five, like one standard pump. The mage rate was set from measurements on 2026-12-25 (Clarifications); to tune in the playtest.
 - **Mages charge without being told (C1),** like at the base mod's mana siphon, and the player can switch that off at the altar.
 - **Before Aether engineering,** a mage is the usual way to break a ghost's cloak. Silence grenades need that research, and the base mod's early field suppressors appear only with Medieval Overhaul. Closing the portal always works.
 

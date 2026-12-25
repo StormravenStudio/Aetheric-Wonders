@@ -48,7 +48,7 @@ Phase 0 of the [plan](plan.md). It builds on [base-mod-notes.md](base-mod-notes.
 **Decision:** Two DLLs in `Assemblies/`:
 
 - `AethericWonders.dll` has the whole feature and **no reference to the base mod's assembly**. It talks to an interface of its own, `IBaseModBridge`.
-- `AethericWonders.Bridge.dll` references `TorannMagic.dll` and implements that interface. It also has `CompAetherIntake`, which implements the base mod's `IAetherPipeConsumer`.
+- `AethericWonders.Bridge.dll` references `TorannMagic.dll` and `TorannMagic.Core.dll` and implements that interface. It also has `CompAetherIntake`, which implements the base mod's `IAetherPipeConsumer`.
 
 **Why:** The game calls `GetTypes()` on every mod assembly and drops the **whole** assembly if one type can't be loaded (`ModAssemblyHandler.AssemblyIsUsable`). If the base mod renamed `IAetherPipeConsumer`, a single-assembly mod would vanish, and with it every altar, trip and stranded traveller in the save. With two, only the bridge is lost.
 
@@ -65,13 +65,13 @@ Phase 0 of the [plan](plan.md). It builds on [base-mod-notes.md](base-mod-notes.
 
 | Source | How | First guess |
 |---|---|---|
-| Pipes and reservoirs | `CompAetherIntake.AcceptFluidFromPipe`, every slot equally | about 260 units a day from one standard pump |
-| Mages | Our own job and `WorkGiver` in the base mod's `TM_Magic` work type, modelled on its mana siphon | 270 units for 1.0 of mana |
+| Pipes and reservoirs | `CompAetherIntake.AcceptFluidFromPipe`, every slot equally | 260 units a day of pure mana from one standard pump, about 365 with the other kinds, fewer when steps are skipped (T036) |
+| Mages | Our own job and `WorkGiver` in the base mod's `TM_Magic` work type, modelled on its mana siphon | 200 units for 1.0 of mana (270 before T036) |
 | Psycasters | Anyone with a psylink who meditates within 4 cells of the altar | 0.0055 units a tick |
 
 A full charge is **1,300 units** at the default five days, and scales with the cooldown option.
 
-- **Mages:** they start only at full mana and pay 0.01 a second until they reach the share they keep. One visit gives about 0.8 of mana. By its code, mana comes back at roughly 0.5 a day for a basic mage, which gives about 130 units a day, so ten days for one mage. More skilled mages are faster. FR-006 wants any one mage to stay slower than a pump, so T036 also measures an experienced one. If they beat it, limit what one mage can give in a day.
+- **Mages:** they start only at full mana and pay 0.01 a second until they reach the share they keep. One visit gives about 0.8 of mana. Measured in T036: a basic mage comes back every 1.5 days, an experienced one about every 2.2 days but with three times the mana. At 200 units that is about 10 to 11 days for the first and 4 to 5 for the second (calculated). A daily limit per mage would hold FR-006 also when the pump skips steps; not built, to be decided from the playtest.
 - **Psycasters:** at this rate, 16 hours of meditation a day (220 units) stays below one pump, and eight hours a day fills the altar in about 12 days. Two ways in. The altar counts any psylinked pawn doing the game's own meditation nearby, whatever its focus. A right-click order, "Meditate at the altar", starts our own job (a subclass of `JobDriver_Meditate`), which checks only for a psylink. Focus types never decide anything, which is what the customer asked for.
 - **A meditation focus on the altar:** we add the game's `CompProperties_MeditationFocus`, only with Royalty active, so that psycasters choose the altar by themselves in their meditation hours when it suits them.
 - **Time left** is worked out from what came in over the last day, or since charging began if that is shorter.
@@ -167,11 +167,15 @@ In this order, before the parts that depend on them:
 
 ## Measured (T036, 2026-12-25)
 
-Probe `Pickle/Features/probe-charging.feature`, test colony, every aether step run unless said. Units of charge per game day; a full charge is still set to 1,300.
+Three rounds with a temporary probe (since deleted; in the history up to e2d918f), test colony, every aether step run unless said. Units of charge per game day, against a full charge of 1,300. Mages were measured at 270 units for 1.0 of mana.
 
 | Source | Per day | Full charge | Notes |
 |---|---|---|---|
-| Standard pump, 5 days | 400 (410, 449, 459, 382, 300) | 3.0 days | The notes' 260 was pure mana only. Day 5 fell off; 2,000.0 in total, cause not looked into |
+| Standard pump, 5 days | 400 (410, 449, 459, 382, 300) | 3.0 days | |
+| Standard pump, 12 days | 365 (260 to 480) | 3.6 days | 260 a day is pure mana, the most a pump moves through pipes. The rest is other kinds of aether, which come and go |
+| Standard pump, normal speed, 0.1 days | 224 | 5.8 days | 13% of the steps skipped. Too short to catch other kinds of aether |
+| Standard pump, fast speed, 0.5 days | 134 | 9.7 days | 48% skipped; only pure mana came. The test game reached 107 ticks a second, not 180 |
+| Standard pump, superfast, 1 day | 249 | 5.2 days | 49% skipped. Also 107 ticks a second, not 360, so real top speed may skip more |
 | Medieval pump, 2 days | 351 | 3.7 days | |
 | Neolithic pump, 2 days | 291 | 4.5 days | |
 | Standard pump, test fast-forward, 1 day | 244 | 5.3 days | Half the aether steps are skipped, so US4 tests see less than real play |
@@ -179,15 +183,20 @@ Probe `Pickle/Features/probe-charging.feature`, test colony, every aether step r
 | Reservoir, holding 150, 2 days | 186 (262, 109) | | The 150 once, then the trickle |
 | Reservoir and ley-tap, open mountain, empty, 3 days | 7 (17, 4, 0) | | Lower than without the tap; not explained |
 | Reservoir and ley-tap, open mountain, holding 150 | 158 on day 1 | | Run cut off after day 1. Cavern tap not measured |
+| Reservoir worked by hand, 0.8 days | 766 | 1.7 days | Set to siphon for 0.15 days (full each time), then back to buffer for 0.05 days: about 153 each round, four rounds |
 | Experienced mage (3.00 mana, recovery 1.25), 3 days | 229; one visit of 688 | 5.7 days | One visit in 3 days, as they wait for full mana (about 2.2 days): near 300 a day over a long stretch |
-| Psycaster, one order, 2 days | 283 on day 1, then 0 | | The order lasts 4 hours and was given once. 228 of it came in the first 2 hours |
-| Basic mage | not measured | | The test pawn did not become a mage |
+| Psycaster, one order, 2 days | 283 on day 1, then 0 | | Not valid: the test pawn was also a mage, and 228 of it was mana |
+| Psycaster without mana, one order, 1 day | 55 | | One order lasts 4 hours: 0.0055 a tick, as set |
+| Basic mage (1.00 mana), 5 days | 178 | 7.3 days | About 222 a visit, one visit every 1.5 days, the first at once |
 
-Not measured: how many steps the game skips at normal and top speed (those scenarios failed with "something is holding it paused").
+Not measured: a ley-tap in a closed mountain room, and the real game above 107 ticks a second.
 
-Open for design:
+Decided:
 
-- A pump is faster than the 5 days the spec assumes (1,300 was 5 x 260). Either raise the full charge or accept about 3 days.
-- A reservoir hardly helps: it adds its 150 once (12% of a charge) and does not refill. T036 says to raise this as a design question.
-- FR-006 (any one mage slower than a pump): an experienced mage is below a standard pump but near a Neolithic one.
-- What "Cal has a psylink mana" channelling is in the psycaster run (228 units in 2 hours), and whether that is above the 16-hour figure in R6.
+- **Full charge stays 1,300.** It is 3.6 days for a pump that skips nothing, and 5 to 10 at the play speeds measured. Raising it to make the first figure five would make real play much slower.
+- **Skipped steps are not made up for.** They slow all of the base mod's aether buildings alike.
+- **1.0 of mana gives 200 units, not 270.** Calculated: a basic mage alone needs 10 to 11 days, the experienced one 4 to 5. The first opening takes a basic mage about 4 to 5 days. An experienced mage can still beat one pump when many steps are skipped; whether that needs a daily limit is for the playtest.
+- **Psycasters stay at 0.0055 a tick.** 16 hours a day is 220 units.
+- **The reservoir needs no system of ours.** Left alone it adds its 150 once. Switched by hand between siphon and buffer it beats a pump, without conduits, so Mana storage is a real step before pumps. The altar's text on ways to charge it and the playtest instructions should say so.
+
+For the tests: a randomly made test pawn can keep the base mod's mage vocation (`TM_ClassDiscipline`) after its traits are removed. `TestPawns` has to clear that too, or a psycaster also channels.

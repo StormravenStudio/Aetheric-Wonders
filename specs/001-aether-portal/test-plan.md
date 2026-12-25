@@ -513,6 +513,5 @@ The master is built with this mod active, so it does not by itself show that the
 
 ## Still open
 
-- **FR-006 can fail on balance.** At 0.0055 a psycaster who meditated without any break would give 330 units a day, more than a pump's 260. The us4 test uses normal needs, so the measurement in T036 decides. The same goes for the experienced mage.
-- **SC-003 and game speed:** the base mod can skip flow steps at high speed (base-mod-notes.md). The full-charge test needs them to run as at normal speed; M8 covers the rest.
+- **After T036 (2026-12-25), for the QA Analyst:** SC-003 and FR-006 changed in the spec. A pump's output swings from day to day (260 to 480 units) and drops when the base mod skips flow steps, as it does in our fast-forward. So the us4 pump scenarios need to run every flow step, and both US4-2 scenarios need new limits. FR-006 compares with a pump that skips none; an experienced mage gives in lumps (one visit in about 2.2 days), so three days may be too short to compare.
 - **PRD against spec:** PRD sections 5.1, 5.6 and 5.8 still say Aether engineering, crystals for every upgrade and the earlier looks. The spec wins, and the tests follow it.
