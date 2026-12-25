@@ -23,11 +23,11 @@ namespace AethericWonders.Steps
         {
             return Harness.OnMain(() =>
             {
-                // The game's log buffer knows the severity, but it can be cleared and only holds
-                // the latest entries. The log file has everything since the game started.
+                // The game's log buffer can be cleared and only holds the latest entries; the log
+                // file has everything since the game started. A logging framework may put its own
+                // text in front of ours and change the severity, so only the prefix counts.
                 var found = new HashSet<string>(Log.Messages
-                    .Where(m => m.type != LogMessageType.Message && m.text != null
-                        && m.text.StartsWith(Prefix, StringComparison.Ordinal))
+                    .Where(m => m.text != null && m.text.Contains(Prefix))
                     .Select(m => FirstLine(m.text)));
 
                 string path = Application.consoleLogPath;
@@ -39,14 +39,16 @@ namespace AethericWonders.Steps
                     string line;
                     while ((line = reader.ReadLine()) != null)
                     {
-                        if (line.StartsWith(Prefix, StringComparison.Ordinal))
+                        if (line.Contains(Prefix))
                         {
                             found.Add(line);
                         }
                     }
                 }
 
-                ctx.Assert(found.Count == 0, "logged by Aetheric Wonders: " + string.Join(" | ", found));
+                // Without the prefix, so that this report, once logged, isn't found by a rerun.
+                ctx.Assert(found.Count == 0, "logged by Aetheric Wonders: "
+                    + string.Join(" | ", found.Select(f => f.Replace(Prefix, string.Empty))));
             });
         }
 
