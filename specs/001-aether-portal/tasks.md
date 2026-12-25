@@ -105,7 +105,7 @@
 - [x] T038 [US4] Add the altar's controls for the share mages keep and for switching mage charging off, in `Main/Portal/Charging/AltarChargeGizmos.cs`
 - [x] T039 [US4] Add the steps for US4 in `Pickle/Steps/`. Lead: run `us4-*.feature`
 
-**Checkpoint**: P2 is complete. A Neolithic colony can use the portal without aether buildings.
+**Checkpoint**: P2 is complete. A Neolithic colony can use the portal without aether buildings. Met 2026-12-25 on base mod 1.7.2.121: all 31 US4 runs pass, without Combat Extended.
 
 ---
 
