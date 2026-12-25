@@ -59,7 +59,7 @@
 - [x] T023 [US1] Create `Main/Debug/DebugActions_Portal.cs` (finish the opening, fill the charge, open, set the time left) and the steps for US1 in `Pickle/Steps/`
 - [x] T024 [US1] Create the master test save in code, as in the Rescue Statue mod: `Pickle/Steps/MasterMap.cs` and `MasterSaveSteps.cs` define the map, build it once into `Pickle/Fixtures/aw-colony.rws` with a fingerprint, and never save over it (`test-plan.md`). Nobody makes it by hand. Lead: then run `us1-*.feature`
 
-**Checkpoint**: nobody and nothing is lost in a round trip, including with a save and load in the middle.
+**Checkpoint**: nobody and nothing is lost in a round trip, including with a save and load in the middle. Met 2026-12-24: `us1-step-through.feature` 29 passed, `loads-cleanly` 5 passed (without Combat Extended).
 
 ---
 
