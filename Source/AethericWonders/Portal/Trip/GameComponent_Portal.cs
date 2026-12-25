@@ -1,4 +1,6 @@
+using System;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace AethericWonders
@@ -19,6 +21,21 @@ namespace AethericWonders
         /// <summary>The open trip, or null.</summary>
         public PortalTrip Trip => trip;
 
+        /// <summary>A portal is being opened: the far map is about to be made. Not saved.</summary>
+        public bool Opening { get; private set; }
+
+        /// <summary>Opens the portal in this altar, behind a loading screen. It happens once the
+        /// current tick or click is over, not within this call.</summary>
+        public void StartOpening(Building_PortalAltar altar)
+        {
+            if (!altar.CanSwitchOn.Accepted)
+            {
+                return;
+            }
+            Opening = true;
+            LongEventHandler.QueueLongEvent(() => Open(altar), "AW_OpeningPortal", false, null);
+        }
+
         /// <summary>Records a portal that has just opened. Both ends and the far map exist
         /// already. False if another portal is open.</summary>
         public bool BeginTrip(Building_PortalAltar altar, Building_PortalBack portalBack, PortalDestination destination)
@@ -30,6 +47,7 @@ namespace AethericWonders
             int now = Find.TickManager.TicksGame;
             portalBack.altar = altar;
             destination.tripOpen = true;
+            altar.Notify_PortalOpened();
             trip = new PortalTrip
             {
                 altar = altar,
@@ -79,6 +97,82 @@ namespace AethericWonders
         {
             base.ExposeData();
             Scribe_Deep.Look(ref trip, "trip");
+        }
+
+        /// <summary>Makes the far side. If any part of it fails, all of it is undone and the altar
+        /// keeps its charge.</summary>
+        private void Open(Building_PortalAltar altar)
+        {
+            Opening = false;
+            if (!altar.Spawned || !altar.CanSwitchOn.Accepted)
+            {
+                return;
+            }
+            PortalDestination destination = null;
+            Building_PortalBack portalBack = null;
+            Map map;
+            try
+            {
+                if (!DestinationFinder.TryFindTile(altar.Map.Tile, out PlanetTile tile))
+                {
+                    altar.Notify_NoDestination();
+                    Messages.Message("AW_OpenFailed_NoDestination".Translate(), altar, MessageTypeDefOf.NegativeEvent);
+                    return;
+                }
+                WorldObjectDef def = AethericWondersDefOf.AW_PortalDestination;
+                destination = (PortalDestination)WorldObjectMaker.MakeWorldObject(def);
+                destination.Tile = tile;
+                destination.SetFaction(Faction.OfPlayer);
+                destination.tripOpen = true;
+                Find.WorldObjects.Add(destination);
+                map = GetOrGenerateMapUtility.GetOrGenerateMap(tile, def.overrideMapSize ?? Find.World.info.initialMapSize, def);
+                if (!DestinationFinder.TryFindArrivalSpot(map, out IntVec3 spot))
+                {
+                    Undo(destination, null);
+                    Messages.Message("AW_OpenFailed".Translate(), altar, MessageTypeDefOf.NegativeEvent);
+                    return;
+                }
+                portalBack = (Building_PortalBack)ThingMaker.MakeThing(AethericWondersDefOf.AW_PortalBack);
+                portalBack.SetFaction(Faction.OfPlayer);
+                GenSpawn.Spawn(portalBack, spot, map, Rot4.North);
+                if (spot.Fogged(map))
+                {
+                    FloodFillerFog.FloodUnfog(spot, map);
+                }
+                if (!BeginTrip(altar, portalBack, destination))
+                {
+                    Undo(destination, portalBack);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                LogOnce.Error("open:" + ex.GetType().Name, $"Could not open the aether portal: {ex}");
+                Undo(destination, portalBack);
+                Messages.Message("AW_OpenFailed".Translate(), altar, MessageTypeDefOf.NegativeEvent);
+                return;
+            }
+            Find.LetterStack.ReceiveLetter(
+                "AW_PortalOpenedLabel".Translate(),
+                "AW_PortalOpenedText".Translate(map.Biome.label,
+                    map.mapTemperature.OutdoorTemp.ToStringTemperature("F0"),
+                    AethericWondersMod.Settings.timeOpenDays),
+                LetterDefOf.PositiveEvent,
+                portalBack);
+        }
+
+        private static void Undo(PortalDestination destination, Building_PortalBack portalBack)
+        {
+            if (portalBack != null && portalBack.Spawned)
+            {
+                portalBack.Destroy();
+            }
+            if (destination != null && !destination.Destroyed)
+            {
+                destination.tripOpen = false;
+                // Takes its map with it.
+                destination.Destroy();
+            }
         }
 
         /// <summary>The altar and the portal back still stand, each on a map. This covers a colony

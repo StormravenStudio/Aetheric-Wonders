@@ -96,10 +96,15 @@ namespace AethericWonders
             bool open = OtherEnd != null;
             foreach (Gizmo gizmo in base.GetGizmos())
             {
-                // No send button at all while there is nowhere to send anyone.
-                if (!open && gizmo is Command_Action command && command.icon == EnterTex)
+                if (gizmo is Command_Action command && command.icon == EnterTex)
                 {
-                    continue;
+                    // No send button at all while there is nowhere to send anyone.
+                    if (!open)
+                    {
+                        continue;
+                    }
+                    // Our own window: the game's one also lists prisoners, guests and mechanoids.
+                    command.action = () => Find.WindowStack.Add(new Dialog_SendThroughPortal(this));
                 }
                 yield return gizmo;
             }

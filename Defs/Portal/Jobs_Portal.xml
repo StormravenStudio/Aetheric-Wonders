@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <JobDef>
+    <defName>AW_SwitchOnPortal</defName>
+    <driverClass>AethericWonders.JobDriver_SwitchOnPortal</driverClass>
+    <reportString>switching on the aether portal.</reportString>
+  </JobDef>
+
+</Defs>

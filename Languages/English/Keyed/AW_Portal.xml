@@ -3,6 +3,22 @@
 
   <AW_PortalClosed>The aether portal is closed.</AW_PortalClosed>
 
+  <AW_SwitchOn>Switch on the aether portal</AW_SwitchOn>
+  <AW_CannotSwitchOn>Cannot switch on the aether portal: {0}</AW_CannotSwitchOn>
+  <AW_CannotSwitchOn_Open>It is already open.</AW_CannotSwitchOn_Open>
+  <AW_CannotSwitchOn_AetherOff>Aether is switched off.</AW_CannotSwitchOn_AetherOff>
+  <AW_CannotSwitchOn_NoLink>The link to A RimWorld of Magic is missing.</AW_CannotSwitchOn_NoLink>
+  <AW_CannotSwitchOn_NotOpened>The altar has not torn open for the first time yet.</AW_CannotSwitchOn_NotOpened>
+  <AW_CannotSwitchOn_NotFull>The altar is not fully charged.</AW_CannotSwitchOn_NotFull>
+  <AW_CannotSwitchOn_OtherOpen>Another aether portal is open.</AW_CannotSwitchOn_OtherOpen>
+  <AW_CannotSwitchOn_Opening>An aether portal is opening.</AW_CannotSwitchOn_Opening>
+
+  <AW_OpeningPortal>Opening the aether portal</AW_OpeningPortal>
+  <AW_OpenFailed_NoDestination>The aether portal found nowhere on this planet to lead to. The altar keeps its charge.</AW_OpenFailed_NoDestination>
+  <AW_OpenFailed>The aether portal failed to open. The altar keeps its charge.</AW_OpenFailed>
+  <AW_PortalOpenedLabel>Aether portal open</AW_PortalOpenedLabel>
+  <AW_PortalOpenedText>The aether portal has opened.\n\nKind of land on the far side: {0}\nTemperature there now: {1}\n\nDays it stays open: {2}. Anyone still on the far side when it closes has to walk home.</AW_PortalOpenedText>
+
   <AW_CannotSend_Dead>The dead cannot go through.</AW_CannotSend_Dead>
   <AW_CannotSend_NotOwnPeople>Only your own people can go through.</AW_CannotSend_NotOwnPeople>
   <AW_CannotSend_NotColonyAnimal>Only your colony's animals can go through.</AW_CannotSend_NotColonyAnimal>

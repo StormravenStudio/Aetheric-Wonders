@@ -49,11 +49,11 @@
 - [x] T013 [P] [US1] Create `Main/Portal/Trip/PortalDestination.cs` and `Defs/Portal/WorldObjects_Portal.xml` (research R2; `data-model.md`, `Destination.tripOpen`): keeps the map while the trip is open
 - [x] T014 [P] [US1] Create `Main/Portal/Trip/TravellerRules.cs`, with a reason for every refusal (`data-model.md`, Who can travel)
 - [x] T015 [US1] Create `Main/Portal/Buildings/Building_PortalEnd.cs` (shared `MapPortal` base) and `Building_PortalBack.cs`: the overrides in research R1, the unload flag cleared on the far side, late deliveries kept on their own side
-- [ ] T016 [US1] Create `Main/Portal/Buildings/Building_PortalAltar.cs`: saved `opened` and `charge` (`data-model.md`, `Portal altar.opened`, `Portal altar.charge`), states, and closing the trip when it leaves the map
-- [ ] T017 [US1] Create `Defs/Portal/Buildings_Portal.xml` with both buildings, placeholder textures in `Textures/AethericWonders/Portal/`, and labels that never say just "portal"
-- [ ] T018 [US1] Implement opening in `GameComponent_Portal.cs`: long event, map, portal back, charge used, letter with the land and temperature, everything undone if a part fails, a reason when there is no destination
-- [ ] T019 [US1] Create the switch-on job in `Main/Portal/Trip/JobDriver_SwitchOnPortal.cs` and `Defs/Portal/Jobs_Portal.xml`, with its right-click option for any colonist who can reach the altar
-- [ ] T020 [US1] Create `Main/Portal/UI/Dialog_SendThroughPortal.cs`, using `TravellerRules`, and swap it in for the game's own button on both ends
+- [x] T016 [US1] Create `Main/Portal/Buildings/Building_PortalAltar.cs`: saved `opened` and `charge` (`data-model.md`, `Portal altar.opened`, `Portal altar.charge`), states, and closing the trip when it leaves the map
+- [x] T017 [US1] Create `Defs/Portal/Buildings_Portal.xml` with both buildings, placeholder textures in `Textures/AethericWonders/Portal/`, and labels that never say just "portal"
+- [x] T018 [US1] Implement opening in `GameComponent_Portal.cs`: long event, map, portal back, charge used, letter with the land and temperature, everything undone if a part fails, a reason when there is no destination
+- [x] T019 [US1] Create the switch-on job in `Main/Portal/Trip/JobDriver_SwitchOnPortal.cs` and `Defs/Portal/Jobs_Portal.xml`, with its right-click option for any colonist who can reach the altar
+- [x] T020 [US1] Create `Main/Portal/UI/Dialog_SendThroughPortal.cs`, using `TravellerRules`, and swap it in for the game's own button on both ends
 - [ ] T021 [US1] Create `Main/Portal/UI/Patch_EnterPortalOption.cs`, the plan's one Harmony patch
 - [ ] T022 [P] [US1] Create `Main/Portal/UI/Alert_PortalOpen.cs` (time left, one click to the portal back) and the same as a button on the altar
 - [ ] T023 [US1] Create `Main/Debug/DebugActions_Portal.cs` (finish the opening, fill the charge, open, set the time left) and the steps for US1 in `Pickle/Steps/`

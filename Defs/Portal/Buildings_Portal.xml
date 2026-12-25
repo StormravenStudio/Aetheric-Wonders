@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The colony's end of the portal. Research, menu, cost and work come with T030. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>AW_PortalAltar</defName>
+    <label>aether portal altar</label>
+    <description>A broad stone altar ringed with glowing symbols. Once it has been charged with aether, an aether portal can be torn open in it.</description>
+    <thingClass>AethericWonders.Building_PortalAltar</thingClass>
+    <graphicData>
+      <texPath>AethericWonders/Portal/Altar</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.97, 2.97)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <passability>Impassable</passability>
+    <fillPercent>0.5</fillPercent>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <selectable>true</selectable>
+    <statBases>
+      <MaxHitPoints>1500</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <Beauty>10</Beauty>
+    </statBases>
+    <modExtensions>
+      <!-- Balance numbers (specs/001-aether-portal/data-model.md, Numbers for balancing). -->
+      <li Class="AethericWonders.PortalAltarExtension">
+        <firstOpeningUnits>650</firstOpeningUnits>
+        <fullChargeUnits>1300</fullChargeUnits>
+        <unitsPerMana>270</unitsPerMana>
+        <manaPerSecond>0.01</manaPerSecond>
+        <defaultManaToKeep>0.2</defaultManaToKeep>
+        <unitsPerMeditationTick>0.0055</unitsPerMeditationTick>
+        <meditationRadius>4</meditationRadius>
+        <upgrades>
+          <li>
+            <stoneBlocks>150</stoneBlocks>
+            <rawMagicyte>150</rawMagicyte>
+            <work>4000</work>
+          </li>
+          <li>
+            <stoneBlocks>200</stoneBlocks>
+            <rawMagicyte>250</rawMagicyte>
+            <manaCrystals>6</manaCrystals>
+            <work>6000</work>
+          </li>
+          <li>
+            <stoneBlocks>250</stoneBlocks>
+            <rawMagicyte>400</rawMagicyte>
+            <manaCrystals>15</manaCrystals>
+            <work>8000</work>
+          </li>
+        </upgrades>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- The way back, on the far side: flat and walked over. Code places and removes it. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>AW_PortalBack</defName>
+    <label>aether portal back</label>
+    <description>A shimmering puddle rimmed with gold: the way home through the aether portal. It lasts only as long as the portal is open.</description>
+    <thingClass>AethericWonders.Building_PortalBack</thingClass>
+    <graphicData>
+      <texPath>AethericWonders/Portal/PortalBack</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.97, 2.70)</drawSize>
+    </graphicData>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshOnly</drawerType>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <useHitPoints>false</useHitPoints>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+  </ThingDef>
+
+</Defs>
