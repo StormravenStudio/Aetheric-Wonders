@@ -429,24 +429,27 @@ namespace AethericWonders
                 lines.Add(own);
             }
             AddStateLines(lines);
-            AltarUpgradeControls.AddInspectLines(this, lines);
+            AltarUpgradeControls.AddStepLine(this, lines);
             AddNotWorkingLines(lines);
             return string.Join("\n", lines);
         }
 
-        /// <summary>The state, the charge, and what goes with each.</summary>
+        /// <summary>The state, the charge, and what goes with each. An ordered upgrade comes right
+        /// after the first of these, so that it is in view without scrolling.</summary>
         private void AddStateLines(List<string> lines)
         {
             AltarState state = State;
             if (state == AltarState.NotOpened)
             {
                 lines.Add("AW_AltarNotOpened".Translate(BarFraction.ToStringPercent("F0")));
+                AltarUpgradeControls.AddOrderedLine(this, lines);
                 lines.Add(ModsConfig.RoyaltyActive
                     ? "AW_AltarNeedsMagesOrPsycasters".Translate()
                     : "AW_AltarNeedsMages".Translate());
                 return;
             }
             lines.Add(("AW_AltarState_" + state).Translate());
+            AltarUpgradeControls.AddOrderedLine(this, lines);
             if (state == AltarState.Open)
             {
                 return;

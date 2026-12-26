@@ -152,7 +152,7 @@ Ghosts (customer's new look): a hooded cloak with glowing eyes, no arms, a round
 | Nothing charging | `altar-nothing-charging`, `-selected` |
 | Ready (step 0, closed) | `altar-ready`, `-selected` |
 | Open (step 0) | `altar-open`, `-selected` |
-| Open showing a surprise | `altar-surprise-Eye`, `-Backrooms`, `-Earth`, `-VoidPlanet` |
+| Open showing a surprise | `altar-surprise-Eye`, `-Backrooms`, `-Earth`, `-VoidPlanet`, `-BlockyWorld` |
 | Unavailable | `altar-unavailable`, `-selected` |
 | Colonists around the open altar (layering of crystals) | `altar-open-with-colonists` |
 | Steps 1 to 3, closed and open | `altar-step-N-closed`, `altar-step-N-open` |

@@ -35,13 +35,19 @@ namespace AethericWonders
             }
         }
 
-        public static void AddInspectLines(Building_PortalAltar altar, List<string> lines)
+        public static void AddStepLine(Building_PortalAltar altar, List<string> lines)
         {
             AltarUpgrade upgrade = altar.Upgrade;
             if (upgrade.Step > 0)
             {
                 lines.Add("AW_UpgradeStep".Translate(upgrade.Step, upgrade.MaxStep));
             }
+        }
+
+        /// <summary>What an ordered upgrade still needs.</summary>
+        public static void AddOrderedLine(Building_PortalAltar altar, List<string> lines)
+        {
+            AltarUpgrade upgrade = altar.Upgrade;
             if (!upgrade.Ordered)
             {
                 return;

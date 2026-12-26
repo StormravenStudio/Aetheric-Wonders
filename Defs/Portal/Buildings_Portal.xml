@@ -399,6 +399,17 @@
       <claimable>false</claimable>
       <deconstructible>false</deconstructible>
     </building>
+    <modExtensions>
+      <li Class="AethericWonders.PortalBackExtension">
+        <!-- Drawn at the puddle's pixels per tile, on the same centre, so the two line up. -->
+        <ripples>
+          <texPath>AethericWonders/Portal/PortalBackRipples</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <shaderType>Transparent</shaderType>
+          <drawSize>(4.32, 3.06)</drawSize>
+        </ripples>
+      </li>
+    </modExtensions>
   </ThingDef>
 
 </Defs>
