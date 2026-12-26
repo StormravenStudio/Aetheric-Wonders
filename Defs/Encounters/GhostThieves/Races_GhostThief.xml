@@ -108,18 +108,17 @@
       <li>
         <!-- What is drawn is chosen by the render tree below; the game wants this too. -->
         <bodyGraphicData>
-          <texPath>Things/Pawn/Animal/Squirrel/Squirrel</texPath>
+          <texPath>AethericWonders/Ghosts/GhostCloaked</texPath>
           <graphicClass>Graphic_Multi</graphicClass>
           <shaderType>Transparent</shaderType>
-          <drawSize>1.5</drawSize>
+          <drawSize>1.67</drawSize>
         </bodyGraphicData>
       </li>
     </lifeStages>
   </PawnKindDef>
 
   <!-- The two looks. Transparent, because a cutout shader would lose the see-through cloak.
-       Placeholders: a texture of the game, tinted, until the ghost's own pictures are in
-       Textures/AethericWonders/Ghosts/. -->
+       The ghost fills about 90% of its picture's height, so it stands about 1.5 tiles tall. -->
   <PawnRenderTreeDef>
     <defName>AW_GhostThief</defName>
     <root Class="PawnRenderNodeProperties_Parent">
@@ -131,18 +130,16 @@
           <tagDef>Body</tagDef>
           <nodeClass>AethericWonders.PawnRenderNode_Ghost</nodeClass>
           <cloaked>
-            <texPath>Things/Pawn/Animal/Squirrel/Squirrel</texPath>
+            <texPath>AethericWonders/Ghosts/GhostCloaked</texPath>
             <graphicClass>Graphic_Multi</graphicClass>
             <shaderType>Transparent</shaderType>
-            <color>(0.65, 0.4, 0.9, 0.4)</color>
-            <drawSize>1.5</drawSize>
+            <drawSize>1.67</drawSize>
           </cloaked>
           <uncloaked>
-            <texPath>Things/Pawn/Animal/Squirrel/Squirrel</texPath>
+            <texPath>AethericWonders/Ghosts/GhostUncloaked</texPath>
             <graphicClass>Graphic_Multi</graphicClass>
             <shaderType>Transparent</shaderType>
-            <color>(0.25, 0.5, 1.0, 1.0)</color>
-            <drawSize>1.5</drawSize>
+            <drawSize>1.67</drawSize>
           </uncloaked>
         </li>
       </children>

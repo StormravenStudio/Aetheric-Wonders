@@ -26,12 +26,17 @@ namespace AethericWonders
         }
     }
 
-    /// <summary>The stolen stack, floating in front of the ghost that carries it.</summary>
+    /// <summary>The stolen stack, floating at the chest of the ghost that carries it.</summary>
     public static class GhostLootDrawing
     {
         private const float Size = 0.6f;
         private const float Above = 0.05f;
         private const float Below = 0.01f;
+
+        /// <summary>How far from the ghost's middle towards the way it faces: at the chest seen
+        /// from the front or back, and at the chest's front edge seen from the side.</summary>
+        private const float Chest = 0.12f;
+        private const float Side = 0.28f;
 
         /// <summary>What is drawn for this ghost, and where, when the ghost itself is drawn at
         /// <paramref name="drawLoc"/>. False with empty hands.</summary>
@@ -46,16 +51,17 @@ namespace AethericWonders
             Rot4 facing = ghost.Rotation;
             if (facing == Rot4.North)
             {
-                // Its far side: under the body, high enough to show over the hood.
-                position += new Vector3(0f, -Below, 0.65f);
+                // Its far side: behind the body, seen only through a see-through cloak.
+                position += new Vector3(0f, -Below, Chest);
             }
             else if (facing == Rot4.South)
             {
-                position += new Vector3(0f, Above, -0.3f);
+                position += new Vector3(0f, Above, -Chest);
             }
             else
             {
-                position += new Vector3(facing == Rot4.East ? 0.5f : -0.5f, Above, -0.15f);
+                // Half over the body.
+                position += new Vector3(facing == Rot4.East ? Side : -Side, Above, -Chest);
             }
             return true;
         }
