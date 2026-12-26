@@ -21,6 +21,7 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 
 - Tags: `@royalty`, `@biotech`, `@ideology`, `@ce` need that DLC or mod; filter them out where it is missing. Everything else must pass with no DLC. `@slow` runs for game days. `@r6` marks the one scenario about the first opening also filling the first charge.
 - **Slaves need Ideology**, so the slave round trip is its own `@ideology` scenario.
+- **Two allowed startup errors (owner 2026-12-25):** without Ideology, the base mod logs an error for each of its own speech sounds `TM_Speech_Ideoligious_Male` and `TM_Speech_Ideoligious_Female`. loads-cleanly allows those two, by name, only when Ideology is not loaded. Every other error fails, and with Ideology nothing is allowed.
 - **Combat Extended** runs on 1.7 (the owner has played with it). It needs its own mod list, hence `@ce`. Run `us5-*` and `us6-*` again in that setup: that is how US5-7 and US6-15 are covered in full. **[On hold: Combat Extended, owner 2026-12-25. Not tested, not passed. It replaces the "runs on 1.7" statement; `@ce` scenarios are also `@wip`.]**
 - **No hand-made save:** the test code builds the master test save itself (see "Test map").
 - **`@wip` on the surprises** (`@phase11` in us1 and looks): whoever builds T069 removes the tag from those scenarios and changes nothing else.
@@ -180,7 +181,7 @@ Manual: ripples and other movement (M6); the "give up the animals" button on the
 
 Put them in `Pickle/Steps/` (T005, the master save steps T024). Rules from `_studio/templates/pickle-steps/README.md`: all game access on the main thread. Take the ready-made steps: the master save steps and `I save and reload the game` from RescueStatue's `MasterSaveSteps.cs` (with `MasterMap.cs`, `MasterBuild.cs`), `the game runs for {int} ticks` from ColonistNamePlates' `CommonSteps.cs`.
 
-Built-in steps used: `the save {string} is loaded`, `mod {string} is loaded`, `mod {string} loads after {string}`, `no errors were logged`, `no errors were logged while the game started`, `no warnings from mod {string}`, `def {string} exists`, `def {string} of type {string} exists`, `I move the camera to (x, z)`, `I zoom the camera to N cells`, `I select {string}`, `I take a screenshot {string}`, `I close all dialogs`. The camera, select and screenshot steps have not been tried in an unattended run with a save; if one fails off the main thread, replace it with a main-thread version.
+Built-in steps used: `the save {string} is loaded`, `mod {string} is loaded`, `mod {string} loads after {string}`, `no errors were logged`, `no warnings from mod {string}`, `def {string} exists`, `def {string} of type {string} exists`, `I move the camera to (x, z)`, `I zoom the camera to N cells`, `I select {string}`, `I take a screenshot {string}`, `I close all dialogs`. The camera, select and screenshot steps have not been tried in an unattended run with a save; if one fails off the main thread, replace it with a main-thread version.
 
 ### Conventions
 
@@ -197,6 +198,7 @@ Built-in steps used: `the save {string} is loaded`, `mod {string} is loaded`, `m
 | Step | Must do or check |
 |---|---|
 | `no Harmony patch of Aetheric Wonders is on a method of the base mod or the mods it needs` | Go through Harmony's patched methods; none owned by this mod's instance may be in TorannMagic, JecsLite or RWoM Core assemblies |
+| `no errors were logged while the game started, except the base mod's two missing speech sounds without Ideology` | Replaces the built-in `no errors were logged while the game started` and reads the same source (Pickle's `LogWatch.BootErrors` and `BootErrorTotal`). With Ideology loaded (`ModsConfig.IdeologyActive`), any error fails. Without it, at most one of each of these may be there, matched on the whole message (ordinal): `TM_Speech_Ideoligious_Male SubSound TM_Speech_Ideoligious_Male_0 has no resolvedGrains.` and `TM_Speech_Ideoligious_Female SubSound TM_Speech_Ideoligious_Female_0 has no resolvedGrains.` Neither has to be there. Any other error fails, a second copy of either included. `BootErrors` holds only the first 50, so it also fails when `BootErrorTotal` is larger than the number of entries held. The failure message lists the errors that were not allowed and the total |
 
 ### Phase 3 (US1)
 

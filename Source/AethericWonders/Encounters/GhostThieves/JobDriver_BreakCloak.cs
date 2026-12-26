@@ -3,6 +3,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace AethericWonders
 {
@@ -89,14 +90,20 @@ namespace AethericWonders
         /// ghost is selected.</summary>
         public static Command_Action Button(Pawn_GhostThief ghost)
         {
+            Pawn mage = NearestMage(ghost, out string whyNot);
+            // The cost is a flat amount; the text gives it as a share of the picked mage's own mana.
+            float max = mage == null ? 0f : BaseMod.Bridge.ManaMax(mage);
+            string cost = max > 0f
+                ? (Numbers.breakCloakMana / max).ToStringPercent("F0")
+                : "AW_BreakCloakCostByMage".Translate().ToString();
             var button = new Command_Action
             {
                 defaultLabel = "AW_BreakCloak".Translate(),
-                defaultDesc = "AW_BreakCloakDesc".Translate(Numbers.breakCloakMana.ToStringPercent("F0")),
+                defaultDesc = "AW_BreakCloakDesc".Translate(cost),
                 icon = Icon,
                 action = () => SendNearest(ghost)
             };
-            if (NearestMage(ghost, out string whyNot) == null)
+            if (mage == null)
             {
                 button.Disable(whyNot);
             }
@@ -176,7 +183,8 @@ namespace AethericWonders
                 int distance = pawn.Position.DistanceToSquared(ghost.Position);
                 // The way there is the dearest to ask about, so it comes last.
                 if (distance < best && pawn.IsColonistPlayerControlled && !pawn.Downed && !pawn.Deathresting
-                    && !IsBreaking(pawn) && CanGetThere(pawn, ghost))
+                    && !IsBreaking(pawn) && (pawn.GetLord()?.AllowsFloatMenu(pawn).Accepted ?? true)
+                    && CanGetThere(pawn, ghost))
                 {
                     nearest = pawn;
                     best = distance;

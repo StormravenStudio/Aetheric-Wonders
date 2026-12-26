@@ -9,6 +9,7 @@ using RimWorks.Pickle;
 using RimWorks.Pickle.Runtime;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace AethericWonders.Steps
 {
@@ -119,6 +120,8 @@ namespace AethericWonders.Steps
         internal static async Task<bool> TickUntil(PickleContext ctx, int maxTicks, Func<bool> done)
         {
             int ran = 0;
+            // Mental states already on when the run began are the scenario's own doing.
+            var ownStates = new HashSet<MentalState>();
             while (true)
             {
                 await FinishLongEvents(ctx);
@@ -142,9 +145,14 @@ namespace AethericWonders.Steps
                         {
                             break;
                         }
+                        if (ran == 0)
+                        {
+                            ownStates.UnionWith(HomeColonists(TestState.Of(ctx))
+                                .Where(p => p.InMentalState).Select(p => p.MentalState));
+                        }
                         if (ran % TicksPerChunk == 0)
                         {
-                            Upkeep(ctx, maxTicks);
+                            Upkeep(ctx, maxTicks, ownStates);
                         }
                         FinishFlowSteps(flows);
                         Find.TickManager.DoSingleTick();
@@ -179,8 +187,10 @@ namespace AethericWonders.Steps
         }
 
         /// <summary>Test pumps have no power net and must not break down. In runs of half a day or
-        /// more, the mages and psycasters are kept fed and content on the bare test field.</summary>
-        private static void Upkeep(PickleContext ctx, int maxTicks)
+        /// more, the mages, the psycasters and every free colonist at home are kept fed and content
+        /// on the bare test field, and a colonist who breaks down anyway is brought round, so that
+        /// no tantrum wrecks what is being measured.</summary>
+        private static void Upkeep(PickleContext ctx, int maxTicks, HashSet<MentalState> ownStates)
         {
             TestState state = TestState.Of(ctx);
             if (state.PumpsPlaced)
@@ -199,15 +209,39 @@ namespace AethericWonders.Steps
             {
                 foreach (Pawn pawn in TestState.FindAll(id))
                 {
-                    if (pawn.needs?.food != null)
-                    {
-                        pawn.needs.food.CurLevel = pawn.needs.food.MaxLevel;
-                    }
-                    if (pawn.needs?.mood != null)
-                    {
-                        pawn.needs.mood.CurLevel = pawn.needs.mood.MaxLevel;
-                    }
+                    FeedAndCheer(pawn);
                 }
+            }
+            foreach (Pawn pawn in HomeColonists(state))
+            {
+                FeedAndCheer(pawn);
+                // A full mood doesn't rule out a social fight or a break another mod starts.
+                if (pawn.InMentalState && !ownStates.Contains(pawn.MentalState))
+                {
+                    pawn.MentalState.RecoverFromState();
+                }
+            }
+        }
+
+        /// <summary>The free colonists on the home map; where the scenario named none, on every
+        /// home map. A new list, safe to go through while their states change.</summary>
+        private static List<Pawn> HomeColonists(TestState state)
+        {
+            return Find.Maps
+                .Where(m => state.HomeMapId >= 0 ? m.uniqueID == state.HomeMapId : m.IsPlayerHome)
+                .SelectMany(m => m.mapPawns.FreeColonistsSpawned)
+                .ToList();
+        }
+
+        private static void FeedAndCheer(Pawn pawn)
+        {
+            if (pawn.needs?.food != null)
+            {
+                pawn.needs.food.CurLevel = pawn.needs.food.MaxLevel;
+            }
+            if (pawn.needs?.mood != null)
+            {
+                pawn.needs.mood.CurLevel = pawn.needs.mood.MaxLevel;
             }
         }
     }

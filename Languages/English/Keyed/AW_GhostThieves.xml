@@ -5,6 +5,7 @@
   <AW_GhostTook>A ghost thief escaped through the aether portal. It took: {0}</AW_GhostTook>
   <AW_BreakCloak>Break cloak</AW_BreakCloak>
   <AW_BreakCloakDesc>Send the nearest mage who can to break this ghost thief's cloak for good. The mage goes within range and sight of it first. Mana cost: {0}.\n\nTo choose who goes, select a mage and right-click the ghost.</AW_BreakCloakDesc>
+  <AW_BreakCloakCostByMage>depends on the mage who goes</AW_BreakCloakCostByMage>
   <AW_BreakCloakNoMana>{0} does not have enough mana.</AW_BreakCloakNoMana>
   <AW_BreakCloakNoPath>{0} can't get there.</AW_BreakCloakNoPath>
   <AW_BreakCloakOnTheWay>{0} is already on the way.</AW_BreakCloakOnTheWay>
