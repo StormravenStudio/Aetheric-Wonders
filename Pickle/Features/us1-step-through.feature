@@ -354,13 +354,14 @@ Feature: US1 - Step through and come home
 
   @phase11
   Scenario: US1-13 - about one opening in ten shows a surprise, the weights decide which, and a weight of 0 never comes up
-    Given the surprise chance is set to 0.1 with weights "Eye 1, Backrooms 1, Earth 1, VoidPlanet 1"
+    Given the surprise chance is set to 0.1 with weights "Eye 1, Backrooms 1, Earth 1, VoidPlanet 1, BlockyWorld 1"
     When I sample 5000 surprise picks as "even"
     Then the surprise sample "even" has a surprise in between 8 and 12 percent of picks
-    And the surprise sample "even" has "Eye" in between 1.5 and 3.5 percent of picks
-    And the surprise sample "even" has "Backrooms" in between 1.5 and 3.5 percent of picks
-    And the surprise sample "even" has "Earth" in between 1.5 and 3.5 percent of picks
-    And the surprise sample "even" has "VoidPlanet" in between 1.5 and 3.5 percent of picks
+    And the surprise sample "even" has "Eye" in between 1 and 3 percent of picks
+    And the surprise sample "even" has "Backrooms" in between 1 and 3 percent of picks
+    And the surprise sample "even" has "Earth" in between 1 and 3 percent of picks
+    And the surprise sample "even" has "VoidPlanet" in between 1 and 3 percent of picks
+    And the surprise sample "even" has "BlockyWorld" in between 1 and 3 percent of picks
     Given the surprise chance is set to 0.1 with weights "Eye 3, Backrooms 1, Earth 1, VoidPlanet 0"
     When I sample 5000 surprise picks as "uneven"
     Then the surprise sample "uneven" has a surprise in between 8 and 12 percent of picks
@@ -368,11 +369,12 @@ Feature: US1 - Step through and come home
     And the surprise sample "uneven" has "Backrooms" in between 1 and 3 percent of picks
     And the surprise sample "uneven" has "Earth" in between 1 and 3 percent of picks
     And the surprise sample "uneven" has "VoidPlanet" in between 0 and 0 percent of picks
+    And the surprise sample "uneven" has "BlockyWorld" in between 0 and 0 percent of picks
 
   @phase11
   Scenario: US1-13 - with every weight 0 there is never a surprise, even at a chance of 1
-    Given the surprise list holds "Eye, Backrooms, Earth, VoidPlanet", each with a picture
-    And the surprise chance is set to 1 with weights "Eye 0, Backrooms 0, Earth 0, VoidPlanet 0"
+    Given the surprise list holds "Eye, Backrooms, Earth, VoidPlanet, BlockyWorld", each with a picture
+    And the surprise chance is set to 1 with weights "Eye 0, Backrooms 0, Earth 0, VoidPlanet 0, BlockyWorld 0"
     When I sample 5000 surprise picks as "none"
     Then the surprise sample "none" has a surprise in between 0 and 0 percent of picks
     Given a fully charged portal altar stands at (100, 100)

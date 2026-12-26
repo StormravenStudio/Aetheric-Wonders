@@ -125,6 +125,7 @@ Feature: Aether Portal - look states
       | Backrooms  |
       | Earth      |
       | VoidPlanet |
+      | BlockyWorld |
 
   # --- upgrade steps 0 to 3, closed and open -------------------------------------------------------------
   # Step 0 closed is "altar-ready" and step 0 open is "altar-open" above.
