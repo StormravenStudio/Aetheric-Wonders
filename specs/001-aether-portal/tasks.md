@@ -182,11 +182,12 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 ## Phase 11: Art, compatibility and polish
 
 - [ ] T060 [P] Lead: art rounds with the customer (Artist), starting once T017 has fixed the texture paths: altar, black hole, crystals and chains, the ripples around the puddle, in `Textures/AethericWonders/`. The customer makes the puddle and both ghosts (art kit 1) and the button icons (a second kit) from our prompts: turn those pictures into textures, without a new round
-  - 2026-12-25: the altar art (closed, open, crystals, chains, light and shadow) is in the game from the approved mockup round 4, and matches it in the game. us7 12 passed, `@looks` 29 passed, loads-cleanly 7 of 7. Still open: the ghost pictures (art kit 1) and the button icons.
+  - 2026-12-25: the altar art (closed, open, crystals, chains, light and shadow) is in the game from the approved mockup round 4, and matches it in the game. us7 12 passed, `@looks` 29 passed, loads-cleanly 7 of 7. Still open then: the ghost pictures (art kit 1) and the button icons.
+  - Later on 2026-12-25: the ghosts have their art, made by the customer for this mod. Still open: the button icons (their own art kit) and the gold ripples around the puddle, which we draw ourselves (spec, Session 2026-12-24).
 - [X] T061 [P] Go through all text in `Languages/English/Keyed/` and the Defs: names, reasons for refusals, and that SC-008 holds from the altar's text alone
 - [ ] T062 Add what Combat Extended needs on our own ghost Def in `Patches/`, if it needs anything. Lead: run `us5-*` and `us6-*` with it **[On hold: Combat Extended, owner 2026-12-25. Not tested, not passed.]**
 - [x] T069 [US1] Surprises in the portal (changes C2 and C3, FR-031, US1-13 to US1-15, data-model.md "Surprises"): the chance and list on the altar's Def, the pick saved in the trip, the layer over the black hole, a debug action that changes the open portal to a chosen surprise, stand-in pictures with weight 0 for `Eye`, `Backrooms`, `Earth` and `VoidPlanet` in `Textures/AethericWonders/Portal/Surprises/`. Tests in us1 and one `@looks` scenario for each picture
-- [ ] T070 [US1] Art kit 2: turn the customer's four pictures into textures (cut out the inside of the ring, see-through outside, the size and place of `AltarOpen.png`), then set their weights to 1
+- [ ] T070 [US1] Art kit 2: turn the four finished pictures the customer makes for this mod from our prompts into textures. Never use her reference pictures (cut out the inside of the ring, see-through outside, the size and place of `AltarOpen.png`), then set their weights to 1
 - [x] T066 [US8] Measured pump strength beside the "Charge from pumps and pipes" slider (owner, 2026-12-25 12:33; missed in T058, do before T063). First add it to FR-026 and its scenarios, `data-model.md` (Mod settings) and the tests, then build it:
   - Show how strong the player's pumps are against what the altar was balanced for, the suggested percentage and a "Use suggested" button. Example: "Your pumps deliver about 250% of what the altar was balanced for. Suggested setting: 40%". Never change the slider automatically
   - It needs a loaded game and about a day of pump running; before that, "No pump measured yet". If the base mod's readout is missing, hide the suggestion; the slider still works
@@ -198,6 +199,9 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
   - Done 2026-12-25: a full reservoir gives 35 to 48% of a charge (us4 US4-15)
 - [ ] T063 Lead: run everything with no DLCs and with all DLCs that are available, and record it in `specs/001-aether-portal/tasks.md`
 - [ ] T064 Lead: code review, security review, the full test run and the look check, as in the studio's workflow. Record the results in `specs/001-aether-portal/tasks.md`
+  - 2026-12-25: both reviews approved after one round of fixes (PR comments). Removing the mod during a trip breaks the far map, as with any custom map: say so in the Workshop text and the playtest instructions.
+  - Look check so far (report 2026-12-25_194857): ghosts, surprises, puddle, altar states, messages and windows are right. To improve: when an upgrade is ordered, its line sits below the fold of the altar's text; move it up.
+  - Still to do: the full run after T063, T070 and the open part of T060.
 - [ ] T065 Lead: write the progress update in `docs/updates/` and the playtest instructions, mentioning the first charge that comes with the opening, and camp raids after closing
 
 ---

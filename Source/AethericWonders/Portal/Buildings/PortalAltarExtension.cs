@@ -83,7 +83,7 @@ namespace AethericWonders
             foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
             {
                 if (def.stuffProps?.categories != null
-                    && def.thingCategories?.Contains(ThingCategoryDefOf.StoneBlocks) == true
+                    && def.IsWithinCategory(ThingCategoryDefOf.StoneBlocks)
                     && !def.stuffProps.categories.Contains(category))
                 {
                     def.stuffProps.categories.Add(category);

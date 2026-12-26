@@ -98,9 +98,13 @@ namespace AethericWonders.Steps
                 List<ThingDef> stuffs = GenStuff.AllowedStuffsFor(def).ToList();
                 ctx.Assert(def.costStuffCount > 0 && stuffs.Count > 0, "it costs no stone");
                 List<string> others = stuffs.Where(s => s.defName == "RawMagicyte"
-                        || s.thingCategories?.Contains(ThingCategoryDefOf.StoneBlocks) != true)
+                        || !s.IsWithinCategory(ThingCategoryDefOf.StoneBlocks))
                     .Select(s => s.defName).ToList();
                 ctx.Assert(others.Count == 0, "it can be built from: " + string.Join(", ", others));
+                List<string> missing = DefDatabase<ThingDef>.AllDefsListForReading
+                    .Where(d => d.IsStuff && d.IsWithinCategory(ThingCategoryDefOf.StoneBlocks) && !stuffs.Contains(d))
+                    .Select(d => d.defName).ToList();
+                ctx.Assert(missing.Count == 0, "it cannot be built from: " + string.Join(", ", missing));
                 ctx.Assert(def.costList?.Any(c => c.count > 0) == true, "it costs no other material");
                 float work = def.GetStatValueAbstract(StatDefOf.WorkToBuild, ColonySteps.AltarStuff);
                 ctx.Assert(work > 0f, "it takes no work");
@@ -114,7 +118,7 @@ namespace AethericWonders.Steps
             {
                 IEnumerable<ThingDef> materials = ColonySteps.AltarDef.costList.Select(c => c.thingDef)
                     .Concat(DefDatabase<ThingDef>.AllDefsListForReading.Where(d =>
-                        d.thingCategories?.Contains(ThingCategoryDefOf.StoneBlocks) == true));
+                        d.IsWithinCategory(ThingCategoryDefOf.StoneBlocks)));
                 List<string> industrial = materials.Where(NeedsIndustry).Select(d => d.defName).ToList();
                 ctx.Assert(industrial.Count == 0, "these need Industrial research: " + string.Join(", ", industrial));
             });
