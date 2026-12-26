@@ -6,12 +6,13 @@ The only code that touches the base mod's types is `AethericWonders.Bridge.dll` 
 
 | Member | Uses in the base mod |
 |---|---|
-| `bool Available(BridgeArea area)` | areas: `Aether`, `Mana`, `Suppressors`, `Elementals` |
+| `bool Available(BridgeArea area)` | areas: `Aether`, `Mana`, `Suppressors`, `Elementals`, `PumpReadout` |
 | `bool AetherEnabled` | `AetherFlowToggleUtility.IsEnabled` |
 | `bool HasMana(Pawn)` | `GetCompAbilityUserMagic`, `IsMagicUser`, `Mana` |
 | `float ManaLevel(Pawn)`, `float ManaMax(Pawn)` | `Need_Mana.CurLevel`, `MaxLevel` |
 | `bool TrySpendMana(Pawn, float)` | `Need_Mana.CurLevel`. Never goes below 0 |
 | `bool InActiveSuppressor(Map, IntVec3)` | `CompAetherFieldSuppressor.IsActive`, `EffectiveRadius` |
+| `void ReadPumpSteps(Thing altar, record)` | every pump on the altar's pipe network: `CompAetherPump.LastStepTransferred`, `IsActive`, the air density where it draws |
 | `void PrepareSummoned(Pawn)` | `TMPawnSummoned.validSummoning`, `Temporary` |
 
 In the other direction, `CompAetherIntake` implements the base mod's `IAetherPipeConsumer` and passes what it gets to the altar:
@@ -40,5 +41,6 @@ Defs of the base mod that we refer to by name:
 | `Mana` | Mages can't channel or break cloaks. Psycasters and pipes still work |
 | `Suppressors` | Suppressors don't break cloaks. Grenades and mages still do |
 | `Elementals` | That encounter never happens |
+| `PumpReadout` | The mod options suggest no pipe-charge setting. The slider still works |
 
 The altar's inspect text names what isn't working.

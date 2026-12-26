@@ -133,6 +133,11 @@ namespace AethericWonders
         {
             foreach (HostilePawnOption option in Properties.options)
             {
+                // A free creature (a config error) would be chosen without end.
+                if (option.cost <= 0f)
+                {
+                    continue;
+                }
                 PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(option.kind);
                 if (kind == null)
                 {

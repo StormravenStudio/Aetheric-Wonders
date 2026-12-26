@@ -138,10 +138,12 @@ Run 2026-12-25: loads-cleanly passes; us5 passes 10 of 11. US5-7 (Combat Extende
 - [x] T049 [US6] Create `Main/Encounters/GhostThieves/EncounterWorker_GhostThieves.cs` and `Defs/Encounters/Encounter_GhostThieves.xml`, including what happens when the portal closes
 - [x] T050 [US6] Break the cloak by grenade (`Notify_Explosion`) and by field suppressor, in `Main/Encounters/GhostThieves/CloakBreaking.cs`
 - [x] T051 [US6] Create the mages' order in `Main/Encounters/GhostThieves/JobDriver_BreakCloak.cs`, with its button and targeting
-- [ ] T052 [US6] Create `Main/Encounters/GhostThieves/PawnRenderNode_Ghost.cs` for the two looks and the loot floating in front, with placeholder textures in `Textures/AethericWonders/Ghosts/`
+- [x] T052 [US6] Create `Main/Encounters/GhostThieves/PawnRenderNode_Ghost.cs` for the two looks and the loot floating in front, with placeholder textures in `Textures/AethericWonders/Ghosts/`
 - [x] T053 [US6] Add the steps for US6 in `Pickle/Steps/`. Lead: run `us6-*.feature`
 
 Run 2026-12-25: us6 39 passed, 1 skipped (US6-15, on hold), loads-cleanly 7 of 7, us5 10 passed and 1 skipped (US5-7, on hold). T052 stays open: both ghost looks are still a tinted stand-in until the customer's pictures arrive (art kit 1) or placeholders are drawn.
+
+Later on 2026-12-25: T052 done. Both looks use the customer's own art, with the loot at the chest. us6 39 passed and 1 on hold, `@looks` 34 of 34, loads-cleanly 7 of 7.
 
 **Checkpoint**: P3 is complete.
 
@@ -183,13 +185,17 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
   - 2026-12-25: the altar art (closed, open, crystals, chains, light and shadow) is in the game from the approved mockup round 4, and matches it in the game. us7 12 passed, `@looks` 29 passed, loads-cleanly 7 of 7. Still open: the ghost pictures (art kit 1) and the button icons.
 - [X] T061 [P] Go through all text in `Languages/English/Keyed/` and the Defs: names, reasons for refusals, and that SC-008 holds from the altar's text alone
 - [ ] T062 Add what Combat Extended needs on our own ghost Def in `Patches/`, if it needs anything. Lead: run `us5-*` and `us6-*` with it **[On hold: Combat Extended, owner 2026-12-25. Not tested, not passed.]**
-- [ ] T066 [US8] Measured pump strength beside the "Charge from pumps and pipes" slider (owner, 2026-12-25 12:33; missed in T058, do before T063). First add it to FR-026 and its scenarios, `data-model.md` (Mod settings) and the tests, then build it:
+- [x] T069 [US1] Surprises in the portal (changes C2 and C3, FR-031, US1-13 to US1-15, data-model.md "Surprises"): the chance and list on the altar's Def, the pick saved in the trip, the layer over the black hole, a debug action that changes the open portal to a chosen surprise, stand-in pictures with weight 0 for `Eye`, `Backrooms`, `Earth` and `VoidPlanet` in `Textures/AethericWonders/Portal/Surprises/`. Tests in us1 and one `@looks` scenario for each picture
+- [ ] T070 [US1] Art kit 2: turn the customer's four pictures into textures (cut out the inside of the ring, see-through outside, the size and place of `AltarOpen.png`), then set their weights to 1
+- [x] T066 [US8] Measured pump strength beside the "Charge from pumps and pipes" slider (owner, 2026-12-25 12:33; missed in T058, do before T063). First add it to FR-026 and its scenarios, `data-model.md` (Mod settings) and the tests, then build it:
   - Show how strong the player's pumps are against what the altar was balanced for, the suggested percentage and a "Use suggested" button. Example: "Your pumps deliver about 250% of what the altar was balanced for. Suggested setting: 40%". Never change the slider automatically
   - It needs a loaded game and about a day of pump running; before that, "No pump measured yet". If the base mod's readout is missing, hide the suggestion; the slider still works
   - Measure before the slider is applied, leave reservoirs out, compare each pump type with its own baseline, and don't let thin aether or skipped steps pass for a weaker pump. `CompAetherPump.LastStepTransferred` is public; `transferRatePerStep` alone is not enough, because pipe flow is also capped by a fixed 0.2 in the base mod's code (0.065 before its update)
   - If it can't be made reliable, ask the owner instead of shipping it
-- [ ] T067 [US6] The base mod's grenade signal, `RWoMEvents.AetherSilenceDetonated` (owner, 2026-12-25 12:33): correct `base-mod-notes.md`, which says there is no event. Use the signal only if it is clearly sturdier than `Notify_Explosion`, and then keep the current way as the fallback. No Harmony
-- [ ] T068 [US4] Reservoirs now hold 1,500 instead of 150 (owner, 2026-12-25 12:33): measure how much of a charge a full one gives (up to about 44% expected), and correct the notes and the playtest instructions if needed
+  - Done 2026-12-25 (aa6c0b4): us8 29 of 29, `@looks` 30 of 30, loads-cleanly 7 of 7
+- [x] T067 [US6] (2026-12-25: notes corrected; not used, because it isn't clearly sturdier. Reason in base-mod-notes.md) The base mod's grenade signal, `RWoMEvents.AetherSilenceDetonated` (owner, 2026-12-25 12:33): correct `base-mod-notes.md`, which says there is no event. Use the signal only if it is clearly sturdier than `Notify_Explosion`, and then keep the current way as the fallback. No Harmony
+- [x] T068 [US4] Reservoirs now hold 1,500 instead of 150 (owner, 2026-12-25 12:33): measure how much of a charge a full one gives (up to about 44% expected), and correct the notes and the playtest instructions if needed
+  - Done 2026-12-25: a full reservoir gives 35 to 48% of a charge (us4 US4-15)
 - [ ] T063 Lead: run everything with no DLCs and with all DLCs that are available, and record it in `specs/001-aether-portal/tasks.md`
 - [ ] T064 Lead: code review, security review, the full test run and the look check, as in the studio's workflow. Record the results in `specs/001-aether-portal/tasks.md`
 - [ ] T065 Lead: write the progress update in `docs/updates/` and the playtest instructions, mentioning the first charge that comes with the opening, and camp raids after closing

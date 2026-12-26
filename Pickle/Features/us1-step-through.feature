@@ -1,5 +1,6 @@
 Feature: US1 - Step through and come home
-  Spec 001 (specs/001-aether-portal/spec.md), User Story 1. Needs phase 3 of tasks.md and nothing later.
+  Spec 001 (specs/001-aether-portal/spec.md), User Story 1. Needs phase 3 of tasks.md and nothing later,
+  except the surprises at the end (@phase11, task T069), which also close the portal (phase 4).
   Scenarios that close a portal are in us2-clock-runs-out.feature (US1-7 and the end of US1-10).
 
   Custom steps and the master test map are described in specs/001-aether-portal/test-plan.md.
@@ -173,6 +174,25 @@ Feature: US1 - Step through and come home
     And "Pim" cannot be sent through from the altar
     And "Gus" cannot be sent through from the altar
 
+  Scenario: US1-6 FR-012 - a drafted colonist cannot take a prisoner through by carrying them, but can take a downed colonist
+    Given a fully charged portal altar stands at (100, 100)
+    And a colonist named "Ana" stands at (94, 100)
+    And a prisoner named "Pim" stands at (93, 100)
+    And a colonist named "Cal" stands at (94, 104)
+    And a colonist named "Ben" stands at (93, 104)
+    And "Pim" is knocked down
+    And "Ben" is knocked down
+    And the portal is opened
+    And "Ana" is drafted and carrying "Pim"
+    Then the altar's enter option for "Ana" is refused, and says why
+    When the game runs for 1500 ticks
+    Then everyone in "Ana, Pim" is on the home side
+    Given "Cal" is drafted and carrying "Ben"
+    When "Cal" takes the altar's enter option
+    And the game runs until everyone in "Cal, Ben" is on the far side, at most 5000 ticks
+    Then everyone in "Ana, Pim" is on the home side
+    And no errors were logged
+
   Scenario: US1-6 - a golem of the colony cannot be sent
     Given a fully charged portal altar stands at (100, 100)
     And a golem named "Gol" stands at (92, 100)
@@ -327,3 +347,93 @@ Feature: US1 - Step through and come home
       | 1     |
       | 150   |
       | 300   |
+
+  # --- US1-13 to US1-15, FR-031: surprises in the portal ------------------------------------------
+  # Every scenario sets the chance and weights it needs; the shipped ones are not relied on.
+  # The sampling uses the pick a new trip makes, with a fixed seed, and opens nothing.
+
+  @phase11
+  Scenario: US1-13 - about one opening in ten shows a surprise, the weights decide which, and a weight of 0 never comes up
+    Given the surprise chance is set to 0.1 with weights "Eye 1, Backrooms 1, Earth 1, VoidPlanet 1"
+    When I sample 5000 surprise picks as "even"
+    Then the surprise sample "even" has a surprise in between 8 and 12 percent of picks
+    And the surprise sample "even" has "Eye" in between 1.5 and 3.5 percent of picks
+    And the surprise sample "even" has "Backrooms" in between 1.5 and 3.5 percent of picks
+    And the surprise sample "even" has "Earth" in between 1.5 and 3.5 percent of picks
+    And the surprise sample "even" has "VoidPlanet" in between 1.5 and 3.5 percent of picks
+    Given the surprise chance is set to 0.1 with weights "Eye 3, Backrooms 1, Earth 1, VoidPlanet 0"
+    When I sample 5000 surprise picks as "uneven"
+    Then the surprise sample "uneven" has a surprise in between 8 and 12 percent of picks
+    And the surprise sample "uneven" has "Eye" in between 4.5 and 7.5 percent of picks
+    And the surprise sample "uneven" has "Backrooms" in between 1 and 3 percent of picks
+    And the surprise sample "uneven" has "Earth" in between 1 and 3 percent of picks
+    And the surprise sample "uneven" has "VoidPlanet" in between 0 and 0 percent of picks
+
+  @phase11
+  Scenario: US1-13 - with every weight 0 there is never a surprise, even at a chance of 1
+    Given the surprise list holds "Eye, Backrooms, Earth, VoidPlanet", each with a picture
+    And the surprise chance is set to 1 with weights "Eye 0, Backrooms 0, Earth 0, VoidPlanet 0"
+    When I sample 5000 surprise picks as "none"
+    Then the surprise sample "none" has a surprise in between 0 and 0 percent of picks
+    Given a fully charged portal altar stands at (100, 100)
+    When the portal is opened
+    Then the portal is open
+    And the altar shows no surprise
+    And no errors were logged
+
+  @phase11
+  Scenario: US1-14 - the same picture survives saving and loading until the portal closes, and the next opening is picked anew
+    Given the surprise chance is set to 1 with weights "Eye 1, Backrooms 0, Earth 0, VoidPlanet 0"
+    And a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    Then the altar shows the surprise "Eye"
+    # A pick made again on load, or while open, would now come out as Earth.
+    Given the surprise chance is set to 1 with weights "Eye 0, Backrooms 0, Earth 1, VoidPlanet 0"
+    When the game runs for 600 ticks
+    And I save and reload the game
+    Then the portal is open
+    And the altar shows the surprise "Eye"
+    When the portal is closed early
+    Then the altar shows no surprise
+    When the altar's progress is set to 100 percent
+    And the portal is opened
+    Then the altar shows the surprise "Earth"
+    Given the surprise chance is set to 0 with weights "Eye 1, Backrooms 1, Earth 1, VoidPlanet 1"
+    When the portal is closed early
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    Then the altar shows no surprise
+    And no errors were logged
+
+  @phase11
+  Scenario: US1-14 - a saved surprise that is no longer in the list shows the black hole, without an error
+    Given the surprise chance is set to 1 with weights "Eye 1, Backrooms 0, Earth 0, VoidPlanet 0"
+    And a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    When the open trip's saved surprise is changed to "NoSuchPicture"
+    And I save and reload the game
+    And the game runs for 60 ticks
+    Then the portal is open
+    And the altar shows no surprise
+    And no errors were logged
+
+  @phase11
+  Scenario: US1-15 - with a surprise showing, travellers go through and come back as with the black hole
+    Given the surprise chance is set to 1 with weights "Eye 0, Backrooms 0, Earth 0, VoidPlanet 1"
+    # Weight 0 is the only thing that keeps a picture out, so this one stands in for any of them.
+    And a fully charged portal altar stands at (100, 100)
+    And a colonist named "Ana" stands at (92, 100)
+    And a colony-animal named "Rex" stands at (92, 98)
+    And everyone in "Ana, Rex" is outfitted for the trip
+    And I take a census of the colony
+    And the portal is opened
+    Then the altar shows the surprise "VoidPlanet"
+    When I send "Ana, Rex" through to the far side and wait until they arrive
+    Then everyone in "Ana, Rex" is beside the portal back
+    And everyone in "Ana, Rex" is alive and unhurt
+    When I send "Ana, Rex" back home and wait until they arrive
+    Then everyone in "Ana, Rex" is beside the altar
+    And everyone in "Ana, Rex" still carries what they set out with
+    And the census shows nothing lost and nothing duplicated
+    And the altar shows the surprise "VoidPlanet"
+    And no errors were logged

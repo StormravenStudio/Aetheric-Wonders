@@ -55,9 +55,11 @@
       <TextureFiles Include="$(ProjectDir)..\..\Textures\**\*.*" />
       <PatchesFiles Include="$(ProjectDir)..\..\Patches\**\*.*" />
       <LanguagesFiles Include="$(ProjectDir)..\..\Languages\**\*.*" />
-      <!-- The steps project's source and build folders stay behind; Pickle only
-           needs Features, Fixtures and the step DLLs in Pickle/Assemblies. -->
-      <PickleFiles Include="$(ProjectDir)..\..\Pickle\**\*.*" Exclude="$(ProjectDir)..\..\Pickle\Steps\**\*.*" />
+      <!-- The steps project's source and build folders stay behind, and so do the test saves,
+           which the tests make where they run. Pickle only needs Features and the step DLLs in
+           Pickle/Assemblies. -->
+      <PickleFiles Include="$(ProjectDir)..\..\Pickle\**\*.*"
+                   Exclude="$(ProjectDir)..\..\Pickle\Steps\**\*.*;$(ProjectDir)..\..\Pickle\Fixtures\**\*.*" />
     </ItemGroup>
     <Copy SourceFiles="@(AboutFiles)" DestinationFolder="$(ModPublishDir)\About\%(RecursiveDir)" SkipUnchangedFiles="true" />
     <Copy SourceFiles="@(AssemblyFiles)" DestinationFolder="$(ModPublishDir)\Assemblies" SkipUnchangedFiles="true" />

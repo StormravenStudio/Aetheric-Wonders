@@ -11,7 +11,7 @@ Input for `/speckit-plan`, for change C1 (spec, Clarifications, 2026-12-24). Add
 ## Mana storage: a reservoir beside the altar
 
 - `MapComponent_AetherFlow` joins pipe buildings that touch along an edge into one network. Conduits aren't required, and add-on consumers (`IAetherPipeConsumer`) are included. So a `TM_AetherReservoir` touching the altar should feed it directly.
-- A reservoir in its default mode pushes stored aether to such consumers at up to 0.77 units a step. It holds 150.
+- A reservoir in its default mode pushes stored aether to such consumers at up to 0.77 units a step. It held 150 then, and holds 1,500 since the base mod's update of 2026-12-25.
 - **Filling it is the weak part.** Without pumps it takes aether from the air at its own cell. In the default mode it only does so above 130% density. In its "siphon in" mode it takes from 6% up, but then doesn't feed the network, so the player would have to switch modes.
 - The mountain's heart ley-tap (also Mana storage) raises the air to 135% under overhead mountain. That could keep a reservoir there filling by itself, slowly. The windmill makes no aether; it catches flow and speeds up workbenches.
 - A reservoir costs 2 industrial components and steel. An early colony has to buy or find the components.

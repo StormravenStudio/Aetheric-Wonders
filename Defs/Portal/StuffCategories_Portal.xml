@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- What the altar is built from: the game's stone blocks and nothing else, where the game's
+       own "stony" also takes such things as jade and unrefined magicyte. Every stuff in the
+       StoneBlocks category is added to this at startup (PortalAltarExtension). -->
+  <StuffCategoryDef>
+    <defName>AW_StoneBlocks</defName>
+    <label>stone blocks</label>
+  </StuffCategoryDef>
+
+</Defs>

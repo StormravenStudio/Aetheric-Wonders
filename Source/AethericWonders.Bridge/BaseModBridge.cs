@@ -333,6 +333,20 @@ namespace AethericWonders.Bridge
         {
             RequireProperty(typeof(CompAetherPump), "LastStepTransferred", typeof(float));
             RequireProperty(typeof(CompAetherPump), "IsActive", typeof(bool));
+            RequireMember(typeof(CompAetherPump), "SampleLocalIntakeDensity");
+            RequireMember(typeof(MapComponent_AetherFlow), "Solver");
+            RequireMember(typeof(MapComponent_AetherFlow), "GetPipeNetworkFor");
+            RequireMember(typeof(AetherPipeNetwork), "Pumps");
+            RequireMember(typeof(AetherPipeNetwork), "HasDownstreamConsumers");
+        }
+
+        /// <summary>For a member that is only asked to be there under its name.</summary>
+        private static void RequireMember(Type type, string name)
+        {
+            if (type.GetMember(name, Public).Length == 0)
+            {
+                throw new MissingMemberException(type.FullName, name);
+            }
         }
 
         private static void RequireProperty(Type type, string name, Type propertyType, bool writable = false)

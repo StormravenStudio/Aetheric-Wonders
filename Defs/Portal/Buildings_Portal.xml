@@ -31,7 +31,7 @@
     </placeWorkers>
     <!-- 400 blocks of any stone, 100 unrefined magicyte, 75 silver. -->
     <stuffCategories>
-      <li>Stony</li>
+      <li>AW_StoneBlocks</li>
     </stuffCategories>
     <costStuffCount>400</costStuffCount>
     <costList>
@@ -308,6 +308,52 @@
             </graphic>
           </li>
         </layers>
+        <!-- On rare openings one of these pictures shows instead of the black hole, drawn just
+             above it at the altar's size. A weight of 0 never comes up by chance. -->
+        <surpriseChance>0.1</surpriseChance>
+        <!-- These pictures are stand-ins: each weight goes to 1 when its final art is in. -->
+        <surprises>
+          <li>
+            <name>Eye</name>
+            <weight>0</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/Eye</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <name>Backrooms</name>
+            <weight>0</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/Backrooms</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <name>Earth</name>
+            <weight>0</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/Earth</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <name>VoidPlanet</name>
+            <weight>0</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/VoidPlanet</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+        </surprises>
       </li>
     </modExtensions>
   </ThingDef>

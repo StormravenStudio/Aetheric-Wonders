@@ -48,6 +48,8 @@ namespace AethericWonders
             int now = Find.TickManager.TicksGame;
             portalBack.altar = altar;
             destination.tripOpen = true;
+            // Before the charge is taken, so that a failure here leaves it in the altar.
+            string surprise = altar.def.GetModExtension<AltarLayersExtension>()?.PickSurprise();
             altar.Notify_PortalOpened();
             int length = AethericWondersMod.Settings.timeOpenDays * GenDate.TicksPerDay;
             trip = new PortalTrip
@@ -57,8 +59,21 @@ namespace AethericWonders
                 destination = destination,
                 openedTick = now,
                 closesTick = now + length,
-                lengthTicks = length
+                lengthTicks = length,
+                surprise = surprise
             };
+            return true;
+        }
+
+        /// <summary>Changes what the open portal shows, whatever the weights: a surprise's name, or
+        /// null for the black hole. False if no portal is open.</summary>
+        public bool ShowSurprise(string name)
+        {
+            if (trip == null)
+            {
+                return false;
+            }
+            trip.surprise = name;
             return true;
         }
 
@@ -73,21 +88,36 @@ namespace AethericWonders
             trip.closing = true;
             Building_PortalAltar altar = trip.altar;
             PortalDestination destination = trip.destination;
-            altar?.StopCrossing();
             Building_PortalBack portalBack = trip.portalBack;
+            // Each step on its own: one that fails must not leave the portal open.
+            Try("stop the crossing at the altar", () => altar?.StopCrossing());
             // While the portal back still stands.
-            EncounterScheduler.PortalClosing(trip);
-            if (portalBack != null)
+            Try("end the encounters", () => EncounterScheduler.PortalClosing(trip));
+            Try("stop the crossing at the portal back", () => portalBack?.StopCrossing());
+            Try("remove the portal back", () =>
             {
-                portalBack.StopCrossing();
-                if (portalBack.Spawned)
+                if (portalBack != null && portalBack.Spawned)
                 {
                     portalBack.Destroy();
                 }
-            }
-            destination?.Notify_PortalClosed();
+            });
+            // It marks the trip over before anything in it can fail.
+            Try("close the far side", () => destination?.Notify_PortalClosed());
             trip = null;
-            TellClosed(altar, destination);
+            Try("tell the player", () => TellClosed(altar, destination));
+        }
+
+        private static void Try(string what, Action step)
+        {
+            try
+            {
+                step();
+            }
+            catch (Exception ex)
+            {
+                LogOnce.Error("close:" + what + ":" + ex.GetType().Name,
+                    $"Closing the aether portal, could not {what}: {ex}");
+            }
         }
 
         public override void GameComponentTick()

@@ -12,7 +12,8 @@ namespace AethericWonders
         public static IEnumerable<Gizmo> Gizmos(Building_PortalAltar altar)
         {
             AltarUpgrade upgrade = altar.Upgrade;
-            if (upgrade.CanOrder)
+            // Without its magicyte (a config error) the altar offers no upgrade.
+            if (upgrade.CanOrder && altar.Numbers.magicyte != null)
             {
                 yield return new Command_Action
                 {
@@ -76,7 +77,7 @@ namespace AethericWonders
                 case UpgradeMaterial.StoneBlocks:
                     return "AW_UpgradeStoneBlocks".Translate();
                 case UpgradeMaterial.Magicyte:
-                    return altar.Numbers.magicyte.label;
+                    return altar.Numbers.magicyte?.label;
                 default:
                     return "AW_UpgradeManaCrystals".Translate();
             }

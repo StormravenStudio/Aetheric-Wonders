@@ -95,8 +95,12 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 ThingDef def = ColonySteps.AltarDef;
-                ctx.Assert(def.costStuffCount > 0 && def.stuffCategories?.Contains(StuffCategoryDefOf.Stony) == true,
-                    "it costs no stone");
+                List<ThingDef> stuffs = GenStuff.AllowedStuffsFor(def).ToList();
+                ctx.Assert(def.costStuffCount > 0 && stuffs.Count > 0, "it costs no stone");
+                List<string> others = stuffs.Where(s => s.defName == "RawMagicyte"
+                        || s.thingCategories?.Contains(ThingCategoryDefOf.StoneBlocks) != true)
+                    .Select(s => s.defName).ToList();
+                ctx.Assert(others.Count == 0, "it can be built from: " + string.Join(", ", others));
                 ctx.Assert(def.costList?.Any(c => c.count > 0) == true, "it costs no other material");
                 float work = def.GetStatValueAbstract(StatDefOf.WorkToBuild, ColonySteps.AltarStuff);
                 ctx.Assert(work > 0f, "it takes no work");

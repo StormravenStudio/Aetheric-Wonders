@@ -5,17 +5,17 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | File | Story | Needs tasks.md phases | Scenarios (with outline rows) |
 |---|---|---|---|
 | `loads-cleanly.feature` | all | 2, then 3, 7, 8 | 7 |
-| `us1-step-through.feature` | US1 | 3 | 29 |
+| `us1-step-through.feature` | US1 | 3; surprises 4, 11 | 35 |
 | `us2-clock-runs-out.feature` | US2, end of US1 | 3, 4 | 32 |
 | `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 19 |
-| `us4-charging.feature` | US4 | 3 to 6 | 31 |
+| `us4-charging.feature` | US4 | 3 to 6 | 32 |
 | `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
 | `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 40 |
 | `us7-make-it-safer.feature` | US7 | 3 to 9 | 12 |
 | `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
-| `looks.feature` | look check | each tagged `@phase3` to `@phase10` | 30 |
+| `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 34 |
 
-240 scenario runs in all.
+251 scenario runs in all.
 
 ## Running
 
@@ -23,9 +23,10 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 - **Slaves need Ideology**, so the slave round trip is its own `@ideology` scenario.
 - **Combat Extended** runs on 1.7 (the owner has played with it). It needs its own mod list, hence `@ce`. Run `us5-*` and `us6-*` again in that setup: that is how US5-7 and US6-15 are covered in full. **[On hold: Combat Extended, owner 2026-12-25. Not tested, not passed. It replaces the "runs on 1.7" statement; `@ce` scenarios are also `@wip`.]**
 - **No hand-made save:** the test code builds the master test save itself (see "Test map").
+- **`@wip` on the surprises** (`@phase11` in us1 and looks): whoever builds T069 removes the tag from those scenarios and changes nothing else.
 - **`@wip` in loads-cleanly:** the Def checks for phases 3, 7 and 8 are tagged `@wip`. Whoever builds the phase removes the tag from that scenario and changes nothing else.
 - **Def names the tests expect:** `AW_PortalAltar`, `AW_PortalBack`, `AW_PortalDestination` (WorldObjectDef), `AW_Elementals`, `AW_GhostThief`, `AW_GhostThieves`. Only `AW_Elementals` comes from the documents (contracts/encounter-def.md).
-- US4 is run in three parts, because an unattended command may last two hours at most: `-Filter @us4short` (21 scenarios, 24 runs, each under half a game day, about 13 minutes), `-Filter @us4longa` (5 scenarios, about 13 game days) and `-Filter @us4longb` (2 scenarios, about 18 game days). At the 214 ticks a second measured, the long parts take about 65 and 85 minutes.
+- US4 is run in three parts, because an unattended command may last two hours at most: `-Filter @us4short` (22 scenarios, 25 runs, each under half a game day except the full reservoir at three quarters, about 17 minutes), `-Filter @us4longa` (5 scenarios, about 13 game days) and `-Filter @us4longb` (2 scenarios, about 18 game days). At the 214 ticks a second measured, the long parts take about 65 and 85 minutes.
 - Look check: `-Filter @looks`. In a phase build, only the `@phaseN` tags up to that phase can pass.
 
 ## Coverage
@@ -41,13 +42,16 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | US1-3 | us1: US1-3 | loot is put in the pack on the far side by a step |
 | US1-4 | us1: US1-4 | "until the portal closes": us2 closing scenarios |
 | US1-5 | us1: US1-5, FR-013 | |
-| US1-6 | us1: US1-6 (3), FR-012 | vehicle: not covered, there are none without a vehicle mod. Quest lodger: not covered |
+| US1-6 | us1: US1-6 (4), FR-012 | includes a prisoner carried by a drafted colonist (`@wip`, code review); vehicle: not covered, there are none without a vehicle mod. Quest lodger: not covered |
 | US1-7 | **us2**: US1-7 | needs closing (phase 4) |
 | US1-8 | us1: US1-8 (2) | |
 | US1-9 | us1: US1-9 | "as if a caravan had stopped there": also manual M3 |
 | US1-10 | us1: US1-10, FR-009; **us2**: US1-10 | "until the first has closed" needs phase 4 |
 | US1-11 | us1: US1-11 | wording: manual M2 |
 | US1-12 | us1: US1-12 | |
+| US1-13 | us1: US1-13 (2) | the pick is sampled with weights set by the test; "each finished picture" means each weight above 0 |
+| US1-14 | us1: US1-14 (2) | includes a saved name that is no longer in the list |
+| US1-15 | us1: US1-15 | |
 | US2-1 | us2: US2-1 | |
 | US2-2 | us2: US2-2 (2) | |
 | US2-3 | us2: US2-3 | |
@@ -78,7 +82,7 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | US4-10 to US4-12 | us4: US4-10, US4-11, US4-12 (2) | |
 | US4-13 | us4: US4-13 (2) | `@royalty` |
 | US4-14 | us4: US4-14 | mage and two pumps; a psycaster in the mix: us3 US3-4 only |
-| US4-15 | us4: US4-15 | |
+| US4-15 | us4: US4-15 (2) | the second: how much one full reservoir gives (`@wip`, T068) |
 | US4-16 | us4: US4-16 (2) | |
 | US5-1 to US5-6 | us5: same numbers | |
 | US5-7 | us5: US5-7 | `@ce`, plus the whole file in that setup |
@@ -114,6 +118,8 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | Aether off with ghosts about | us6: Edge (2) |
 | Both encounters at once | us6: Edge |
 | Added to an existing save | us3: Edge (a copy of the master with every trace of this mod cut out) |
+| Surprise with weight 0; all weights 0 | us1: US1-13 (2) |
+| Saved surprise no longer in the list | us1: US1-14 (the unknown name) |
 
 ### Requirements not reached through a scenario above
 
@@ -124,6 +130,7 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | FR-019 (new encounter needs no portal change) | not covered: tests can't add XML. Code review |
 | FR-027 | loads-cleanly: no patch on the base mod. No changed or copied files: code review |
 | FR-029 | us4: `@fr029` (whole link lost). Single areas (mana, suppressors, elementals, aether) and a missing bridge DLL: manual, task T010 |
+| FR-031 | us1: US1-13 to US1-15; looks: `altar-surprise-<name>`. Chance and list in XML, "no code to add a picture": code review. Puddle unchanged: manual M12 |
 | SC-001 | us1: US1-8 SC-001 |
 | SC-003 | us4: US4-2, US4-3, SC-003, FR-006 (mage can finish; experienced mage and psycaster against a pump) |
 | SC-004 | us2: US2-4, US2-6, losing the altar |
@@ -145,6 +152,7 @@ Ghosts (customer's new look): a hooded cloak with glowing eyes, no arms, a round
 | Nothing charging | `altar-nothing-charging`, `-selected` |
 | Ready (step 0, closed) | `altar-ready`, `-selected` |
 | Open (step 0) | `altar-open`, `-selected` |
+| Open showing a surprise | `altar-surprise-Eye`, `-Backrooms`, `-Earth`, `-VoidPlanet` |
 | Unavailable | `altar-unavailable`, `-selected` |
 | Colonists around the open altar (layering of crystals) | `altar-open-with-colonists` |
 | Steps 1 to 3, closed and open | `altar-step-N-closed`, `altar-step-N-open` |
@@ -194,7 +202,7 @@ Built-in steps used: `the save {string} is loaded`, `mod {string} is loaded`, `m
 | `the loaded map matches the master test map definition` | Quiet the game again after the load and check the map against the definition; load errors and warnings from this mod fail here |
 | `the master test save {string} was not changed` | File hash still equals the stamp's |
 | `I load a copy of the master test save {string} with every trace of Aetheric Wonders removed` | Copy the master into the normal save list under a new name. Cut out this mod's game component(s), its entry in the save's mod lists (`modIds`, `modNames`, `modSteamIds`, same index) and any list entry naming one of its defs (stockpile and food filters, for example a ghost's corpse). Require that at least the game component was removed and that the text `AethericWonders`, `aethericwonders` or `AW_` no longer occurs. Load it, check the load's log, delete the copy |
-| `the test colony is ready` | Pause, no queued incidents, storyteller quiet. Base mod aether on. Mod options and switches to defaults. **No encounter starts by itself in the real tick loop** (forced ones, the encounter clock and samples still work, and the options are not changed for this). Before phase 7 the last part does nothing. Must also work on the stripped copy |
+| `the test colony is ready` | Pause, no queued incidents, storyteller quiet. Base mod aether on. Mod options and switches to defaults. From phase 11 the surprise chance is 0 until a step sets it, so that no other scenario or screenshot gets one by luck. **No encounter starts by itself in the real tick loop** (forced ones, the encounter clock and samples still work, and the options are not changed for this). Before phase 7 the last part does nothing. Must also work on the stripped copy |
 | `a fully charged portal altar stands at ({int}, {int})` | Finished altar centred there, opened, full |
 | `an opened portal altar stands at ({int}, {int})` | Opened, charge 0 |
 | `a {word} named {string} stands at ({int}, {int})` | Generate and spawn. Kinds: `colonist`, `colony-animal` (tame, can be led, able to carry a pack), `slave`, `prisoner`, `guest`, `golem` (a golem of the base mod, colony owned), `mechanoid`, `wild-animal`, `baby`, `child`. A generated person has **no magic class and no psylink** (the base mod and the game can give them at random) until a step says so |
@@ -250,6 +258,14 @@ Built-in steps used: `the save {string} is loaded`, `mod {string} is loaded`, `m
 | `the camera is on the portal back` | Far map current, camera on it |
 
 For looks: `I select the portal altar`, `I select the portal back`, `I move the camera to the portal back` (switches map), `the ground around the portal back is {word}` (`grass`: soil with grass; `sand`; `snow`: snow cover; `stone`: rough stone; 12 cells around), `I open the send-through window at the altar`, `I open the opening message`.
+
+For the carried prisoner (US1-6, from code review):
+
+| Step | Must do or check |
+|---|---|
+| `{string} is drafted and carrying {string}` | Draft the first pawn and start it carrying the second (downed) in its hands, as the drafted carry order does; tick until it is carried, then the carrier stands still |
+| `the altar's enter option for {string} is refused, and says why` | Build the real right-click menu on the altar for that selected pawn, as the game does for the player. The mod's or the game's enter option is there but disabled, with a reason in its label. No enabled option on the altar would send the pawn in. A missing option fails |
+| `{string} takes the altar's enter option` | Same menu: the enter option is enabled; run its action |
 
 ### Phase 4 (US2)
 
@@ -332,6 +348,7 @@ For looks: `everyone in {string} is placed on the portal back`.
 | `a stocked aether reservoir hangs on the same conduits` / `an empty aether reservoir hangs on the same conduits` | |
 | `the reservoir on the conduits has gained aether` | |
 | `a stocked aether reservoir stands right beside the altar` | Touching along an edge, default mode, no conduits |
+| `a full aether reservoir stands right beside the altar` | The same, filled to its capacity of 1,500, and not topped up afterwards |
 | `the conduits are removed` | Pumps stay, unconnected |
 | `{int} units of {word} aether arrive at the altar through the pipes` | Through the intake the base mod calls; `pure`, `necrotic`, `wild`, `anima`, `void` |
 | `the altar asks the pipes for no more aether` | |
@@ -456,6 +473,22 @@ Also: `the ghost {string} is given {int} {string} as loot` (into its inventory, 
 | `I press the use suggested button in the mod options` | Press it as the back to defaults step does |
 | `a full aether reservoir hangs on the same conduits and is kept full` | A reservoir holding 1,500 on the conduits, topped up in the tick upkeep |
 
+### Phase 11 (surprises, T069)
+
+Changes to the chance and weights are in memory only, last through a save and reload, and are put back to the shipped values after the scenario, also when it fails.
+
+| Step | Must do or check |
+|---|---|
+| `the surprise chance is set to {float} with weights {string}` | Set `surpriseChance` and each named entry's `weight` (`"Eye 3, Earth 1"`); entries not named get 0. Fails on a name not in the list |
+| `the surprise list holds {string}, each with a picture` | Each name is in the altar Def's `surprises`, with a graphic that isn't missing |
+| `I sample {int} surprise picks as {string}` | Call the method a new trip uses to pick, that many times, under a fixed seed; opens nothing |
+| `the surprise sample {string} has a surprise in between {float} and {float} percent of picks` | Share of picks that were not the black hole, ends included |
+| `the surprise sample {string} has {string} in between {float} and {float} percent of picks` | Share of all picks that were that name, ends included |
+| `the altar shows the surprise {string}` | Ask what the drawing code itself draws for the altar at (100, 100): that entry's picture, above the black hole |
+| `the altar shows no surprise` | The drawing code draws no surprise picture; with a portal open it draws the black hole |
+| `the open trip's saved surprise is changed to {string}` | Write the name straight into the trip's `surprise`, without checking it |
+| `the open portal is changed to the surprise {string}` | Through the same code as the debug action, whatever the weight |
+
 ## Test map (the master test save)
 
 Nobody makes a save by hand. As in RescueStatue (`Pickle/Steps/MasterMap.cs`, `MasterBuild.cs`, `MasterSaveSteps.cs`), the test code defines one map, builds it once into `Pickle/Fixtures/aw-colony.rws`, stamps it in `aw-colony.fingerprint.txt`, loads it for every scenario and never saves over it. Every Background:
@@ -509,6 +542,7 @@ The master is built with this mod active, so it does not by itself show that the
 - **M9** Let ghosts and elementals come on their own over several trips. Is it fair, and is a new colony able to cope?
 - **M10** Change the options, quit the game, start it again: are they still set?
 - **M11** Open the mod options from the main menu, with no game loaded: they say "No pump measured yet", the slider works and there is no error.
+- **M12** With a surprise showing in the altar, go through: the puddle on the far side looks as usual, and no message or text hints that anything is different. Then use the debug action "Portal: show a surprise" on the open portal: it shows the picture you chose. With no portal open it says so.
 
 ## Decided
 

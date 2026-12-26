@@ -250,6 +250,9 @@ namespace AethericWonders.Steps
 
         public readonly List<RimWorld.Planet.PlanetTile> SampledTiles = new List<RimWorld.Planet.PlanetTile>();
 
+        /// <summary>Sampled surprise picks by their label; null is the black hole.</summary>
+        public readonly Dictionary<string, List<string>> SurpriseSamples = new Dictionary<string, List<string>>();
+
         public Map Home(PickleContext ctx)
         {
             Map map = Find.Maps.FirstOrDefault(m => m.uniqueID == HomeMapId);

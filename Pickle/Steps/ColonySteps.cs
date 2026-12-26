@@ -34,6 +34,7 @@ namespace AethericWonders.Steps
                 DestinationFinder.RejectEveryTile = false;
                 // Encounters come only when a step brings them.
                 EncounterScheduler.RunsByItself = false;
+                SurpriseSteps.Quiet();
                 TestState.Of(ctx).HomeMapId = map.uniqueID;
             });
         }

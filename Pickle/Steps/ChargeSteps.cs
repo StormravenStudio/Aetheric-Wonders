@@ -159,9 +159,9 @@ namespace AethericWonders.Steps
         }
 
         [Given("{string} is a psycaster with no meditation focus type")]
-        public Task PsycasterWithoutFocus(PickleContext ctx, string name)
+        public async Task PsycasterWithoutFocus(PickleContext ctx, string name)
         {
-            return OnMain(() =>
+            await OnMain(() =>
             {
                 Pawn pawn = MakePsycaster(ctx, name);
                 // Every backstory leaves some type open, so the game's own cache of who can use
@@ -172,24 +172,31 @@ namespace AethericWonders.Steps
                 cache[pawn] = DefDatabase<MeditationFocusDef>.AllDefsListForReading.ToDictionary(d => d, _ => false);
                 ctx.Require(!MeditationUtility.FocusTypesAvailableForPawn(pawn).Any(), name + " still has a focus type");
             });
+            await NextTick(ctx);
         }
 
         [Given("{string} is a psycaster with the usual meditation focus")]
-        public Task Psycaster(PickleContext ctx, string name)
+        public async Task Psycaster(PickleContext ctx, string name)
         {
-            return OnMain(() =>
+            await OnMain(() =>
             {
                 Pawn pawn = MakePsycaster(ctx, name);
                 ctx.Require(MeditationUtility.FocusTypesAvailableForPawn(pawn).Any(), name + " has no focus type");
             });
+            await NextTick(ctx);
         }
+
+        /// <summary>The game remembers, for the rest of a tick, whether a pawn has a psylink. One
+        /// that was asked before it got the psylink would still be told no.</summary>
+        private static Task NextTick(PickleContext ctx) => TickUntil(ctx, 1, () => false);
 
         private static Pawn MakePsycaster(PickleContext ctx, string name)
         {
             ctx.Require(ModsConfig.RoyaltyActive, "psycasters need Royalty");
             Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
             pawn.ChangePsylinkLevel(1, sendLetter: false);
-            ctx.Require(pawn.HasPsylink, name + " got no psylink");
+            // Not HasPsylink, which may still hold this tick's earlier answer.
+            ctx.Require(pawn.GetMainPsylinkSource() != null, name + " got no psylink");
             ctx.Require(!BaseMod.Bridge.HasMana(pawn), name + " is a mage as well");
             TestPawns.FillNeeds(pawn);
             TestState.Of(ctx).Chargers.Add(pawn.thingIDNumber);

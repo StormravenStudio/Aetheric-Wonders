@@ -2,7 +2,7 @@ Feature: Aether Portal - look states
   One scenario per way the feature can look, each ending in named screenshots, for the Lead
   Developer's look check. Run with -Filter @looks. The pictures are the point; the steps before them
   only put the thing in the state. The art starts as placeholders, so run these again after art rounds.
-  Each scenario says in a tag which phase of tasks.md it needs (@phase3 to @phase10).
+  Each scenario says in a tag which phase of tasks.md it needs (@phase3 to @phase11).
 
   The altar's centre is at (100, 100). Its crystals reach about 2.5 cells out, so a 10 cell zoom
   fits everything.
@@ -104,6 +104,27 @@ Feature: Aether Portal - look states
     And I zoom the camera to 10 cells
     And the game runs for 1 ticks
     Then I take a screenshot "altar-open-with-colonists"
+
+  # --- surprises in the open altar (FR-031). The black hole is "altar-open" above -------------------------
+
+  @looks @phase11
+  Scenario Outline: Look - altar open, showing the surprise <name>
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    And the open portal is changed to the surprise "<name>"
+    And the view is on the home side with nothing selected
+    When I move the camera to (100, 100)
+    And I zoom the camera to 10 cells
+    And the game runs for 60 ticks
+    Then the altar shows the surprise "<name>"
+    And I take a screenshot "altar-surprise-<name>"
+
+    Examples:
+      | name       |
+      | Eye        |
+      | Backrooms  |
+      | Earth      |
+      | VoidPlanet |
 
   # --- upgrade steps 0 to 3, closed and open -------------------------------------------------------------
   # Step 0 closed is "altar-ready" and step 0 open is "altar-open" above.

@@ -90,10 +90,12 @@ namespace AethericWonders
                 return null;
             }
             float cost = Numbers.breakCloakMana;
+            // The cost is a flat amount; the text gives it as a share of this mage's own mana.
+            float max = BaseMod.Bridge.ManaMax(pawn);
             var button = new Command_Action
             {
                 defaultLabel = "AW_BreakCloak".Translate(),
-                defaultDesc = "AW_BreakCloakDesc".Translate(cost.ToStringPercent("F0")),
+                defaultDesc = "AW_BreakCloakDesc".Translate((max > 0f ? cost / max : cost).ToStringPercent("F0")),
                 // A stand-in from the game until the button has its own icon.
                 icon = TexCommand.Attack,
                 action = () => Choose(pawn)

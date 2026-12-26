@@ -43,6 +43,7 @@ At most one is open in the whole game.
 | `lengthTicks` | yes | How long the trip was at opening, for warning a trip shorter than a day at half its time |
 | `warned` | yes | One warning per trip, at half a day left. A trip shorter than a day warns at half its time |
 | `lastEncounterTick` | yes | No new encounter within an hour of it |
+| `surprise` | yes, as the picture's name | Picked once, when the trip begins (FR-031). Empty for the black hole. A name that is no longer in the list also shows the black hole, without an error |
 | `closing` | no | Guards against closing twice |
 
 **Lifecycle:** none → opening (map being made) → open → closed.
@@ -55,6 +56,8 @@ At most one is open in the whole game.
   4. Tell the destination, which starts its camp countdown.
   5. Tell the player who is stranded.
 - **Order matters:** nobody is moved during closing. Everyone stays on the map they are on.
+
+**Surprises** (FR-031) are set on the altar's Def, in `AltarLayersExtension`: `surpriseChance` (0.1) and a list `surprises`, each with a `name`, a `graphic` and a `weight`. When a trip begins, `surpriseChance` decides whether there is one, then the weights decide which. A weight of 0 never comes up by chance, for a picture that isn't finished; if every weight is 0 there is never a surprise. The graphic has the altar's own size, see-through outside the ring, and is drawn just above the black hole.
 
 ## Portal back (`Building_PortalBack : MapPortal`)
 
@@ -118,7 +121,7 @@ Fields are in [contracts/encounter-def.md](contracts/encounter-def.md). Nothing 
 
 With a button for going back to the defaults.
 
-**Measured pump strength** (FR-026a) is part of the loaded game, not of the settings, and is not saved: after a load it is measured again. For each pump def it keeps the latest samples of the base mod's `CompAetherPump.LastStepTransferred` (one every 15 ticks, the newest 4,000, about a day; at least 3,000 before it counts) from pumps on a network with an altar that are active, moved something and stand in air of at least 0.3 density. A pump def's strength is the **median** of its samples divided by that def's baseline (in XML: standard 0.2, Medieval 0.2, Neolithic 0.1375; research, "Pump step spread"). Pump defs with no baseline are ignored. The shown strength is the average over the measured pump defs, and the suggestion is 100% divided by it, kept within 10% to 500%.
+**Measured pump strength** (FR-026a) is part of the loaded game, not of the settings, and is not saved: after a load it is measured again. For each pump def it keeps the latest samples of the base mod's `CompAetherPump.LastStepTransferred` (one every 15 ticks, the newest 4,000, about a day; at least 3,000 before it counts) from pumps on a network with an altar that are active, moved something, have something on their network able to take aether (otherwise they vent at a different rate) and stand in air of at least 0.3 density. A pump def's strength is the **median** of its samples divided by that def's baseline (in XML: standard 0.2, Medieval 0.2, Neolithic 0.1375; research, "Pump step spread"). Pump defs with no baseline are ignored. The shown strength is the average over the measured pump defs, and the suggestion is 100% divided by it, kept within 10% to 500%.
 
 ## Numbers for balancing
 

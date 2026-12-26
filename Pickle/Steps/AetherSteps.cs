@@ -128,6 +128,12 @@ namespace AethericWonders.Steps
             return OnMain(() => Reservoir(ctx, BesideCell, Stock));
         }
 
+        [Given("a full aether reservoir stands right beside the altar")]
+        public Task FullBeside(PickleContext ctx)
+        {
+            return OnMain(() => Reservoir(ctx, BesideCell, Capacity));
+        }
+
         [Given("a full aether reservoir hangs on the same conduits and is kept full")]
         public Task FullOnConduits(PickleContext ctx)
         {

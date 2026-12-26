@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -47,6 +48,70 @@ namespace AethericWonders.Steps
 
         [When("the game runs until everyone in {string} is on the home side, at most {int} ticks", TimeoutSeconds = 400)]
         public Task UntilHome(PickleContext ctx, string names, int ticks) => WaitForArrival(ctx, names, false, ticks);
+
+        // --- carrying, and the right-click menu -------------------------------------------------------
+
+        [Given("{string} is drafted and carrying {string}", TimeoutSeconds = 120)]
+        public async Task DraftedCarrying(PickleContext ctx, string carrier, string carried)
+        {
+            await OnMain(() =>
+            {
+                TestState state = TestState.Of(ctx);
+                Pawn pawn = state.Pawn(ctx, carrier);
+                pawn.drafter.Drafted = true;
+                Job job = JobMaker.MakeJob(JobDefOf.CarryDownedPawnDrafted, state.Pawn(ctx, carried));
+                job.count = 1;
+                ctx.Require(pawn.jobs.TryTakeOrderedJob(job, JobTag.DraftedOrder), "the order to carry was not taken");
+            });
+            bool done = await TickUntil(ctx, 1200, () =>
+            {
+                TestState state = TestState.Of(ctx);
+                Pawn pawn = state.Pawn(ctx, carrier);
+                return pawn.carryTracker.CarriedThing == state.Pawn(ctx, carried)
+                    && pawn.CurJobDef != JobDefOf.CarryDownedPawnDrafted;
+            });
+            await OnMain(() => ctx.Require(done, $"{carrier} never stood carrying {carried}"));
+        }
+
+        [Then("the altar's enter option for {string} is refused, and says why")]
+        public Task EnterRefused(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
+                List<FloatMenuOption> options = Menu(ctx, name, altar);
+                string refusal = "CannotEnterPortal".Translate(altar.Label) + ": ";
+                ctx.Assert(!options.Any(o => !o.Disabled && o.Label.StartsWith(altar.EnterString, StringComparison.Ordinal)),
+                    name + " is offered to enter");
+                ctx.Assert(options.Any(o => o.Disabled && o.Label.StartsWith(refusal, StringComparison.Ordinal)
+                    && o.Label.Length > refusal.Length), "no refusal with a reason: " + Labels(options));
+            });
+        }
+
+        [When("{string} takes the altar's enter option")]
+        public Task TakeEnter(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
+                List<FloatMenuOption> options = Menu(ctx, name, altar);
+                FloatMenuOption option = options.FirstOrDefault(o => !o.Disabled
+                    && o.Label.StartsWith(altar.EnterString, StringComparison.Ordinal));
+                ctx.Assert(option != null, $"{name} can't enter: {Labels(options)}");
+                option.action();
+            });
+        }
+
+        /// <summary>The menu the player gets by right-clicking the thing with this pawn
+        /// selected.</summary>
+        private static List<FloatMenuOption> Menu(PickleContext ctx, string name, Thing thing)
+        {
+            Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+            Current.Game.CurrentMap = thing.Map;
+            return FloatMenuMakerMap.GetOptions(new List<Pawn> { pawn }, thing.Position.ToVector3Shifted(), out _);
+        }
+
+        private static string Labels(List<FloatMenuOption> options) => string.Join("; ", options.Select(o => o.Label));
 
         private static void Order(PickleContext ctx, string names, bool fromAltar)
         {

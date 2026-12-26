@@ -172,6 +172,10 @@ _Each applies from the step that delivers it (section 5.9)._
 - **Stabilizing (customer, 2026-12-24):** this means the portal stays open longer (5.4), and comes in step 2. The customer's idea for its research: a first one at Portals and another at Aether engineering.
 - The customer approved the scenario list for the MVP on 2026-12-24.
 
+**Approved changes (2026-12-25): surprises in the portal.** Asked for by the customer, agreed by the owner for the MVP.
+- On rare openings, a giant eye stares back out of the portal instead of the black hole, until the portal closes. It only changes the look: the trip works as normal.
+- A few other surprise pictures work the same way, picked at random, so it isn't always the eye. The customer chose three: an endless yellow corridor (the Backrooms), Earth, and a purple void planet with tentacles.
+
 **Decided by the owner (2026-12-25): Combat Extended is on hold** until it has an official RimWorld 1.7 release.
 - The first version doesn't wait for it, and isn't tested with it. This replaces the Combat Extended requirement in sections 7 and 8 for now.
 - Until it has been tested, we don't say that the mod works with Combat Extended.

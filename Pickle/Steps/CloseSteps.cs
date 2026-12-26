@@ -313,18 +313,21 @@ namespace AethericWonders.Steps
         // --- losing the altar or the colony ------------------------------------------------------------
 
         [When("the portal altar is destroyed")]
-        public Task DestroyAltar(PickleContext ctx) => LoseAltar(ctx, altar => altar.Destroy(DestroyMode.KillFinalize));
+        public Task DestroyAltar(PickleContext ctx) =>
+            LoseAltar(ctx, true, altar => altar.Destroy(DestroyMode.KillFinalize));
 
         [When("the portal altar is deconstructed")]
-        public Task DeconstructAltar(PickleContext ctx) => LoseAltar(ctx, altar => altar.Destroy(DestroyMode.Deconstruct));
+        public Task DeconstructAltar(PickleContext ctx) =>
+            LoseAltar(ctx, true, altar => altar.Destroy(DestroyMode.Deconstruct));
 
         [When("the portal altar is taken off the map")]
-        public Task DespawnAltar(PickleContext ctx) => LoseAltar(ctx, altar => altar.DeSpawn());
+        public Task DespawnAltar(PickleContext ctx) => LoseAltar(ctx, false, altar => altar.DeSpawn());
 
         /// <summary>What the altar leaves behind of itself is cleared away, so that a census is not
-        /// thrown off by stone and silver that come back from it. The materials it held for an
-        /// upgrade stay: by count, because the two may end up in one stack.</summary>
-        private static Task LoseAltar(PickleContext ctx, Action<Building_PortalAltar> lose)
+        /// thrown off by stone and silver that come back from it. No more than that may appear. The
+        /// materials it held for an upgrade stay, and so does what pawns there carried and may put
+        /// down: by count, because these may end up in one stack with the refund.</summary>
+        private static Task LoseAltar(PickleContext ctx, bool refunds, Action<Building_PortalAltar> lose)
         {
             return OnMain(() =>
             {
@@ -332,16 +335,31 @@ namespace AethericWonders.Steps
                 Map map = altar.Map;
                 CellRect area = altar.OccupiedRect().ExpandedBy(6).ClipInsideMap(map);
                 Dictionary<ThingDef, int> keep = new Dictionary<ThingDef, int>();
-                foreach (Thing thing in ItemsIn(map, area).Concat(altar.Upgrade.Held))
+                IEnumerable<Thing> carried = map.mapPawns.AllPawnsSpawned.Where(p => area.Contains(p.Position))
+                    .Select(p => p is Pawn_GhostThief ghost ? ghost.Loot : p.carryTracker?.CarriedThing)
+                    .Where(t => t != null && t.def.category == ThingCategory.Item);
+                foreach (Thing thing in ItemsIn(map, area).Distinct().Concat(altar.Upgrade.Held).Concat(carried))
                 {
                     keep.TryGetValue(thing.def, out int count);
                     keep[thing.def] = count + thing.stackCount;
+                }
+                // At most the share that deconstructing gives back, rounded up.
+                Dictionary<ThingDef, int> refund = new Dictionary<ThingDef, int>();
+                if (refunds)
+                {
+                    foreach (ThingDefCountClass cost in altar.def.CostListAdjusted(altar.Stuff))
+                    {
+                        refund[cost.thingDef] = (int)Math.Ceiling(cost.count * altar.def.resourcesFractionWhenDeconstructed);
+                    }
                 }
                 lose(altar);
                 foreach (IGrouping<ThingDef, Thing> kind in ItemsIn(map, area).Distinct().GroupBy(t => t.def).ToList())
                 {
                     keep.TryGetValue(kind.Key, out int wanted);
                     int surplus = kind.Sum(t => t.stackCount) - wanted;
+                    refund.TryGetValue(kind.Key, out int due);
+                    ctx.Assert(surplus <= due,
+                        $"{surplus} more {kind.Key.defName} lie there, and the altar gives back at most {due}");
                     foreach (Thing thing in kind.ToList())
                     {
                         if (surplus <= 0)

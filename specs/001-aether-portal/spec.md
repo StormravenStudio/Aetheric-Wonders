@@ -79,6 +79,16 @@ Answered by the dev side. It replaces the figures in the two answers above. Figu
 - Q: The base mod's update to 1.7.2.121 made its pumps about two and a half times as strong. Does the portal now recharge in under two days? → A: No. The customer asked for about five days at normal flow, so the altar's numbers follow the pump. The first opening, the full charge, and what mana and meditation give all went up by the same factor. A full charge is now 3,400 units: about 3.6 days for one standard pump in the longer measurements, where it also moved other kinds of aether, and about 4.3 at normal and 4.5 at superfast speed in the short ones. The update also skips far fewer flow steps, so game speed hardly matters now. A new mage alone still takes about ten days.
 - Q: Can one experienced mage still beat a single pump? → A: No. Measured this time instead of estimated: they need about eight days, because their mana takes nearly four days to come back.
 
+### Session 2026-12-25 (changes C2 and C3: surprises in the portal)
+
+Asked for by the customer, agreed by the owner for this version.
+
+- Q: What does a surprise do? → A: It only changes the look: a picture shows in the open altar instead of the black hole. The trip, the odds and the messages are as normal, and nothing hints at trouble.
+- Q: Which pictures? → A: A giant eye, an endless yellow corridor (the Backrooms), Earth, and a purple void planet with tentacles. One is picked at random, so it isn't always the same.
+- Q: How rare? → A (dev side): one opening in ten to begin with, set in XML. To tune in the playtest.
+- Q: How long does it stay, and where does it show? → A (dev side): from the opening until the portal closes, saving and loading included, and only in the altar at home. The puddle on the far side stays as it is.
+- Q: What if a picture isn't finished? → A (dev side): it never comes up by chance until it is. A debug action can still show it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)
@@ -103,6 +113,9 @@ The player switches on a charged altar, sends a group through to a random spot o
 10. **Given** an altar that is open, **When** the player looks for a way to open a second portal, **Then** it isn't possible until the first has closed.
 11. **Given** a portal has just opened, **When** the player reads the message, **Then** it names the kind of land and the temperature on the far side, before anyone has gone through.
 12. **Given** travellers on the far side and an open portal, **When** the player wants to find the way back, **Then** one click takes the camera to the portal back.
+13. **Given** many openings, **When** the surprises are counted, **Then** about one opening in ten shows one, each finished picture comes up, and all other openings show the black hole.
+14. **Given** an open portal showing a surprise, **When** the game is saved and loaded, **Then** the same picture is still there until the portal closes, and the next opening is picked anew.
+15. **Given** an open portal showing a surprise, **When** travellers go through and come back, **Then** everything works as with the black hole.
 
 ---
 
@@ -316,6 +329,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-015**: The player MUST be able to close the portal early from home, after confirming.
 - **FR-016**: When a portal closes for any reason, everyone MUST stay unharmed on the side they are on, and colonists MUST be able to form a caravan and walk home with their animals. The far map MUST stay while any colonist, slave or colony animal is on it, unless the player chooses to give up animals left there alone.
 - **FR-017**: No crossing, closing, save or load may delete, duplicate or trap a pawn or item. The only exceptions are loot a ghost carries through the portal, and items left lying on a far map that is removed.
+- **FR-031**: On rare openings (one in ten to begin with) the altar MUST show a surprise picture instead of the black hole, picked at random from a list, until that portal closes. It MUST change nothing but the look. The chance and the list MUST be in XML, so that adding a picture needs no code.
 
 **Encounters**
 
@@ -325,7 +339,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-021**: Ghost thieves MUST steal only the listed materials, never attack, move fast with empty hands and slower with loot, and leave through the portal.
 - **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken.
 - **FR-023**: Uncloaked ghosts MUST be very tough and drop their loot after enough damage. If the portal closes first, they MUST drop it and fade away.
-- **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through purple with the darker body showing inside, against solid blue. Loot MUST be visible, floating in front of the ghost that carries it.
+- **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through purple with the darker body showing inside, against solid blue. Loot MUST be visible, held at the chest of the ghost that carries it. Seen from behind, the solid blue ghost hides it, and it shows faintly through the purple one (the customer's picture, 2026-12-25).
 
 **Upgrades and options**
 

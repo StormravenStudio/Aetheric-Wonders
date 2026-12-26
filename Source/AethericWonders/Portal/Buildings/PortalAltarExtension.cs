@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
 
 namespace AethericWonders
@@ -29,19 +30,19 @@ namespace AethericWonders
 
     /// <summary>
     /// The balance numbers of the portal altar (specs/001-aether-portal/data-model.md, Numbers for
-    /// balancing), set on its Def. The values here are the first guesses. The building's own cost
+    /// balancing), set on its Def. The values here are the ones the Def ships. The building's own cost
     /// and work are ordinary Def fields; the odds per upgrade step are on each encounter.
     /// </summary>
     public class PortalAltarExtension : DefModExtension
     {
         /// <summary>Units of aether for the first opening.</summary>
-        public float firstOpeningUnits = 650f;
+        public float firstOpeningUnits = 1700f;
 
         /// <summary>Units of a full charge at the default cooldown. Scales with the cooldown option.</summary>
-        public float fullChargeUnits = 1300f;
+        public float fullChargeUnits = 3400f;
 
         /// <summary>Units a mage gives for 1.0 of mana.</summary>
-        public float unitsPerMana = 270f;
+        public float unitsPerMana = 520f;
 
         /// <summary>Mana a channelling mage pays each second.</summary>
         public float manaPerSecond = 0.01f;
@@ -50,7 +51,7 @@ namespace AethericWonders
         public float defaultManaToKeep = 0.2f;
 
         /// <summary>Units each tick from a psycaster meditating nearby.</summary>
-        public float unitsPerMeditationTick = 0.0055f;
+        public float unitsPerMeditationTick = 0.0144f;
 
         /// <summary>How near a meditating psycaster counts, in cells.</summary>
         public float meditationRadius = 4f;
@@ -71,6 +72,24 @@ namespace AethericWonders
 
         /// <summary>The pumps whose strength the mod options can measure.</summary>
         public List<PumpBaseline> pumpBaselines = new List<PumpBaseline>();
+
+        /// <summary>Makes every stone block of the game, other mods' too, a stuff the altar can be
+        /// built from. Here because it is before the game checks the Defs and before anything has
+        /// asked what the altar can be made of.</summary>
+        public override void ResolveReferences(Def parentDef)
+        {
+            base.ResolveReferences(parentDef);
+            StuffCategoryDef category = DefDatabase<StuffCategoryDef>.GetNamed("AW_StoneBlocks");
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+            {
+                if (def.stuffProps?.categories != null
+                    && def.thingCategories?.Contains(ThingCategoryDefOf.StoneBlocks) == true
+                    && !def.stuffProps.categories.Contains(category))
+                {
+                    def.stuffProps.categories.Add(category);
+                }
+            }
+        }
 
         public override IEnumerable<string> ConfigErrors()
         {

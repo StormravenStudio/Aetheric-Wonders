@@ -392,6 +392,17 @@ Feature: US4 - Charge it with the colony's aether
     Then the altar's progress has risen
     And no errors were logged
 
+  # 1,500 of 3,400 units is about 44 percent, emptied in about 30,000 ticks at full rate; the wait has
+  # room to spare.
+  @slow @timeout:900 @us4short
+  Scenario: US4-15 - a full reservoir beside the altar gives a large part of a charge but not all of it
+    Given the research "TM_ManaStorage" is finished
+    And the altar's progress is set to 0 percent
+    And a full aether reservoir stands right beside the altar
+    When the game runs for 45000 ticks
+    Then the altar's progress is between 35 and 48 percent
+    And no errors were logged
+
   # --- FR-029: the base mod changed under us ------------------------------------------------------------------
 
   @fr029 @us4short

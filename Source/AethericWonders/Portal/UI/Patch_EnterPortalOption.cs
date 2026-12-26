@@ -23,7 +23,7 @@ namespace AethericWonders
             }
             if (!context.IsMultiselect)
             {
-                AcceptanceReport report = TravellerRules.CanTravel(context.FirstSelectedPawn);
+                AcceptanceReport report = WithLoad(context.FirstSelectedPawn);
                 if (!report.Accepted)
                 {
                     __result = Refused(portal, report.Reason);
@@ -47,10 +47,22 @@ namespace AethericWonders
             }, MenuOptionPriority.High);
         }
 
+        /// <summary>Our rules, for the pawn and for whoever it carries, who goes through with
+        /// it.</summary>
+        private static AcceptanceReport WithLoad(Pawn pawn)
+        {
+            AcceptanceReport report = TravellerRules.CanTravel(pawn);
+            if (report.Accepted && pawn.carryTracker?.CarriedThing is Pawn carried)
+            {
+                return TravellerRules.CanTravel(carried);
+            }
+            return report;
+        }
+
         /// <summary>Our rules, and what the game asks of anyone who walks in by himself.</summary>
         private static AcceptanceReport CanEnter(Pawn pawn, Building_PortalEnd portal)
         {
-            AcceptanceReport report = TravellerRules.CanTravel(pawn);
+            AcceptanceReport report = WithLoad(pawn);
             if (!report.Accepted)
             {
                 return report;
