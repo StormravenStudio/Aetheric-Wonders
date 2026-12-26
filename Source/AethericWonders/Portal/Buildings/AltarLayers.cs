@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Verse;
 
@@ -9,7 +10,8 @@ namespace AethericWonders
         BlackHole,
         Glow,
         Crystal,
-        Chain
+        Chain,
+        Surprise
     }
 
     /// <summary>
@@ -44,6 +46,31 @@ namespace AethericWonders
         }
     }
 
+    /// <summary>A picture that now and then shows in the open altar instead of the black hole. It
+    /// changes nothing but the look.</summary>
+    public class AltarSurprise
+    {
+        /// <summary>Saved with the trip.</summary>
+        public string name;
+
+        /// <summary>The size of the altar, see-through outside the ring.</summary>
+        public GraphicData graphic;
+
+        /// <summary>0 for a picture that never comes up by chance.</summary>
+        public float weight;
+
+        private AltarLayer layer;
+
+        /// <summary>Just above the black hole.</summary>
+        public AltarLayer Layer => layer ?? (layer = new AltarLayer
+        {
+            kind = AltarLayerKind.Surprise,
+            graphic = graphic,
+            openOnly = true,
+            nudge = 0.03f
+        });
+    }
+
     /// <summary>The altar's drawn layers, set on its Def.</summary>
     public class AltarLayersExtension : DefModExtension
     {
@@ -51,6 +78,29 @@ namespace AethericWonders
         public Vector2 drawnCentre;
 
         public List<AltarLayer> layers = new List<AltarLayer>();
+
+        /// <summary>How often an opening shows a surprise.</summary>
+        public float surpriseChance;
+
+        public List<AltarSurprise> surprises = new List<AltarSurprise>();
+
+        /// <summary>The name of the surprise a new trip shows, or null for the black hole.</summary>
+        public string PickSurprise()
+        {
+            if (!Rand.Chance(surpriseChance))
+            {
+                return null;
+            }
+            return surprises.Where(s => s.weight > 0f).TryRandomElementByWeight(s => s.weight, out AltarSurprise picked)
+                ? picked.name
+                : null;
+        }
+
+        /// <summary>The listed surprise of this name, or null.</summary>
+        public AltarSurprise Surprise(string name)
+        {
+            return name == null ? null : surprises.Find(s => s.name == name);
+        }
 
         public override IEnumerable<string> ConfigErrors()
         {
@@ -61,6 +111,18 @@ namespace AethericWonders
             if (layers.Any(l => l.graphic == null))
             {
                 yield return "every altar layer needs a graphic";
+            }
+            if (surprises.Any(s => s.name.NullOrEmpty()))
+            {
+                yield return "every surprise needs a name";
+            }
+            foreach (var same in surprises.Where(s => !s.name.NullOrEmpty()).GroupBy(s => s.name).Where(g => g.Count() > 1))
+            {
+                yield return "more than one surprise is called " + same.Key;
+            }
+            if (surprises.Any(s => s.graphic == null))
+            {
+                yield return "every surprise needs a graphic";
             }
         }
     }
@@ -78,13 +140,19 @@ namespace AethericWonders
                 yield break;
             }
             int step = altar.UpgradeStep;
-            bool open = GameComponent_Portal.Instance?.Trip?.altar == altar;
+            PortalTrip trip = GameComponent_Portal.Instance?.Trip;
+            bool open = trip?.altar == altar;
             foreach (AltarLayer layer in extension.layers)
             {
                 if (layer.ShownAt(step, open))
                 {
                     yield return layer;
                 }
+            }
+            AltarSurprise surprise = open ? extension.Surprise(trip.surprise) : null;
+            if (surprise != null)
+            {
+                yield return surprise.Layer;
             }
         }
 

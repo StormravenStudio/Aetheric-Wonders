@@ -64,6 +64,28 @@ namespace AethericWonders
             Find.WindowStack.Add(new FloatMenu(options));
         }
 
+        [DebugAction(Category, "Portal: show a surprise", allowedGameStates = AllowedGameStates.Playing)]
+        private static void ShowSurprise()
+        {
+            GameComponent_Portal portal = GameComponent_Portal.Instance;
+            if (portal?.Trip == null)
+            {
+                Messages.Message("No aether portal is open.", MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+            List<FloatMenuOption> options = new List<FloatMenuOption>
+            {
+                new FloatMenuOption("black hole", () => portal.ShowSurprise(null))
+            };
+            AltarLayersExtension extension = portal.Trip.altar?.def.GetModExtension<AltarLayersExtension>();
+            foreach (AltarSurprise surprise in extension?.surprises ?? new List<AltarSurprise>())
+            {
+                string name = surprise.name;
+                options.Add(new FloatMenuOption(name, () => portal.ShowSurprise(name)));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+
         [DebugAction(Category, "Portal: close", allowedGameStates = AllowedGameStates.Playing)]
         private static void Close()
         {

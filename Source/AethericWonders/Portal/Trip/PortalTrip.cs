@@ -30,6 +30,10 @@ namespace AethericWonders
         /// first one.</summary>
         public int lastEncounterTick = -GenDate.TicksPerDay;
 
+        /// <summary>The name of the picture shown instead of the black hole, or null. Picked once,
+        /// when the trip begins.</summary>
+        public string surprise;
+
         /// <summary>Not saved: guards against closing twice.</summary>
         public bool closing;
 
@@ -45,6 +49,7 @@ namespace AethericWonders
             Scribe_Values.Look(ref lengthTicks, "lengthTicks", 3 * GenDate.TicksPerDay);
             Scribe_Values.Look(ref warned, "warned");
             Scribe_Values.Look(ref lastEncounterTick, "lastEncounterTick", -GenDate.TicksPerDay);
+            Scribe_Values.Look(ref surprise, "surprise");
         }
     }
 }
