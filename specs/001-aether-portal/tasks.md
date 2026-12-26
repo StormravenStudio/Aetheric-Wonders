@@ -183,6 +183,7 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 - [ ] T060 [P] Lead: art rounds with the customer (Artist), starting once T017 has fixed the texture paths: altar, black hole, crystals and chains, the ripples around the puddle, in `Textures/AethericWonders/`. The customer makes the puddle and both ghosts (art kit 1) and the button icons (a second kit) from our prompts: turn those pictures into textures, without a new round
   - 2026-12-25: the altar art (closed, open, crystals, chains, light and shadow) is in the game from the approved mockup round 4, and matches it in the game. us7 12 passed, `@looks` 29 passed, loads-cleanly 7 of 7. Still open then: the ghost pictures (art kit 1) and the button icons.
+  - 2026-12-25 21:00: the gold ripples are drawn (099be3f) and seen in game; @looks 35/35, loads-cleanly 7/7. Only the button icons are open.
   - Later on 2026-12-25: the ghosts have their art, made by the customer for this mod. Still open: the button icons (their own art kit) and the gold ripples around the puddle, which we draw ourselves (spec, Session 2026-12-24).
 - [X] T061 [P] Go through all text in `Languages/English/Keyed/` and the Defs: names, reasons for refusals, and that SC-008 holds from the altar's text alone
 - [ ] T062 Add what Combat Extended needs on our own ghost Def in `Patches/`, if it needs anything. Lead: run `us5-*` and `us6-*` with it **[On hold: Combat Extended, owner 2026-12-25. Not tested, not passed.]**
