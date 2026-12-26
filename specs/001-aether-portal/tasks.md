@@ -214,6 +214,8 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
   - 2026-12-25: both reviews approved after one round of fixes (PR comments). Removing the mod during a trip breaks the far map, as with any custom map: say so in the Workshop text and the playtest instructions.
   - Look check so far (report 2026-12-25_194857): ghosts, surprises, puddle, altar states, messages and windows are right. To improve: when an upgrade is ordered, its line sits below the fold of the altar's text; move it up.
   - Still to do: the full run after T063, T070 and the open part of T060.
+  - **Full run:** the T063 runs are after T070 to T072 and the review fixes; no mod code or tests changed since. Its one failure is the game's own race above, waiting for the owner.
+  - **Look check (2026-12-26, report 2026-12-26_055127, all DLCs): `@looks` 36 of 36, every state matches the approved art.** Altar states and upgrade steps, the five surprises, the puddle on four grounds, both ghosts in four directions with and without loot, messages, windows. The "upgrade ordered" line is now above the fold. Still stand-ins: the Break cloak, Mages charge it and Upgrade the altar icons (art kit 3); look at those three again once they are in.
 - [ ] T065 Lead (say in the playtest instructions, Steam text and README that Combat Extended is not supported for now, until it has an official RimWorld 1.7 release; owner, 2026-12-25 19:28): write the progress update in `docs/updates/` and the playtest instructions, mentioning the first charge that comes with the opening, and camp raids after closing
 
 ---
