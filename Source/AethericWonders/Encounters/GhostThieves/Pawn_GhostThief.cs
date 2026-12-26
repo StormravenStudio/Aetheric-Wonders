@@ -136,8 +136,6 @@ namespace AethericWonders
         public static IEnumerable<Pawn_GhostThief> On(Map map) =>
             map?.mapPawns.AllPawnsSpawned.OfType<Pawn_GhostThief>() ?? Enumerable.Empty<Pawn_GhostThief>();
 
-        public static bool AnyCloakedOn(Map map) => On(map).Any(g => g.Cloaked);
-
         /// <summary>The ghosts' hidden faction, hostile for good. Made when first needed, so that
         /// an existing save gets it too.</summary>
         public static Faction Faction()

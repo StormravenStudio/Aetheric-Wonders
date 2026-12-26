@@ -1,5 +1,6 @@
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace AethericWonders
 {
@@ -40,7 +41,9 @@ namespace AethericWonders
             {
                 return Refuse("AW_CannotSend_CannotBeLed");
             }
-            if (pawn.InMentalState)
+            // To the game a crying or giggling baby is in a state of mind too, but nothing is out
+            // of control. Asked by class, so that no Def of Biotech is named.
+            if (pawn.InMentalState && !(pawn.MentalState is MentalState_BabyFit))
             {
                 return Refuse("AW_CannotSend_MentalState");
             }

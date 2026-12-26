@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -111,6 +112,14 @@ namespace AethericWonders
         public override void CompTick()
         {
             CloakBreaking.CheckSuppressors(Ghost);
+        }
+
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            if (cloaked && parent.Spawned)
+            {
+                yield return BreakCloakOrder.Button(Ghost);
+            }
         }
 
         public override float GetStatFactor(StatDef stat)

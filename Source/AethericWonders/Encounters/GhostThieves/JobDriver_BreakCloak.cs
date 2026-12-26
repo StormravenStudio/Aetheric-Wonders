@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using System.Linq;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -14,9 +14,7 @@ namespace AethericWonders
 
         private static CompProperties_GhostThief Numbers => BreakCloakOrder.Numbers;
 
-        private bool InRange =>
-            pawn.Position.DistanceTo(Target.Position) <= Numbers.breakCloakRange
-            && GenSight.LineOfSight(pawn.Position, Target.Position, pawn.Map);
+        private bool InRange => BreakCloakOrder.InRange(pawn, Target);
 
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
@@ -71,96 +69,162 @@ namespace AethericWonders
         }
     }
 
-    /// <summary>Who can give the order, and giving it.</summary>
+    /// <summary>Who can break a cloak, and sending them. The button on the ghost picks the mage
+    /// itself; the right-click line (<see cref="FloatMenuOptionProvider_BreakCloak"/>) is for the
+    /// selected one.</summary>
     public static class BreakCloakOrder
     {
         public static CompProperties_GhostThief Numbers =>
             AethericWondersDefOf.AW_GhostThief.race.GetCompProperties<CompProperties_GhostThief>();
 
-        /// <summary>A colonist with mana, while a cloaked ghost is on their map.</summary>
-        public static bool Offered(Pawn pawn) =>
-            pawn.Spawned && pawn.IsColonistPlayerControlled && GhostThieves.AnyCloakedOn(pawn.Map)
-            && BaseMod.Bridge.HasMana(pawn);
+        /// <summary>A stand-in from the game until the button has its own icon.</summary>
+        private static Texture2D Icon => TexCommand.Attack;
 
-        /// <summary>Null if the pawn can't give the order at all.</summary>
-        public static Command_Action Button(Pawn pawn)
+        /// <summary>Whether the pawn can break the cloak from where it stands.</summary>
+        public static bool InRange(Pawn pawn, Pawn_GhostThief ghost) =>
+            pawn.Position.DistanceTo(ghost.Position) <= Numbers.breakCloakRange
+            && GenSight.LineOfSight(pawn.Position, ghost.Position, pawn.Map);
+
+        /// <summary>The button of a cloaked ghost. The game asks for it every frame while the
+        /// ghost is selected.</summary>
+        public static Command_Action Button(Pawn_GhostThief ghost)
         {
-            if (!Offered(pawn))
-            {
-                return null;
-            }
-            float cost = Numbers.breakCloakMana;
-            // The cost is a flat amount; the text gives it as a share of this mage's own mana.
-            float max = BaseMod.Bridge.ManaMax(pawn);
             var button = new Command_Action
             {
                 defaultLabel = "AW_BreakCloak".Translate(),
-                defaultDesc = "AW_BreakCloakDesc".Translate((max > 0f ? cost / max : cost).ToStringPercent("F0")),
-                // A stand-in from the game until the button has its own icon.
-                icon = TexCommand.Attack,
-                action = () => Choose(pawn)
+                defaultDesc = "AW_BreakCloakDesc".Translate(Numbers.breakCloakMana.ToStringPercent("F0")),
+                icon = Icon,
+                action = () => SendNearest(ghost)
             };
-            if (pawn.Downed)
+            if (NearestMage(ghost, out string whyNot) == null)
             {
-                button.Disable("AW_BreakCloakDowned".Translate(pawn.LabelShortCap));
-            }
-            else if (BaseMod.Bridge.ManaLevel(pawn) < cost)
-            {
-                button.Disable("AW_BreakCloakNoMana".Translate(pawn.LabelShortCap));
+                button.Disable(whyNot);
             }
             return button;
         }
 
-        public static bool CanTarget(Thing thing) => thing is Pawn_GhostThief ghost && ghost.Spawned && ghost.Cloaked;
+        /// <summary>Why this mage can't be sent to this ghost, or null. A mage who is downed or
+        /// out of their mind gets no right-click menu from the game, so neither is asked
+        /// here.</summary>
+        public static string WhyNot(Pawn mage, Pawn_GhostThief ghost)
+        {
+            if (BaseMod.Bridge.ManaLevel(mage) < Numbers.breakCloakMana)
+            {
+                return "AW_BreakCloakNoMana".Translate(mage.LabelShortCap);
+            }
+            if (!CanGetThere(mage, ghost))
+            {
+                return "AW_BreakCloakNoPath".Translate(mage.LabelShortCap);
+            }
+            return null;
+        }
 
         public static void Order(Pawn pawn, Pawn_GhostThief ghost)
         {
             pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(AethericWondersDefOf.AW_BreakCloak, ghost), JobTag.Misc);
         }
 
-        private static void Choose(Pawn pawn)
+        /// <summary>Chooses at the moment of the press: with several ghosts selected the game
+        /// presses every one's button in turn, and each takes another mage.</summary>
+        private static void SendNearest(Pawn_GhostThief ghost)
         {
-            var parameters = new TargetingParameters
+            if (!ghost.Spawned || !ghost.Cloaked)
             {
-                canTargetPawns = true,
-                canTargetBuildings = false,
-                validator = target => CanTarget(target.Thing)
-            };
-            Find.Targeter.BeginTargeting(parameters, target =>
+                return;
+            }
+            Pawn mage = NearestMage(ghost, out string whyNot);
+            if (mage == null)
             {
-                if (CanTarget(target.Thing))
+                Messages.Message(whyNot, ghost, MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+            Order(mage, ghost);
+        }
+
+        /// <summary>The nearest mage who can do it and isn't breaking a cloak already. Without
+        /// one, or with one already on the way to this ghost, null and why.</summary>
+        private static Pawn NearestMage(Pawn_GhostThief ghost, out string whyNot)
+        {
+            List<Pawn> people = ghost.Map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer);
+            for (int i = 0; i < people.Count; i++)
+            {
+                if (IsBreaking(people[i], ghost))
                 {
-                    Order(pawn, (Pawn_GhostThief)target.Thing);
+                    whyNot = "AW_BreakCloakOnTheWay".Translate(people[i].LabelShortCap);
+                    return null;
                 }
-            });
-        }
-    }
-
-    /// <summary>Puts the button on people. A component of ours, so that no patch is needed.</summary>
-    public class CompBreakCloakOrder : ThingComp
-    {
-        public override IEnumerable<Gizmo> CompGetGizmosExtra()
-        {
-            Command_Action button = BreakCloakOrder.Button((Pawn)parent);
-            if (button != null)
-            {
-                yield return button;
             }
-        }
-    }
 
-    /// <summary>Gives every humanlike race the component, at startup and in code, so that races
-    /// from other mods have it too.</summary>
-    [StaticConstructorOnStartup]
-    public static class BreakCloakRaces
-    {
-        static BreakCloakRaces()
-        {
-            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(d => d.race != null && d.race.Humanlike))
+            float cost = Numbers.breakCloakMana;
+            bool anyMage = false;
+            bool anyWithMana = false;
+            Pawn nearest = null;
+            int best = int.MaxValue;
+            for (int i = 0; i < people.Count; i++)
             {
-                def.comps.Add(new CompProperties(typeof(CompBreakCloakOrder)));
+                Pawn pawn = people[i];
+                if (!pawn.IsColonist || !BaseMod.Bridge.HasMana(pawn))
+                {
+                    continue;
+                }
+                anyMage = true;
+                if (BaseMod.Bridge.ManaLevel(pawn) < cost)
+                {
+                    continue;
+                }
+                anyWithMana = true;
+                int distance = pawn.Position.DistanceToSquared(ghost.Position);
+                // The way there is the dearest to ask about, so it comes last.
+                if (distance < best && pawn.IsColonistPlayerControlled && !pawn.Downed && !pawn.Deathresting
+                    && !IsBreaking(pawn) && CanGetThere(pawn, ghost))
+                {
+                    nearest = pawn;
+                    best = distance;
+                }
             }
+
+            if (nearest != null)
+            {
+                whyNot = null;
+            }
+            else if (!anyMage)
+            {
+                whyNot = "AW_BreakCloakNoMage".Translate();
+            }
+            else if (!anyWithMana)
+            {
+                whyNot = "AW_BreakCloakNoneWithMana".Translate();
+            }
+            else
+            {
+                whyNot = "AW_BreakCloakNoneFree".Translate();
+            }
+            return nearest;
         }
+
+        private static bool CanGetThere(Pawn pawn, Pawn_GhostThief ghost) =>
+            InRange(pawn, ghost) || pawn.CanReach(ghost, PathEndMode.Touch, Danger.Deadly);
+
+        /// <summary>Whether the pawn has the order, being carried out or waiting its turn, for
+        /// this ghost or, with none given, for any.</summary>
+        private static bool IsBreaking(Pawn pawn, Pawn_GhostThief ghost = null)
+        {
+            if (IsOrder(pawn.CurJob, ghost))
+            {
+                return true;
+            }
+            JobQueue queue = pawn.jobs?.jobQueue;
+            for (int i = 0; queue != null && i < queue.Count; i++)
+            {
+                if (IsOrder(queue[i].job, ghost))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsOrder(Job job, Pawn_GhostThief ghost) =>
+            job != null && job.def == AethericWondersDefOf.AW_BreakCloak && (ghost == null || job.targetA.Thing == ghost);
     }
 }

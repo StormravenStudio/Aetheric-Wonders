@@ -155,6 +155,37 @@ Feature: US1 - Step through and come home
     And no errors were logged
 
   @biotech
+  Scenario Outline: Edge - a <mood> baby can be sent through and brought home
+    Given a fully charged portal altar stands at (100, 100)
+    And a colonist named "Ana" stands at (94, 100)
+    And a baby named "Kit" stands at (92, 102)
+    And I take a census of the colony
+    And the portal is opened
+    When "Kit" starts <mood>
+    And I send "Ana, Kit" through to the far side and wait until they arrive
+    Then everyone in "Ana, Kit" is on the far side
+    When "Kit" starts <mood>
+    And I send "Ana, Kit" back home and wait until they arrive
+    Then everyone in "Ana, Kit" is on the home side
+    And everyone in "Kit" is alive and unhurt
+    And the census shows nothing lost and nothing duplicated
+    And no errors were logged
+
+    Examples:
+      | mood     |
+      | crying   |
+      | giggling |
+
+  Scenario: Edge - an adult in a mental state is still refused, and the game says why
+    Given a fully charged portal altar stands at (100, 100)
+    And a colonist named "Ana" stands at (94, 100)
+    And a colonist named "Ben" stands at (92, 102)
+    And the portal is opened
+    When "Ben" has a mental break
+    Then "Ben" cannot be sent through from the altar
+    And "Ana" can be sent through from the altar
+
+  @biotech
   Scenario: Edge - a child who can walk goes through like any colonist
     Given a fully charged portal altar stands at (100, 100)
     And a child named "Pip" stands at (94, 100)

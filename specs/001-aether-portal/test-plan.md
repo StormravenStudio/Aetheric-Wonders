@@ -5,17 +5,17 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | File | Story | Needs tasks.md phases | Scenarios (with outline rows) |
 |---|---|---|---|
 | `loads-cleanly.feature` | all | 2, then 3, 7, 8 | 7 |
-| `us1-step-through.feature` | US1 | 3; surprises 4, 11 | 35 |
+| `us1-step-through.feature` | US1 | 3; surprises 4, 11 | 38 |
 | `us2-clock-runs-out.feature` | US2, end of US1 | 3, 4 | 32 |
 | `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 19 |
 | `us4-charging.feature` | US4 | 3 to 6 | 32 |
 | `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
-| `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 40 |
+| `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 44 |
 | `us7-make-it-safer.feature` | US7 | 3 to 9 | 12 |
 | `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
-| `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 34 |
+| `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 35 |
 
-251 scenario runs in all.
+259 scenario runs in all.
 
 ## Running
 
@@ -87,6 +87,8 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | US5-1 to US5-6 | us5: same numbers | |
 | US5-7 | us5: US5-7 | `@ce`, plus the whole file in that setup |
 | US6-1 to US6-14, US6-16 | us6: same numbers | |
+| US6-6, FR-022 (which mage goes) | us6: US6-6 (3) | nearest; passed over without mana; two ghosts and two presses, and "already on the way". Downed, mental state, no path, other map: not covered |
+| US6-17 to US6-19 | us6: same numbers | looks: `ghost-break-cloak-button`, `ghost-break-cloak-menu` |
 | US6-15 | us6: US6-15 | `@ce`, plus the whole file in that setup |
 | Loot shown in front of a ghost (customer's new look) | us6: US6-3 (3) | four directions; nothing when empty handed |
 | US7-1 to US7-7 | us7: same numbers | US7-3 "clearly different" also by the look check |
@@ -112,7 +114,8 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | Colony lost or abandoned | us2: Edge (abandoned). "Lost" by every colonist dying at home: not covered |
 | Arrival spot | us1: Edge (one real map per run; harsh maps: manual M3) |
 | Animals that can't be led; modded animals | not covered (open question 5); modded animals manual M4 |
-| Babies and small children | us1: Edge (2), `@biotech` |
+| Babies and small children | us1: Edge (2), `@biotech`; crying and giggling babies (2), `@biotech` |
+| An adult in a mental state is still refused | us1: Edge |
 | Ghost cut off | us6: Edge |
 | Ghost loot dropped however it goes | us6: Edge SC-002, US6-8, US6-11 |
 | Aether off with ghosts about | us6: Edge (2) |
@@ -163,7 +166,8 @@ Ghosts (customer's new look): a hooded cloak with glowing eyes, no arms, a round
 | Uncloaked ghosts, the same | `ghosts-uncloaked-four-directions` |
 | A damaged, uncloaked ghost's inspect text | `ghost-uncloaked-selected` |
 | Both ghost looks beside a person (size, tile clear) | `ghosts-both-beside-colonist` |
-| Mage's cloak button | `mage-break-cloak-button` |
+| Break cloak button on a selected cloaked ghost | `ghost-break-cloak-button` |
+| Right-click menu on a cloaked ghost, mage selected | `ghost-break-cloak-menu` |
 | Send-through window | `send-through-window` |
 | Alert entry, opening message | `portal-alert`, `opening-message` |
 | Low-time warning | `low-time-warning` |
@@ -416,10 +420,16 @@ For looks: `everyone in {string} is placed on the portal back`.
 | `the cloak of {string} is broken` / `the cloak of {string} is left whole` | Break through the ghost's own method; "left whole" does nothing |
 | `a {word} aether silence grenade goes off beside the ghost {string}` / `a {word} aether silence grenade goes off {int} cells from the ghost {string}` | The base mod's `necrotic` or `void` grenade projectile really detonating |
 | `a working aether field suppressor is put up beside the ghost {string}` / `an unpowered ... ` / `the field suppressor is removed` | The base mod's standard one |
-| `I order {string} to break the cloak of {string}` | The mage's button and target |
+| `I order {string} to break the cloak of {string}` | Right-click the ghost with that mage selected and take the enabled Break cloak line |
+| `I press the Break cloak button of the ghost {string}` | The ghost's gizmo: there and enabled, then run its action |
+| `{string} is on the way to break the cloak of {string}` / `{string} is not breaking any cloak` | The pawn's current job is Break cloak on that ghost / is not Break cloak |
+| `the ghost {string} has a greyed out Break cloak button that says why` / `the ghost {string} has no Break cloak button` | Gizmo there, disabled, with a reason / no such gizmo |
+| `{string} has no Break cloak button of their own` | No such gizmo on the pawn |
+| `right-clicking the ghost {string} with {string} selected offers Break cloak greyed out, with a reason` / `... shows no Break cloak line` | The game's right-click menu: a disabled Break cloak line with more text than the label / no line with that label |
+| `I open the right-click menu of the ghost {string} with {string} selected` | Look: select the pawn and leave that menu open on screen |
 | `the game runs until the ghost {string} has lost its cloak, at most {int} ticks` | |
 | `{string} stayed at least {int} cells away from the ghost {string}` | At the moment of the cast |
-| `{string} has no way to break a cloak` | No button, or disabled with a reason |
+| `{string} starts {word}` / `{string} has a mental break` | us1: put a baby into the game's `crying` or `giggling` state; put an adult into a sad wander. Require the pawn is then in a mental state |
 | `{string} is drafted and free to fire` / `a powered turret stands at ({int}, {int})` | Fire at will; turret with power and fuel |
 | `the ghost {string} is held where it is` | Stays put but remains a normal target (not stunned in a way that stops others targeting it) |
 | `nobody has shot at the ghost {string}` / `{string} has shot at the ghost {string}` / `the turret has shot at the ghost {string}` | Record shots by target during ticks |

@@ -184,20 +184,98 @@ Feature: US6 - Ghost thieves
     And the game runs for 120 ticks
     Then the ghost "Boo" still has its cloak
 
-  Scenario: US6-6 - a mage breaks a cloak from a distance, at a cost in mana
+  # The button is on the cloaked ghost; the right-click line is for the selected mage. Ghosts are held
+  # so that which mage is nearer does not change.
+
+  Scenario: US6-6 - the ghost's button sends the nearest mage, who breaks the cloak from a distance for mana
     Given a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is held where it is
+    And a colonist named "Cal" stands at (115, 76)
+    And "Cal" is a mage with full mana
     And a colonist named "Ana" stands at (115, 88)
     And "Ana" is a mage with full mana
-    When I order "Ana" to break the cloak of "Boo"
-    And the game runs until the ghost "Boo" has lost its cloak, at most 1500 ticks
+    Then "Ana" has no Break cloak button of their own
+    When I press the Break cloak button of the ghost "Boo"
+    Then "Ana" is on the way to break the cloak of "Boo"
+    And "Cal" is not breaking any cloak
+    When the game runs until the ghost "Boo" has lost its cloak, at most 1500 ticks
     Then "Ana" stayed at least 5 cells away from the ghost "Boo"
     And the mana of "Ana" is between 0 and 95 percent
+    And the mana of "Cal" is between 99 and 100 percent
     And no errors were logged
 
-  Scenario: US6-6 - a colonist without magic has no way to break a cloak
+  Scenario: US6-6 - the button passes over a nearer mage who has not enough mana
     Given a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is held where it is
+    And a colonist named "Ana" stands at (115, 88)
+    And "Ana" is a mage with full mana
+    And the mana of "Ana" is set to 0 percent
+    And a colonist named "Cal" stands at (115, 76)
+    And "Cal" is a mage with full mana
+    When I press the Break cloak button of the ghost "Boo"
+    Then "Cal" is on the way to break the cloak of "Boo"
+    And "Ana" is not breaking any cloak
+    When the game runs until the ghost "Boo" has lost its cloak, at most 2000 ticks
+    Then no errors were logged
+
+  Scenario: US6-17 - right-clicking the ghost with a mage selected sends that mage, though another is nearer
+    Given a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is held where it is
+    And a colonist named "Ana" stands at (115, 88)
+    And "Ana" is a mage with full mana
+    And a colonist named "Cal" stands at (115, 76)
+    And "Cal" is a mage with full mana
+    When I order "Cal" to break the cloak of "Boo"
+    Then "Cal" is on the way to break the cloak of "Boo"
+    And "Ana" is not breaking any cloak
+    When the game runs until the ghost "Boo" has lost its cloak, at most 2000 ticks
+    Then "Cal" stayed at least 5 cells away from the ghost "Boo"
+    And the mana of "Cal" is between 0 and 95 percent
+    And the mana of "Ana" is between 99 and 100 percent
+    And no errors were logged
+
+  Scenario: US6-18 - with no mage who can, the button and the menu line are greyed out and say why
+    Given a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is held where it is
     And a colonist named "Dee" stands at (115, 92)
-    Then "Dee" has no way to break a cloak
+    Then the ghost "Boo" has a greyed out Break cloak button that says why
+    And right-clicking the ghost "Boo" with "Dee" selected shows no Break cloak line
+    And "Dee" has no Break cloak button of their own
+    Given a colonist named "Ana" stands at (115, 88)
+    And "Ana" is a mage with full mana
+    And the mana of "Ana" is set to 0 percent
+    Then the ghost "Boo" has a greyed out Break cloak button that says why
+    And right-clicking the ghost "Boo" with "Ana" selected offers Break cloak greyed out, with a reason
+    And no errors were logged
+
+  Scenario: US6-6 - two ghosts and two presses send two mages, and a ghost with a mage on the way says so
+    Given a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is held where it is
+    And a ghost thief "Hiss" stands at (115, 104)
+    And the ghost "Hiss" is held where it is
+    And a colonist named "Ana" stands at (115, 88)
+    And "Ana" is a mage with full mana
+    And a colonist named "Cal" stands at (115, 76)
+    And "Cal" is a mage with full mana
+    When I press the Break cloak button of the ghost "Boo"
+    Then "Ana" is on the way to break the cloak of "Boo"
+    And the ghost "Boo" has a greyed out Break cloak button that says why
+    When I press the Break cloak button of the ghost "Hiss"
+    Then "Cal" is on the way to break the cloak of "Hiss"
+    And "Ana" is on the way to break the cloak of "Boo"
+    When the game runs until the ghost "Boo" has lost its cloak, at most 1500 ticks
+    And the game runs until the ghost "Hiss" has lost its cloak, at most 2000 ticks
+    Then no errors were logged
+
+  Scenario: US6-19 - a ghost whose cloak is broken has neither the button nor the menu line
+    Given a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is held where it is
+    And a colonist named "Ana" stands at (115, 88)
+    And "Ana" is a mage with full mana
+    When the cloak of "Boo" is broken
+    Then the ghost "Boo" has no Break cloak button
+    And right-clicking the ghost "Boo" with "Ana" selected shows no Break cloak line
+    And no errors were logged
 
   Scenario: US6-16 - nobody and no turret shoots at a cloaked ghost unprompted, and they do once the cloak breaks
     Given there is nothing on the home side that ghosts may steal

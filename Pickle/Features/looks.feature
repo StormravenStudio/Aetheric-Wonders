@@ -329,7 +329,7 @@ Feature: Aether Portal - look states
     Then I take a screenshot "ghosts-both-beside-colonist"
 
   @looks @phase8
-  Scenario: Look - a mage's button for breaking a cloak
+  Scenario: Look - a cloaked ghost selected, with its Break cloak button
     Given a fully charged portal altar stands at (100, 100)
     And the portal is opened
     And a colonist named "Ana" stands at (112, 94)
@@ -338,9 +338,24 @@ Feature: Aether Portal - look states
     And the ghost "Boo" is held where it is
     When I move the camera to (112, 97)
     And I zoom the camera to 12 cells
-    And I select "Ana"
+    And I select the ghost "Boo"
     And the game runs for 30 ticks
-    Then I take a screenshot "mage-break-cloak-button"
+    Then I take a screenshot "ghost-break-cloak-button"
+
+  @looks @phase8
+  Scenario: Look - the right-click menu on a cloaked ghost with a mage selected
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    And a colonist named "Ana" stands at (112, 94)
+    And "Ana" is a mage with full mana
+    And a ghost thief "Boo" stands at (112, 100)
+    And the ghost "Boo" is held where it is
+    When I move the camera to (112, 97)
+    And I zoom the camera to 12 cells
+    And the game runs for 30 ticks
+    And I open the right-click menu of the ghost "Boo" with "Ana" selected
+    Then I take a screenshot "ghost-break-cloak-menu"
+    And I close all dialogs
 
   # --- windows, alerts and messages -------------------------------------------------------------------------
 

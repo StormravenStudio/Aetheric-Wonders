@@ -90,6 +90,19 @@ Asked for by the customer, agreed by the owner for this version.
 - Q: How long does it stay, and where does it show? → A (dev side): from the opening until the portal closes, saving and loading included, and only in the altar at home. The puddle on the far side stays as it is.
 - Q: What if a picture isn't finished? → A (dev side): it never comes up by chance until it is. A debug action can still show it.
 
+### Session 2026-12-25 (change C5: the Break cloak button sits on the ghost)
+
+Asked for by the customer, agreed by the owner for this version.
+
+- Q: Where is the Break cloak button? → A: On the cloaked ghost, not on the mages, who have enough buttons of their own.
+- Q: Which mage goes? → A: The nearest one who can do it, by themselves. To choose who goes, select a mage and right-click the cloaked ghost: "Break cloak" is in that menu, and that mage goes.
+- Q: What if no mage can? → A (dev side): the button stays but is greyed out and says why. The menu line does the same for the selected mage. A colonist without magic gets no line. For a selected mage who is downed, the game shows no right-click menu at all, only its own message.
+- Q: Who counts as able to? → A (dev side): a colonist under the player's control with the base mod's magic, on that map, not downed, in their right mind, with enough mana and a way to get there. The button doesn't take a mage who is already breaking a cloak, so with several ghosts each press sends another mage. If one is already on the way to this ghost, the button says so.
+
+### Session 2026-12-26 (found in the runs with all DLCs)
+
+- Q: Can a crying or giggling baby go through? → A (dev side): Yes. The game counts both as a state of mind, which kept such a baby from being sent, or from being brought home before the portal closed. The refusal is only for people and animals who are really out of control.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)
@@ -228,7 +241,7 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 3. **Given** a ghost with empty hands, **When** it picks something up, **Then** it turns back to the portal and is clearly slower than before.
 4. **Given** a cloaked ghost, **When** it is attacked in any way, **Then** it takes no damage.
 5. **Given** a cloaked ghost, **When** one of the base mod's aether silence grenades (either kind) goes off by it, or it enters the area of a working field suppressor, **Then** its cloak breaks for good.
-6. **Given** a cloaked ghost and a mage of the colony, **When** the player orders the mage to break its cloak, **Then** the mage does so from a distance, at a cost in mana.
+6. **Given** a cloaked ghost and mages of the colony, **When** the player selects the ghost and presses "Break cloak", **Then** the nearest mage who can do it does so from a distance, at a cost in mana. Mages have no such button themselves.
 7. **Given** an uncloaked ghost, **When** it is attacked, **Then** it takes damage, is much tougher than a person, and looks different: solid blue, not see-through purple.
 8. **Given** an uncloaked ghost with loot, **When** it has taken enough damage, **Then** it drops everything it carries where it stands, still usable.
 9. **Given** any ghost, **When** it is attacked, blocked or cornered, **Then** it never attacks.
@@ -239,6 +252,9 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 14. **Given** a ghost with loot, **When** the game is saved and loaded, **Then** the ghost, its cloak and its loot are as they were.
 15. **Given** Combat Extended is active, **When** ghosts come, **Then** scenarios 4 to 8 still hold.
 16. **Given** a cloaked ghost in range, **When** nobody has been ordered to attack it, **Then** colonists and turrets don't shoot at it. **When** its cloak breaks, **Then** they do.
+17. **Given** a cloaked ghost and a selected mage, **When** the player right-clicks the ghost, **Then** "Break cloak" is in the menu, and choosing it sends that mage, even if another is nearer.
+18. **Given** a cloaked ghost and no mage who can break its cloak, **When** the player selects the ghost, **Then** the button is greyed out and says why. **Given** a selected mage who can't, **Then** the menu line is greyed out and says why.
+19. **Given** a ghost whose cloak is broken, **When** the player selects or right-clicks it, **Then** there is no "Break cloak".
 
 ---
 
@@ -293,7 +309,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **The colony is lost or abandoned** while travellers are away: they are stranded, and the far map and its people carry on.
 - **The arrival spot:** travellers and the portal back never appear in solid rock, deep water or a sealed room, and can always reach the map's edge.
 - **Animals:** those that can't be led can't be sent. Modded animals that belong to the colony can.
-- **Babies and small children** (Biotech): those who can't walk can be carried through in both directions.
+- **Babies and small children** (Biotech): those who can't walk can be carried through in both directions, also while crying or giggling.
 - **A ghost cut off from the portal** by walls or doors: it finds another way or waits. It never attacks and never causes errors.
 - **A ghost's loot is dropped** when it is uncloaked and killed outright, or its pawn is removed in any other way.
 - **Aether is switched off with ghosts about:** grenades and suppressors stop working, but mages and closing the portal still stop them.
@@ -338,7 +354,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-019**: Adding an encounter to that base MUST NOT need changes to the portal.
 - **FR-020**: Elementals MUST be hostile, able to appear at either end, likelier the longer the portal has been open, and scaled to the colony's strength.
 - **FR-021**: Ghost thieves MUST steal only the listed materials, never attack, move fast with empty hands and slower with loot, and leave through the portal.
-- **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken.
+- **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken. The order to a mage MUST be a button on the cloaked ghost, which sends the nearest mage who can, and a line in the ghost's right-click menu for the selected mage. Both MUST say why when it can't be done.
 - **FR-023**: Uncloaked ghosts MUST be very tough and drop their loot after enough damage. If the portal closes first, they MUST drop it and fade away.
 - **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through purple with the darker body showing inside, against solid blue. Loot MUST be visible, held at the chest of the ghost that carries it. Seen from behind, the solid blue ghost hides it, and it shows faintly through the purple one (the customer's picture, 2026-12-25).
 
@@ -382,7 +398,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 **Decisions we made, accepted by the customer in the scenario review** (2026-12-24)
 
-- **How a mage breaks a cloak:** the player orders any colonist with the base mod's magic to do it. It is a short cast from a distance, costs some mana, and needs no spell to be learned.
+- **How a mage breaks a cloak:** the player orders it at the ghost, and any colonist with the base mod's magic can do it (who goes: change C5, Clarifications). It is a short cast from a distance, costs some mana, and needs no spell to be learned.
 - **Ghosts come only to the home side.** There is nothing to steal on the far side but what travellers carry, and ghosts never take that.
 - **A broken cloak doesn't come back.**
 - **Several can channel at once** for the first opening, and mages and psycasters can mix.

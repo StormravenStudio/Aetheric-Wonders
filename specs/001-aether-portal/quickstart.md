@@ -17,6 +17,8 @@ dotnet build E:/RimWorldDev/AethericWonders/Source/AethericWonders.slnx
 
 Expected: no warnings or errors, and both `AethericWonders.dll` and `AethericWonders.Bridge.dll` in `Assemblies/`. The mod is copied to the game's `Mods/` folder.
 
+The test steps are not in that solution. After a change in `Pickle/Steps/`, or in code the steps use, build `Pickle/Steps/AethericWonders.Steps.csproj` too, or the game runs the old steps.
+
 ## Run the tests
 
 ```powershell

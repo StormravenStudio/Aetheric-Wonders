@@ -81,7 +81,9 @@ namespace AethericWonders
                 Transferables.AddRange(portal.leftToLoad);
             }
             Map map = portal.Map;
-            foreach (Pawn pawn in CaravanFormingUtility.AllSendablePawns(map, allowEvenIfDowned: true))
+            // Everyone in a mental state too: our rules leave them out, all but crying babies.
+            foreach (Pawn pawn in CaravanFormingUtility.AllSendablePawns(map, allowEvenIfDowned: true,
+                allowEvenIfInMentalState: true))
             {
                 if (TravellerRules.CanTravel(pawn).Accepted)
                 {

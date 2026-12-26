@@ -733,18 +733,160 @@ namespace AethericWonders.Steps
             return pawn.GetGizmos().OfType<Command_Action>().FirstOrDefault(c => c.defaultLabel == label);
         }
 
+        /// <summary>The menu the player gets by right-clicking the ghost with that pawn
+        /// selected.</summary>
+        private static List<FloatMenuOption> GhostMenu(PickleContext ctx, Pawn pawn, Pawn_GhostThief ghost)
+        {
+            Current.Game.CurrentMap = ghost.Map;
+            return FloatMenuMakerMap.GetOptions(new List<Pawn> { pawn }, ghost.DrawPos, out _);
+        }
+
+        private static List<FloatMenuOption> BreakLines(List<FloatMenuOption> options)
+        {
+            string label = "AW_BreakCloak".Translate();
+            return options.Where(o => o.Label.Contains(label)).ToList();
+        }
+
+        private static string Labels(List<FloatMenuOption> options) =>
+            string.Join("; ", options.Select(o => o.Label + (o.Disabled ? " (greyed out)" : "")));
+
         [When("I order {string} to break the cloak of {string}")]
         public Task OrderBreak(PickleContext ctx, string name, string ghostName)
         {
             return OnMain(() =>
             {
+                List<FloatMenuOption> options = GhostMenu(ctx, TestState.Of(ctx).Pawn(ctx, name), Present(ctx, ghostName));
+                FloatMenuOption line = BreakLines(options).FirstOrDefault(o => !o.Disabled);
+                ctx.Assert(line != null, $"{name} has no usable Break cloak line: {Labels(options)}");
+                line.action();
+            });
+        }
+
+        [When("I press the Break cloak button of the ghost {string}")]
+        public Task PressBreak(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Command_Action button = CloakButton(Present(ctx, name));
+                ctx.Assert(button != null, $"the ghost {name} has no Break cloak button");
+                ctx.Assert(!button.Disabled, "the button is greyed out: " + button?.disabledReason);
+                button.action();
+            });
+        }
+
+        private static bool IsBreaking(Pawn pawn) => pawn.CurJobDef == AethericWondersDefOf.AW_BreakCloak;
+
+        [Then("{string} is on the way to break the cloak of {string}")]
+        public Task OnTheWay(PickleContext ctx, string name, string ghostName)
+        {
+            return OnMain(() =>
+            {
+                Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                ctx.Assert(IsBreaking(pawn) && pawn.CurJob.targetA.Thing == Present(ctx, ghostName),
+                    $"{name} is not on the way to {ghostName}, but doing {pawn.CurJob}");
+            });
+        }
+
+        [Then("{string} is not breaking any cloak")]
+        public Task NotBreaking(PickleContext ctx, string name)
+        {
+            return OnMain(() => ctx.Assert(!IsBreaking(TestState.Of(ctx).Pawn(ctx, name)), name + " is breaking a cloak"));
+        }
+
+        [Then("the ghost {string} has a greyed out Break cloak button that says why")]
+        public Task GreyedButton(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                Command_Action button = CloakButton(Present(ctx, name));
+                ctx.Assert(button != null, $"the ghost {name} has no Break cloak button");
+                ctx.Assert(button.Disabled, "the button is not greyed out");
+                ctx.Assert(!button.disabledReason.NullOrEmpty(), "the button does not say why");
+            });
+        }
+
+        [Then("the ghost {string} has no Break cloak button")]
+        public Task NoGhostButton(PickleContext ctx, string name)
+        {
+            return OnMain(() => ctx.Assert(CloakButton(Present(ctx, name)) == null, $"the ghost {name} has the button"));
+        }
+
+        [Then("{string} has no Break cloak button of their own")]
+        public Task NoOwnButton(PickleContext ctx, string name)
+        {
+            return OnMain(() => ctx.Assert(CloakButton(TestState.Of(ctx).Pawn(ctx, name)) == null, name + " has the button"));
+        }
+
+        [Then("right-clicking the ghost {string} with {string} selected offers Break cloak greyed out, with a reason")]
+        public Task GreyedLine(PickleContext ctx, string ghostName, string name)
+        {
+            return OnMain(() =>
+            {
+                List<FloatMenuOption> options = GhostMenu(ctx, TestState.Of(ctx).Pawn(ctx, name), Present(ctx, ghostName));
+                List<FloatMenuOption> lines = BreakLines(options);
+                string label = "AW_BreakCloak".Translate();
+                ctx.Assert(lines.Any(o => o.Disabled && o.Label.Length > label.Length + 2) && lines.All(o => o.Disabled),
+                    "no greyed out line with a reason: " + Labels(options));
+            });
+        }
+
+        [Then("right-clicking the ghost {string} with {string} selected shows no Break cloak line")]
+        public Task NoLine(PickleContext ctx, string ghostName, string name)
+        {
+            return OnMain(() =>
+            {
+                List<FloatMenuOption> options = GhostMenu(ctx, TestState.Of(ctx).Pawn(ctx, name), Present(ctx, ghostName));
+                ctx.Assert(BreakLines(options).Count == 0, "there is a line: " + Labels(options));
+            });
+        }
+
+        [When("I open the right-click menu of the ghost {string} with {string} selected")]
+        public Task OpenMenu(PickleContext ctx, string ghostName, string name)
+        {
+            return OnMain(() =>
+            {
                 Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
                 Pawn_GhostThief ghost = Present(ctx, ghostName);
-                Command_Action button = CloakButton(pawn);
-                ctx.Assert(button != null && !button.Disabled, name + " has no usable button");
-                ctx.Assert(BreakCloakOrder.CanTarget(ghost), "the ghost can't be targeted");
-                BreakCloakOrder.Order(pawn, ghost);
+                List<FloatMenuOption> options = GhostMenu(ctx, pawn, ghost);
+                ctx.Require(options.Count > 0, "the menu is empty");
+                Find.Selector.ClearSelection();
+                Find.Selector.Select(pawn, playSound: false, forceDesignatorDeselect: false);
+                var menu = new FloatMenu(options) { vanishIfMouseDistant = false };
+                Find.WindowStack.Add(menu);
+                // The game puts a menu at the mouse; this one belongs beside the ghost.
+                Vector2 spot = (ghost.DrawPos + new Vector3(0.6f, 0f, 0f)).MapToUIPosition();
+                menu.windowRect.x = spot.x;
+                menu.windowRect.y = spot.y;
             });
+        }
+
+        [When("{string} starts {word}")]
+        public Task StartsBabyState(PickleContext ctx, string name, string mood)
+        {
+            return OnMain(() =>
+            {
+                Type state = mood == "crying" ? typeof(MentalState_BabyCry)
+                    : mood == "giggling" ? typeof(MentalState_BabyGiggle) : null;
+                ctx.Require(state != null, "a baby starts crying or giggling, not " + mood);
+                // Found by its class: Biotech's Defs are not there without it.
+                MentalStateDef def = DefDatabase<MentalStateDef>.AllDefsListForReading
+                    .FirstOrDefault(d => d.stateClass == state);
+                ctx.Require(def != null, "there is no mental state for " + mood + "; is Biotech on?");
+                StartState(ctx, name, def);
+            });
+        }
+
+        [When("{string} has a mental break")]
+        public Task MentalBreak(PickleContext ctx, string name)
+        {
+            return OnMain(() => StartState(ctx, name, MentalStateDefOf.Wander_Sad));
+        }
+
+        private static void StartState(PickleContext ctx, string name, MentalStateDef def)
+        {
+            Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+            pawn.mindState.mentalStateHandler.TryStartMentalState(def, forced: true, forceWake: true);
+            ctx.Require(pawn.InMentalState, $"{name} did not start {def.defName}");
         }
 
         [Then("{string} stayed at least {int} cells away from the ghost {string}")]
@@ -755,16 +897,6 @@ namespace AethericWonders.Steps
                 var key = (Ghost(ctx, ghostName).thingIDNumber, TestState.Of(ctx).Pawn(ctx, name).thingIDNumber);
                 ctx.Require(GhostRecorder.BreakDistances.TryGetValue(key, out float distance), "no cloak was broken");
                 ctx.Assert(distance >= cells, $"{name} was {distance} cells away");
-            });
-        }
-
-        [Then("{string} has no way to break a cloak")]
-        public Task NoWay(PickleContext ctx, string name)
-        {
-            return OnMain(() =>
-            {
-                Command_Action button = CloakButton(TestState.Of(ctx).Pawn(ctx, name));
-                ctx.Assert(button == null || button.Disabled, name + " can break a cloak");
             });
         }
 
