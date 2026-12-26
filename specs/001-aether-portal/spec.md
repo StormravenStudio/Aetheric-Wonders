@@ -85,6 +85,7 @@ Asked for by the customer, agreed by the owner for this version.
 
 - Q: What does a surprise do? → A: It only changes the look: a picture shows in the open altar instead of the black hole. The trip, the odds and the messages are as normal, and nothing hints at trouble.
 - Q: Which pictures? → A: A giant eye, an endless yellow corridor (the Backrooms), Earth, and a purple void planet with tentacles. One is picked at random, so it isn't always the same.
+- Q: Is there a fifth picture? → A: Yes (change C4, 2026-12-25): a blocky world at sunset. It works like the others. Public texts call it a "blocky world".
 - Q: How rare? → A (dev side): one opening in ten to begin with, set in XML. To tune in the playtest.
 - Q: How long does it stay, and where does it show? → A (dev side): from the opening until the portal closes, saving and loading included, and only in the altar at home. The puddle on the far side stays as it is.
 - Q: What if a picture isn't finished? → A (dev side): it never comes up by chance until it is. A debug action can still show it.
