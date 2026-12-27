@@ -9,7 +9,8 @@ namespace AethericWonders.Steps
 {
     /// <summary>
     /// Collects the errors and warnings the game logs while a capture is open, and applies the log
-    /// rule to them: every error fails, a warning fails only if it involves this mod.
+    /// rule to them: every error fails (except <see cref="KnownEngineRace"/>), a warning fails only
+    /// if it involves this mod.
     /// Start and Stop on the main thread; the callbacks may run on any thread.
     /// </summary>
     internal static class LogCapture
@@ -74,10 +75,16 @@ namespace AethericWonders.Steps
 
         private static void ErrorPostfix(string __0)
         {
-            if (capturing)
+            if (!capturing)
             {
-                Add("error: " + __0);
+                return;
             }
+            if (KnownEngineRace.Matches(__0))
+            {
+                KnownEngineRace.Report(__0, "log capture");
+                return;
+            }
+            Add("error: " + __0);
         }
 
         private static void WarningPostfix(string __0)
@@ -100,6 +107,11 @@ namespace AethericWonders.Steps
         {
             if (capturing && insideLogCall == 0 && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert))
             {
+                if (KnownEngineRace.Matches(condition, stackTrace))
+                {
+                    KnownEngineRace.Report(condition, "log capture");
+                    return;
+                }
                 Add("error (Unity): " + condition + "\n" + stackTrace);
             }
         }
