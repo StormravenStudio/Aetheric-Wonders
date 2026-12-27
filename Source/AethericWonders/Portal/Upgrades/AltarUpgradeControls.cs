@@ -19,7 +19,7 @@ namespace AethericWonders
                 {
                     defaultLabel = "AW_UpgradeAltar".Translate(),
                     defaultDesc = "AW_UpgradeAltarDesc".Translate(upgrade.Step + 1, upgrade.MaxStep, CostText(altar)),
-                    icon = altar.def.uiIcon,
+                    icon = ContentFinder<Texture2D>.Get("AethericWonders/UI/UpgradeAltar"),
                     action = upgrade.Order
                 };
             }

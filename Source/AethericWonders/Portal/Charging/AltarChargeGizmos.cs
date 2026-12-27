@@ -18,7 +18,7 @@ namespace AethericWonders
             {
                 defaultLabel = "AW_MagesCharge".Translate(),
                 defaultDesc = "AW_MagesChargeDesc".Translate(),
-                icon = altar.def.uiIcon,
+                icon = ContentFinder<Texture2D>.Get("AethericWonders/UI/MagesCharge"),
                 isActive = () => altar.MagesMayCharge,
                 toggleAction = () => altar.MagesMayCharge = !altar.MagesMayCharge
             };

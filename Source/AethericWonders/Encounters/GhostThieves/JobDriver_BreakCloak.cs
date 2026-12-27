@@ -78,9 +78,6 @@ namespace AethericWonders
         public static CompProperties_GhostThief Numbers =>
             AethericWondersDefOf.AW_GhostThief.race.GetCompProperties<CompProperties_GhostThief>();
 
-        /// <summary>A stand-in from the game until the button has its own icon.</summary>
-        private static Texture2D Icon => TexCommand.Attack;
-
         /// <summary>Whether the pawn can break the cloak from where it stands.</summary>
         public static bool InRange(Pawn pawn, Pawn_GhostThief ghost) =>
             pawn.Position.DistanceTo(ghost.Position) <= Numbers.breakCloakRange
@@ -100,7 +97,7 @@ namespace AethericWonders
             {
                 defaultLabel = "AW_BreakCloak".Translate(),
                 defaultDesc = "AW_BreakCloakDesc".Translate(cost),
-                icon = Icon,
+                icon = ContentFinder<Texture2D>.Get("AethericWonders/UI/BreakCloak"),
                 action = () => SendNearest(ghost)
             };
             if (mage == null)
