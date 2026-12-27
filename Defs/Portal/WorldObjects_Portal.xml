@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The far side of an open portal, modelled on the game's Camp: the default map generator and
+       size, and the walk home through the form-caravan comp. -->
+  <WorldObjectDef ParentName="StaticWorldObjectBase">
+    <defName>AW_PortalDestination</defName>
+    <label>aether portal site</label>
+    <description>A place on the planet where an aether portal has led.</description>
+    <worldObjectClass>AethericWonders.PortalDestination</worldObjectClass>
+    <texture>World/WorldObjects/Camp</texture>
+    <expandingIcon>true</expandingIcon>
+    <expandingIconTexture>World/WorldObjects/Expanding/Camp</expandingIconTexture>
+    <expandingIconPriority>80</expandingIconPriority>
+    <expandMore>true</expandMore>
+    <isTempIncidentMapOwner>true</isTempIncidentMapOwner>
+    <overrideMapSize>(200, 1, 200)</overrideMapSize>
+    <IncidentTargetTags>
+      <li>Map_TempIncident</li>
+    </IncidentTargetTags>
+    <comps>
+      <li Class="WorldObjectCompProperties_FormCaravan" />
+      <li Class="WorldObjectCompProperties_TimedDetectionRaids" />
+    </comps>
+  </WorldObjectDef>
+
+</Defs>

@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- The colony's end of the portal. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>AW_PortalAltar</defName>
+    <label>aether portal altar</label>
+    <description>A broad stone altar ringed with glowing symbols. It has to be fed magic until it first tears open. After that, charge it with aether and switch it on to open an aether portal.</description>
+    <thingClass>AethericWonders.Building_PortalAltar</thingClass>
+    <graphicData>
+      <texPath>AethericWonders/Portal/Altar</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.97, 2.97)</drawSize>
+    </graphicData>
+    <size>(3,3)</size>
+    <rotatable>false</rotatable>
+    <!-- A solid but low stone basin: nobody walks through it, and it is seen and shot over. That
+         is meant, so the game's warning about that pairing is switched off. -->
+    <passability>Impassable</passability>
+    <fillPercent>0.5</fillPercent>
+    <disableImpassableShotOverConfigError>true</disableImpassableShotOverConfigError>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <selectable>true</selectable>
+    <designationCategory>TM_RWoM</designationCategory>
+    <researchPrerequisites>
+      <li>TM_MagicCircle</li>
+    </researchPrerequisites>
+    <placeWorkers>
+      <li>AethericWonders.PlaceWorker_OneAltarPerMap</li>
+    </placeWorkers>
+    <!-- 400 blocks of any stone, 100 unrefined magicyte, 75 silver. -->
+    <stuffCategories>
+      <li>AW_StoneBlocks</li>
+    </stuffCategories>
+    <costStuffCount>400</costStuffCount>
+    <costList>
+      <RawMagicyte>100</RawMagicyte>
+      <Silver>75</Silver>
+    </costList>
+    <statBases>
+      <MaxHitPoints>1500</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <Beauty>10</Beauty>
+      <!-- Stone blocks multiply the work by about 6: this comes to about 24,000. -->
+      <WorkToBuild>4000</WorkToBuild>
+      <MeditationFocusStrength MayRequire="Ludeon.RimWorld.Royalty">0.22</MeditationFocusStrength>
+    </statBases>
+    <comps>
+      <!-- With Royalty, psycasters choose the altar by themselves when it suits them. Any
+           psycaster's meditation counts, whatever this list says. -->
+      <li Class="CompProperties_MeditationFocus" MayRequire="Ludeon.RimWorld.Royalty">
+        <statDef>MeditationFocusStrength</statDef>
+        <focusTypes>
+          <li>Minimal</li>
+          <li>Artistic</li>
+          <li>Natural</li>
+          <li>Morbid</li>
+          <li>Dignified</li>
+          <li>Flame</li>
+        </focusTypes>
+      </li>
+    </comps>
+    <modExtensions>
+      <!-- Balance numbers (specs/001-aether-portal/data-model.md, Numbers for balancing). -->
+      <li Class="AethericWonders.PortalAltarExtension">
+        <firstOpeningUnits>1700</firstOpeningUnits>
+        <fullChargeUnits>3400</fullChargeUnits>
+        <unitsPerMana>520</unitsPerMana>
+        <manaPerSecond>0.01</manaPerSecond>
+        <defaultManaToKeep>0.2</defaultManaToKeep>
+        <unitsPerMeditationTick>0.0144</unitsPerMeditationTick>
+        <meditationRadius>4</meditationRadius>
+        <!-- What each pump moves in a step at most, as measured (research.md, Pump step spread).
+             The mod options compare the player's pumps with these. -->
+        <pumpBaselines>
+          <li>
+            <pump>TM_AetherPump</pump>
+            <perStep>0.2</perStep>
+          </li>
+          <li>
+            <pump>TM_AetherPump_Medieval</pump>
+            <perStep>0.2</perStep>
+          </li>
+          <li>
+            <pump>TM_AetherPump_Neolithic</pump>
+            <perStep>0.1375</perStep>
+          </li>
+        </pumpBaselines>
+        <!-- What the upgrades take. "Stone blocks" are those of any stone. -->
+        <magicyte>RawMagicyte</magicyte>
+        <manaCrystalKinds>
+          <li>TM_ManaCrystal_Pure</li>
+          <li>TM_ManaCrystal_Necrotic</li>
+          <li>TM_ManaCrystal_Wild</li>
+          <li>TM_ManaCrystal_Anima</li>
+          <li>TM_ManaCrystal_Void</li>
+        </manaCrystalKinds>
+        <upgrades>
+          <li>
+            <stoneBlocks>150</stoneBlocks>
+            <rawMagicyte>150</rawMagicyte>
+            <work>4000</work>
+          </li>
+          <li>
+            <stoneBlocks>200</stoneBlocks>
+            <rawMagicyte>250</rawMagicyte>
+            <manaCrystals>6</manaCrystals>
+            <work>6000</work>
+          </li>
+          <li>
+            <stoneBlocks>250</stoneBlocks>
+            <rawMagicyte>400</rawMagicyte>
+            <manaCrystals>15</manaCrystals>
+            <work>8000</work>
+          </li>
+        </upgrades>
+      </li>
+      <!-- What is drawn under, over and around the stone (spec, Clarifications: sizes to build
+           from). Places are in tiles from the middle of the altar as drawn, x right and y down. -->
+      <li Class="AethericWonders.AltarLayersExtension">
+        <drawnCentre>(0, 0)</drawnCentre>
+        <layers>
+          <!-- The open portal: the altar drawn again with the hole in it. -->
+          <li>
+            <kind>BlackHole</kind>
+            <openOnly>true</openOnly>
+            <nudge>0.02</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/AltarOpen</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+
+          <!-- The ground around the altar, one picture for each step. -->
+          <li>
+            <kind>Glow</kind>
+            <maxStep>0</maxStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground0</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Glow</kind>
+            <minStep>1</minStep>
+            <maxStep>1</maxStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground1</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Glow</kind>
+            <minStep>2</minStep>
+            <maxStep>2</maxStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground2</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Glow</kind>
+            <brighter>true</brighter>
+            <minStep>3</minStep>
+            <nudge>-0.03</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/Ground3</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(6.201, 6.201)</drawSize>
+            </graphic>
+          </li>
+
+          <!-- The symbols glow from step 1, brighter with the last upgrade. -->
+          <li>
+            <kind>Glow</kind>
+            <minStep>1</minStep>
+            <maxStep>2</maxStep>
+            <nudge>0.06</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/SymbolGlow</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Glow</kind>
+            <brighter>true</brighter>
+            <minStep>3</minStep>
+            <nudge>0.06</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/SymbolGlowBright</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+
+          <!-- Back pair, from step 1. -->
+          <li>
+            <kind>Chain</kind>
+            <minStep>1</minStep>
+            <offset>(-1.369, -1.003)</offset>
+            <nudge>0.07</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/ChainBackLeft</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 1.102)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Chain</kind>
+            <minStep>1</minStep>
+            <offset>(1.395, -0.995)</offset>
+            <nudge>0.07</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/ChainBackRight</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 1.102)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Crystal</kind>
+            <minStep>1</minStep>
+            <offset>(-1.873, -1.821)</offset>
+            <nudge>0.08</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/CrystalBackLeft</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Crystal</kind>
+            <minStep>1</minStep>
+            <offset>(1.908, -1.821)</offset>
+            <nudge>0.08</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/CrystalBackRight</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
+            </graphic>
+          </li>
+
+          <!-- Front pair, from step 2. The crystals are drawn above pawns. -->
+          <li>
+            <kind>Chain</kind>
+            <minStep>2</minStep>
+            <offset>(-1.227, 0.853)</offset>
+            <nudge>0.07</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/ChainFrontLeft</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 1.102)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Chain</kind>
+            <minStep>2</minStep>
+            <offset>(1.231, 0.848)</offset>
+            <nudge>0.07</nudge>
+            <graphic>
+              <texPath>AethericWonders/Portal/ChainFrontRight</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 1.102)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Crystal</kind>
+            <minStep>2</minStep>
+            <offset>(-1.951, 1.21)</offset>
+            <altitude>PawnState</altitude>
+            <graphic>
+              <texPath>AethericWonders/Portal/CrystalFrontLeft</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <kind>Crystal</kind>
+            <minStep>2</minStep>
+            <offset>(1.976, 1.21)</offset>
+            <altitude>PawnState</altitude>
+            <graphic>
+              <texPath>AethericWonders/Portal/CrystalFrontRight</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(1.102, 2.205)</drawSize>
+            </graphic>
+          </li>
+        </layers>
+        <!-- On rare openings one of these pictures shows instead of the black hole, drawn just
+             above it at the altar's size. A weight of 0 never comes up by chance. -->
+        <surpriseChance>0.1</surpriseChance>
+        <!-- With equal weights each picture is as likely as the others. -->
+        <surprises>
+          <li>
+            <name>Eye</name>
+            <weight>1</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/Eye</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <name>Backrooms</name>
+            <weight>1</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/Backrooms</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <name>Earth</name>
+            <weight>1</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/Earth</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <name>VoidPlanet</name>
+            <weight>1</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/VoidPlanet</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+          <li>
+            <name>BlockyWorld</name>
+            <weight>1</weight>
+            <graphic>
+              <texPath>AethericWonders/Portal/Surprises/BlockyWorld</texPath>
+              <graphicClass>Graphic_Single</graphicClass>
+              <shaderType>Transparent</shaderType>
+              <drawSize>(2.97, 2.97)</drawSize>
+            </graphic>
+          </li>
+        </surprises>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- The way back, on the far side: flat and walked over. Code places and removes it. -->
+  <ThingDef ParentName="BuildingBase">
+    <defName>AW_PortalBack</defName>
+    <label>aether portal back</label>
+    <description>A shimmering puddle rimmed with gold: the way home through the aether portal. It lasts only as long as the portal is open.</description>
+    <thingClass>AethericWonders.Building_PortalBack</thingClass>
+    <graphicData>
+      <texPath>AethericWonders/Portal/PortalBack</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(2.97, 2.70)</drawSize>
+      <shaderType>Transparent</shaderType>
+    </graphicData>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <altitudeLayer>FloorEmplacement</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <tickerType>Normal</tickerType>
+    <drawerType>MapMeshOnly</drawerType>
+    <selectable>true</selectable>
+    <neverMultiSelect>true</neverMultiSelect>
+    <useHitPoints>false</useHitPoints>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <statBases>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <claimable>false</claimable>
+      <deconstructible>false</deconstructible>
+    </building>
+    <modExtensions>
+      <li Class="AethericWonders.PortalBackExtension">
+        <!-- Drawn at the puddle's pixels per tile, on the same centre, so the two line up. -->
+        <ripples>
+          <texPath>AethericWonders/Portal/PortalBackRipples</texPath>
+          <graphicClass>Graphic_Single</graphicClass>
+          <shaderType>Transparent</shaderType>
+          <drawSize>(4.32, 3.06)</drawSize>
+        </ripples>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <AW_GhostCloaked>Cloaked: nothing can hurt it.</AW_GhostCloaked>
+  <AW_GhostUncloaked>Cloak broken. It gives up after {0} more damage (of {1}).</AW_GhostUncloaked>
+  <AW_GhostTook>A ghost thief escaped through the aether portal. It took: {0}</AW_GhostTook>
+  <AW_BreakCloak>Break cloak</AW_BreakCloak>
+  <AW_BreakCloakDesc>Send the nearest mage who can to break this ghost thief's cloak for good. The mage goes within range and sight of it first. Mana cost: {0}.\n\nTo choose who goes, select a mage and right-click the ghost.</AW_BreakCloakDesc>
+  <AW_BreakCloakCostByMage>depends on the mage who goes</AW_BreakCloakCostByMage>
+  <AW_BreakCloakNoMana>{0} does not have enough mana.</AW_BreakCloakNoMana>
+  <AW_BreakCloakNoPath>{0} can't get there.</AW_BreakCloakNoPath>
+  <AW_BreakCloakOnTheWay>{0} is already on the way.</AW_BreakCloakOnTheWay>
+  <AW_BreakCloakNoMage>No mage of yours is here.</AW_BreakCloakNoMage>
+  <AW_BreakCloakNoneWithMana>No mage here has enough mana.</AW_BreakCloakNoneWithMana>
+  <AW_BreakCloakNoneFree>No mage with enough mana is free and able to get there.</AW_BreakCloakNoneFree>
+</LanguageData>

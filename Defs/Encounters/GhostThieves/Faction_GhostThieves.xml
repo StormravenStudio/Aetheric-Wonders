@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Hidden and hostile for good. Not made with the world: the code adds it the first time a
+       ghost is needed, so that existing saves get it too. -->
+  <FactionDef ParentName="FactionBase">
+    <defName>AW_GhostThiefFaction</defName>
+    <label>ghost thieves</label>
+    <description>Cloaked things from beyond the aether portal that take what they find and carry it away.</description>
+    <pawnSingular>ghost thief</pawnSingular>
+    <pawnsPlural>ghost thieves</pawnsPlural>
+    <fixedName>Ghost thieves</fixedName>
+    <hidden>true</hidden>
+    <permanentEnemy>true</permanentEnemy>
+    <humanlikeFaction>false</humanlikeFaction>
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <maxConfigurableAtWorldCreation>0</maxConfigurableAtWorldCreation>
+    <settlementGenerationWeight>0</settlementGenerationWeight>
+    <autoFlee>false</autoFlee>
+    <techLevel>Neolithic</techLevel>
+    <factionIconPath>World/WorldObjects/Expanding/Insects</factionIconPath>
+    <colorSpectrum>
+      <li>(0.55, 0.35, 0.75)</li>
+      <li>(0.45, 0.25, 0.65)</li>
+    </colorSpectrum>
+  </FactionDef>
+
+</Defs>
