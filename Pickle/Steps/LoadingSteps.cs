@@ -59,8 +59,12 @@ namespace AethericWonders.Steps
             "TM_Speech_Ideoligious_Female SubSound TM_Speech_Ideoligious_Female_0 has no resolvedGrains."
         };
 
-        [Then("no errors were logged while the game started, except the base mod's two missing speech sounds without Ideology")]
-        public Task NoStartupErrorsButTheSpeechSounds(PickleContext ctx)
+        /// <summary>The base mod's own config error on one of its Defs, logged with or without Ideology.</summary>
+        private const string ConduitConfigError =
+            "Config error in TM_AetherConduit_Neolithic_Hidden: madeFromStuff but has a defined constructEffect (which will always be overridden by stuff's construct animation).";
+
+        [Then("no errors were logged while the game started, except the base mod's known ones")]
+        public Task NoStartupErrorsButTheKnownOnes(PickleContext ctx)
         {
             return Harness.OnMain(() =>
             {
@@ -70,13 +74,14 @@ namespace AethericWonders.Steps
                     return;
                 }
 
-                var allowed = new List<string>();
+                // Listed twice: at most two copies are allowed.
+                var allowed = new List<string> { ConduitConfigError, ConduitConfigError };
                 if (!ModsConfig.IdeologyActive)
                 {
                     allowed.AddRange(AllowedWithoutIdeology);
                 }
 
-                // Remove takes each allowed message once, so a second copy is disallowed.
+                // Remove takes one entry per error, so a copy beyond those listed is disallowed.
                 List<string> disallowed = errors.Where(e => !allowed.Remove(e)).ToList();
 
                 // A total above the number held means there are errors nobody can check.

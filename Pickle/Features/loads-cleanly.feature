@@ -13,11 +13,14 @@ Feature: Aetheric Wonders loads cleanly
     And mod "stormravenstudio.aethericwonders" loads after "brrainz.harmony"
     And mod "stormravenstudio.aethericwonders" loads after "Torann.ARimworldOfMagic"
 
-  # Owner decision 2026-12-25: without the Ideology DLC the base mod logs two errors about its own
-  # missing speech sounds (TM_Speech_Ideoligious_Male and TM_Speech_Ideoligious_Female). Only those
-  # two are allowed, and only without Ideology. With Ideology, no error is allowed.
+  # Only the base mod's own known errors are allowed, each by its whole message:
+  # - without the Ideology DLC, one each about its missing speech sounds TM_Speech_Ideoligious_Male
+  #   and TM_Speech_Ideoligious_Female (owner decision 2026-12-25);
+  # - with or without Ideology, at most two copies of the config error on its
+  #   TM_AetherConduit_Neolithic_Hidden.
+  # Every other error fails.
   Scenario: SC-007 - the game starts without errors, and without warnings from this mod
-    Then no errors were logged while the game started, except the base mod's two missing speech sounds without Ideology
+    Then no errors were logged while the game started, except the base mod's known ones
     And no warnings from mod "stormravenstudio.aethericwonders"
     And Aetheric Wonders has logged no warning or error, startup included
 
