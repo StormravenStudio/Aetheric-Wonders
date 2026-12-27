@@ -4,7 +4,7 @@ An add-on for **A RimWorld of Magic: Aetheric**, and the home for everything we 
 
 Leaving a portal open is a gamble. In the first version, hostile elementals may slip through at either end, and cloaked ghost thieves may sneak in and run off with your materials.
 
-In development: nothing is playable yet. The full product requirements are in [docs/PRD.md](docs/PRD.md).
+In testing: not released yet. The full product requirements are in [docs/PRD.md](docs/PRD.md).
 
 ## Requirements
 
