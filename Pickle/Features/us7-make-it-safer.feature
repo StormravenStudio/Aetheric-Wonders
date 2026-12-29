@@ -81,6 +81,121 @@ Feature: US7 - Make it safer
     And the encounter clock uses upgrade step 1
     And no errors were logged
 
+  # --- FR-036 (change C7, task T079): the odds on the open altar's card -------------------------
+  # "The card" is what the game shows for the selected altar. A figure is for at least one start in
+  # the next 24 hours, or before closing if sooner. The simulated days call EncounterScheduler.Roll
+  # hour by hour, so they do not depend on whatever works out the figure that is shown.
+  # Ghost thieves are only listed while there is something to steal, hence the silver.
+
+  @phase12
+  Scenario: FR-036 - the open altar's card lists both encounters, never on the portal back, and not once closed
+    Given 500 "Silver" are stored at (112, 100)
+    Then the altar's card has no odds line
+    When the altar's progress is set to 100 percent
+    And the portal is opened
+    Then the altar's card shows odds for "elementals"
+    And the altar's card shows odds for "ghost thieves"
+    And the portal back's card shows no odds
+    When the portal is closed early
+    Then the altar's card has no odds line
+    And no errors were logged
+
+  @phase12
+  Scenario: FR-036 - at step 0 the figures match the hourly rolls, and are higher when the portal is older
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    When the portal has been open 0 days
+    Then the altar's card odds of "elementals" match 20000 simulated days of hourly rolls, within 1.5 points
+    And the altar's card odds of "ghost thieves" match 20000 simulated days of hourly rolls, within 1.5 points
+    When I note the odds on the altar's card as "new"
+    And the portal has been open 3 days
+    And I note the odds on the altar's card as "older"
+    Then the odds of "elementals" noted as "older" are higher than noted as "new"
+    And the odds of "ghost thieves" noted as "older" are higher than noted as "new"
+    And the altar's card odds of "elementals" match 20000 simulated days of hourly rolls, within 1.5 points
+    And the altar's card odds of "ghost thieves" match 20000 simulated days of hourly rolls, within 1.5 points
+    And no errors were logged
+
+  @phase12
+  Scenario: FR-036 - an upgrade step lowers the figures at once, and at step 3 they still match the hourly rolls
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    And the portal has been open 3 days
+    When I note the odds on the altar's card as "step 0"
+    And the altar is set to upgrade step 1
+    And I note the odds on the altar's card as "step 1"
+    Then the odds of "elementals" noted as "step 0" are higher than noted as "step 1"
+    And the odds of "ghost thieves" noted as "step 0" are higher than noted as "step 1"
+    When the altar is set to upgrade step 3
+    And I note the odds on the altar's card as "step 3"
+    Then the odds of "elementals" noted as "step 1" are higher than noted as "step 3"
+    And the odds of "ghost thieves" noted as "step 1" are higher than noted as "step 3"
+    And the altar's card odds of "elementals" match 20000 simulated days of hourly rolls, within 1.5 points
+    And the altar's card odds of "ghost thieves" match 20000 simulated days of hourly rolls, within 1.5 points
+    And no errors were logged
+
+  # 0.25 days is 6 hourly rolls and 0.125 days is 3. At step 3 on a new portal, 3 hours give each
+  # encounter well under half a percent with the shipped odds.
+  @phase12
+  Scenario: FR-036 - with less than a day left the figures cover only that time, and a tiny chance reads as under 1%
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    And the portal has been open 3 days
+    When I note the odds on the altar's card as "full day"
+    And the portal has 0.25 days left
+    And I note the odds on the altar's card as "6 hours"
+    Then the odds of "elementals" noted as "full day" are higher than noted as "6 hours"
+    And the odds of "ghost thieves" noted as "full day" are higher than noted as "6 hours"
+    And the altar's card odds of "elementals" match 20000 simulated days of hourly rolls, within 1.5 points
+    And the altar's card odds of "ghost thieves" match 20000 simulated days of hourly rolls, within 1.5 points
+    When the altar is set to upgrade step 3
+    And the portal has been open 0 days
+    And the portal has 0.125 days left
+    Then the altar's card says under 1% for "elementals"
+    And the altar's card says under 1% for "ghost thieves"
+    And no errors were logged
+
+  @phase12
+  Scenario: FR-036 - an encounter switched off in the options is not listed, and with both off there is no line
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    And the "elementals" encounter is switched off in the options
+    Then the altar's card shows no odds for "elementals"
+    And the altar's card shows odds for "ghost thieves"
+    Given the "elementals" encounter is switched on in the options
+    And the "ghost thieves" encounter is switched off in the options
+    Then the altar's card shows odds for "elementals"
+    And the altar's card shows no odds for "ghost thieves"
+    Given the "elementals" encounter is switched off in the options
+    Then the altar's card has no odds line
+    And no errors were logged
+
+  @phase12
+  Scenario: FR-036 - ghost thieves are not listed while there is nothing they would steal
+    Given there is nothing on the home side that ghosts may steal
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    Then the altar's card shows odds for "elementals"
+    And the altar's card shows no odds for "ghost thieves"
+    Given 500 "Silver" are stored at (112, 100)
+    When the game runs for 250 ticks
+    Then the altar's card shows odds for "ghost thieves"
+    And no errors were logged
+
+  @phase12
+  Scenario: FR-036 - reading the card again and again changes nothing in the game
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    Then the altar's card shows odds for "elementals"
+    And the altar's card shows odds for "ghost thieves"
+    And reading the altar's card 200 times leaves the game's random state unchanged
+    And no errors were logged
+
   Scenario: US7-6 - after the third step there is no further upgrade
     Given the altar is set to upgrade step 3
     Then the altar offers no further upgrade

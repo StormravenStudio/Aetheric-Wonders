@@ -438,6 +438,17 @@ Feature: US1 - Step through and come home
     And the portal back casts a faint golden light, too weak for crops
     And no errors were logged
 
+  # T080: the portal back can't be taken down, so the game must not offer to.
+  @phase12
+  Scenario: T080 - the selected portal back offers no Deconstruct button
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    When I move the camera to the portal back
+    And I select the portal back
+    Then the portal back offers no Deconstruct button
+    And a deconstruct designation on the portal back is refused
+    And no errors were logged
+
   # --- SC-002 / FR-017: saving and loading around a round trip -------------------------------------
 
   Scenario: SC-002 - save and load before the trip, during it on the far side, and after coming home

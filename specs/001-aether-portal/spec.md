@@ -103,7 +103,7 @@ Asked for by the customer, agreed by the owner for this version.
 
 - Q: Can a crying or giggling baby go through? → A (dev side): Yes. The game counts both as a state of mind, which kept such a baby from being sent, or from being brought home before the portal closed. The refusal is only for people and animals who are really out of control.
 
-### Session 2026-12-28 (first playtest, and changes C6 and C8)
+### Session 2026-12-28 (first playtest, and changes C6 to C8)
 
 The customer tried the first test version (verdict: changes).
 
@@ -113,6 +113,7 @@ The customer tried the first test version (verdict: changes).
 - Q: Can the player look home from the puddle (change C6)? → A: Yes. The puddle has a "View the altar" button, the mirror of "View the far side" on the altar.
 - Q: Do the ends glow (change C8)? → A: Both give off a subtle golden glow: a soft shine that slowly brightens and fades and shows by day too, and a faint golden light in the dark, too weak to grow crops. The altar glows only while the portal is open. The ripples around the puddle move gently. Strengths are set in XML.
 - Q: How rare are the surprises? → A: One opening in ten is right. No change.
+- Q: Does the altar show how likely visitors are (change C7)? → A: Yes. While the portal is open, the altar's card gives each encounter's chance in the next day as a percentage, or until the portal closes if that is sooner. It follows the portal's age and the upgrade step, so a finished upgrade shows at once. Percentages rather than words, and on the altar only (dev side, for the customer to judge in the playtest). The odds themselves don't change.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -376,6 +377,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 **Upgrades and options**
 
 - **FR-025**: The altar MUST have three upgrade steps, each costing more than the last (the first with magicyte and no aether crystals, the later two with crystals), each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
+- **FR-036**: While the portal is open, the altar's card MUST show, for each encounter, the chance that it comes at least once in the next day, or before the portal closes if that is less than a day away. The figures MUST come from the same odds the encounters are rolled with (the portal's age hour by hour, and the present upgrade step). An encounter that is switched off, or that can't happen at all at that moment, MUST NOT be listed; with none left there is no line. A chance above zero that would round to 0% MUST read as under 1%. The puddle and a closed altar show no odds. Reading the card MUST NOT change what happens in the game.
 - **FR-026**: The mod options MUST cover the cooldown, the time open, the charge from pumps and pipes, and an on/off switch for each encounter. The charge from pumps and pipes is a percentage (100% by default, 10% to 500%) that scales only what the altar takes from pipes, pumps and reservoirs alike; not mages, psycasters or the first opening. The time left and the altar's texts MUST follow it. It works on top of the cooldown option, which scales every way of charging. Its tooltip MUST say to lower it if an update to A RimWorld of Magic makes the altar charge too fast, and to raise it if too slow.
 - **FR-026a**: Beside that slider the options MUST show how strong the player's measured pumps are against what the altar was balanced for, the suggested percentage (kept within the slider's range) and a "Use suggested" button, and MUST never move the slider by itself. It needs a loaded game and about a day of pump running; until then it reads "No pump measured yet". Each pump type is compared with its own baseline, reservoirs are left out, and the measure MUST NOT depend on the slider, and MUST NOT let thin aether or skipped flow steps pass for a weaker pump. If the base mod offers no readout, the suggestion is hidden and the slider still works.
 

@@ -273,6 +273,28 @@ Feature: Aether Portal - look states
     Then the portal back has the button "View the altar"
     And I take a screenshot "portal-back-selected-view-altar-button"
 
+  # --- the odds on the open altar's card (FR-036) ---------------------------------------------------------
+  # The silver is there so that ghost thieves are listed too.
+  @looks @phase12
+  Scenario Outline: Look - the open altar selected, with the odds on its card at step <step>
+    Given a fully charged portal altar stands at (100, 100)
+    And the altar is set to upgrade step <step>
+    And 500 "Silver" are stored at (112, 100)
+    And the portal is opened
+    And the view is on the home side with nothing selected
+    When I move the camera to (100, 100)
+    And I zoom the camera to 10 cells
+    And I select the portal altar
+    And the game runs for 30 ticks
+    Then the altar's card shows odds for "elementals"
+    And the altar's card shows odds for "ghost thieves"
+    And I take a screenshot "altar-open-odds-step-<step>"
+
+    Examples:
+      | step |
+      | 0    |
+      | 3    |
+
   # --- ghosts ---------------------------------------------------------------------------------------------
 
   # One picture per cloak look. Columns, left to right: facing north, east, south, west.
