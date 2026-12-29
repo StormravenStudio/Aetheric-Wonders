@@ -136,8 +136,9 @@ Feature: US7 - Make it safer
     And the altar's card odds of "ghost thieves" match 20000 simulated days of hourly rolls, within 1.5 points
     And no errors were logged
 
-  # 0.25 days is 6 hourly rolls and 0.125 days is 3. At step 3 on a new portal, 3 hours give each
-  # encounter well under half a percent with the shipped odds.
+  # 0.25 days is 5 hourly rolls and 0.125 days is 2, as the portal closes before the roll on its
+  # closing tick. At step 3 on a new portal, 2 hours give each encounter well under half a percent
+  # with the shipped odds.
   @phase12
   Scenario: FR-036 - with less than a day left the figures cover only that time, and a tiny chance reads as under 1%
     Given 500 "Silver" are stored at (112, 100)
@@ -194,6 +195,26 @@ Feature: US7 - Make it safer
     Then the altar's card shows odds for "elementals"
     And the altar's card shows odds for "ghost thieves"
     And reading the altar's card 200 times leaves the game's random state unchanged
+    And no errors were logged
+
+  # With someone away, each roll of an encounter for both ends picks one of the two. Elementals are
+  # such a one, so with no room to arrive on the far side only the rolls that pick home count.
+  @phase12
+  Scenario: FR-036 - with a colonist away, an end where elementals can't arrive halves their rolls
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    And a colonist named "Ana" stands at (94, 100)
+    And everyone in "Ana" is placed 15 cells from the portal back
+    When the portal has been open 3 days
+    Then the altar's card odds of "elementals" match 20000 simulated days of hourly rolls, within 1.5 points
+    When I note the odds on the altar's card as "both ends"
+    And the portal back is walled in
+    And the game runs for 250 ticks
+    And the portal has been open 3 days
+    And I note the odds on the altar's card as "one end"
+    Then the odds of "elementals" noted as "both ends" are higher than noted as "one end"
+    And the altar's card odds of "elementals" match 20000 simulated days of hourly rolls, within 1.5 points
     And no errors were logged
 
   Scenario: US7-6 - after the third step there is no further upgrade

@@ -109,7 +109,8 @@ namespace AethericWonders.Steps
                 float figure = Figure(ctx, def);
                 PortalTrip trip = TestState.Of(ctx).Trip(ctx);
                 int hoursPast = (Find.TickManager.TicksGame - trip.openedTick) / GenDate.TicksPerHour;
-                int hours = Math.Min(24, trip.TicksLeft / GenDate.TicksPerHour);
+                // The portal closes before the roll that falls on its closing tick.
+                int hours = Math.Min(24, (trip.TicksLeft - 1) / GenDate.TicksPerHour);
                 int step = EncounterScheduler.StepFor(trip);
                 int withStart = 0;
                 Rand.PushState(Seed);
@@ -155,6 +156,23 @@ namespace AethericWonders.Steps
                     }
                 });
                 ctx.Assert(read == untouched, $"the next random number is {read} after reading, {untouched} without");
+            });
+        }
+
+        /// <summary>Walls all round the portal back, so that nothing has a cell to arrive on
+        /// there.</summary>
+        [When("the portal back is walled in")]
+        public Task WallIn(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                Building_PortalBack portalBack = TestState.Of(ctx).PortalBack(ctx);
+                Map map = portalBack.Map;
+                CellRect footprint = portalBack.OccupiedRect();
+                foreach (IntVec3 cell in footprint.ExpandedBy(1).Cells.Where(c => !footprint.Contains(c) && c.InBounds(map)))
+                {
+                    GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall, ThingDefOf.Steel), cell, map);
+                }
             });
         }
 

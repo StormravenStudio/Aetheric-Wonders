@@ -6,16 +6,16 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 |---|---|---|---|
 | `loads-cleanly.feature` | all | 2, then 3, 7, 8 | 7 |
 | `us1-step-through.feature` | US1 | 3; surprises 4, 11 | 53 |
-| `us2-clock-runs-out.feature` | US2, end of US1 | 3, 4 | 32 |
-| `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 19 |
+| `us2-clock-runs-out.feature` | US2, end of US1 | 3, 4 | 35 |
+| `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 20 |
 | `us4-charging.feature` | US4 | 3 to 6 | 32 |
 | `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
 | `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 44 |
-| `us7-make-it-safer.feature` | US7 | 3 to 9; FR-036 12 | 19 |
+| `us7-make-it-safer.feature` | US7 | 3 to 9; FR-036 12 | 20 |
 | `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
 | `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 44 |
 
-290 scenario runs in all.
+295 scenario runs in all.
 
 ## Running
 
