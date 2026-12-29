@@ -12,7 +12,7 @@
   </AethericWonders.FarSideLineDef>
   <AethericWonders.FarSideLineDef>
     <defName>AW_FarSide_Light</defName>
-    <description>The light from the other side falls at an angle you don't quite recognise.</description>
+    <description>The air from the other side leans in at an angle you don't quite recognise.</description>
   </AethericWonders.FarSideLineDef>
   <AethericWonders.FarSideLineDef>
     <defName>AW_FarSide_Distance</defName>
@@ -102,7 +102,7 @@
   </AethericWonders.FarSideLineDef>
   <AethericWonders.FarSideLineDef>
     <defName>AW_FarSide_WhiteLight</defName>
-    <description>The light from the other side is white and very wide, and nothing answers when you call into it.</description>
+    <description>The other side sounds very wide and very empty, and nothing answers when you call into it.</description>
     <biomes>
       <li>IceSheet</li>
       <li>SeaIce</li>

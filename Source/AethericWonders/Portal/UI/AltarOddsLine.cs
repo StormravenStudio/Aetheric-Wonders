@@ -58,7 +58,8 @@ namespace AethericWonders
         private static string WorkOut(PortalTrip open, int now)
         {
             int left = open.TicksLeft;
-            int rolls = Math.Min(HoursAhead, left / GenDate.TicksPerHour);
+            // The portal closes before the roll that falls on its closing tick.
+            int rolls = Math.Min(HoursAhead, (left - 1) / GenDate.TicksPerHour);
             // The hourly rolls are counted from the opening.
             float ageDays = (now - open.openedTick) / GenDate.TicksPerHour / (float)GenDate.HoursPerDay;
             int step = EncounterScheduler.StepFor(open);

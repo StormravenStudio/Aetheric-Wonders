@@ -51,13 +51,14 @@ namespace AethericWonders
 
         /// <summary>The chance of at least one start in the next <paramref name="rolls"/> hourly
         /// rolls, by the odds alone. <paramref name="ageDays"/> is the portal's age at its last
-        /// hourly mark; the rolls come an hour apart after it.</summary>
-        public static float ChanceWithin(EncounterDef def, float ageDays, int step, int rolls)
+        /// hourly mark; the rolls come an hour apart after it. <paramref name="endShare"/> is the
+        /// share of rolls that pick an end where it can happen.</summary>
+        public static float ChanceWithin(EncounterDef def, float ageDays, int step, int rolls, float endShare)
         {
             float none = 1f;
             for (int hour = 1; hour <= rolls; hour++)
             {
-                none *= 1f - ChancePerRoll(def, ageDays + hour / RollsPerDay, step);
+                none *= 1f - endShare * ChancePerRoll(def, ageDays + hour / RollsPerDay, step);
             }
             return 1f - none;
         }
@@ -78,26 +79,42 @@ namespace AethericWonders
             Rand.PushState();
             try
             {
-                // At home, where it can always happen, unless it is for the far side only.
-                EncounterEnd end = def.ends == EncounterEnds.Away ? EncounterEnd.Away : EncounterEnd.Home;
-                if (end == EncounterEnd.Away && !SomeoneAway(trip))
-                {
-                    return 0f;
-                }
-                EncounterContext context = EncounterContext.For(trip, end, step);
-                return context != null && def.Worker.CanHappen(context)
-                    ? ChanceWithin(def, ageDays, step, rolls)
-                    : 0f;
+                float share = EndShare(def, trip, step);
+                return share > 0f ? ChanceWithin(def, ageDays, step, rolls, share) : 0f;
             }
             catch (Exception ex)
             {
-                Break(def, ex);
+                // Reading the card changes nothing: only a real roll gives an encounter up.
+                LogOnce.Error("odds:" + def.defName,
+                    $"Could not work out the odds of the encounter {def.defName}: {ex}");
                 return 0f;
             }
             finally
             {
                 Rand.PopState();
             }
+        }
+
+        /// <summary>The share of rolls that would pick an end where it can happen now, as
+        /// <see cref="TryPickEnd"/> picks them.</summary>
+        private static float EndShare(EncounterDef def, PortalTrip trip, int step)
+        {
+            bool Can(EncounterEnd end)
+            {
+                EncounterContext context = EncounterContext.For(trip, end, step);
+                return context != null && def.Worker.CanHappen(context);
+            }
+
+            bool away = def.ends != EncounterEnds.Home && SomeoneAway(trip);
+            if (def.ends == EncounterEnds.Away)
+            {
+                return away && Can(EncounterEnd.Away) ? 1f : 0f;
+            }
+            if (!away)
+            {
+                return Can(EncounterEnd.Home) ? 1f : 0f;
+            }
+            return (Can(EncounterEnd.Home) ? 0.5f : 0f) + (Can(EncounterEnd.Away) ? 0.5f : 0f);
         }
 
         /// <summary>The hourly check at the tick <paramref name="now"/>. At most one encounter
@@ -130,7 +147,7 @@ namespace AethericWonders
         public static bool Roll(EncounterDef def, PortalTrip trip, float ageDays, int step, out EncounterContext context)
         {
             context = null;
-            if (trip == null || Broken.Contains(def) || !AethericWondersMod.Settings.IsEncounterOn(def))
+            if (trip == null || IsSkipped(def))
             {
                 return false;
             }

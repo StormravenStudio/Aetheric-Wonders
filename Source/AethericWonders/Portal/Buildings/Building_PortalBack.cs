@@ -24,10 +24,11 @@ namespace AethericWonders
     {
         public Building_PortalAltar altar;
 
-        /// <summary>The puddle itself is printed into the map mesh. Only what moves is drawn
-        /// here.</summary>
+        /// <summary>The puddle itself is printed into the map mesh, and the base method doesn't
+        /// draw it again; it draws what the comps add.</summary>
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
+            base.DrawAt(drawLoc, flip);
             DrawRipples(drawLoc);
             if (Lit)
             {
