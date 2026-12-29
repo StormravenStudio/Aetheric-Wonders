@@ -413,6 +413,9 @@
     <building>
       <claimable>false</claimable>
       <deconstructible>false</deconstructible>
+      <!-- Otherwise the game still shows a greyed-out Deconstruct button that says to attack it
+           instead, and offers drafted pawns to attack it. -->
+      <draftAttackNonDeconstructable>false</draftAttackNonDeconstructable>
     </building>
     <comps>
       <li Class="CompProperties_Glower">
