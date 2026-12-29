@@ -222,16 +222,18 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
   - **Look check of the three button icons (report 2026-12-27_095856): right.** Break cloak shows clearly on the dark button, and Mages charge it and Upgrade the altar are easy to tell apart. The other states passed again; a sample of them was looked at and matches the approved art.
 - [x] T065 Lead (say in the playtest instructions, Steam text and README that Combat Extended is not supported for now, until it has an official RimWorld 1.7 release; owner, 2026-12-25 19:28): write the progress update in `docs/updates/` and the playtest instructions, mentioning the first charge that comes with the opening, and camp raids after closing
 
-## Phase 12: First playtest (2026-12-28; changes C6 and C8)
+## Phase 12: First playtest (2026-12-28; changes C6 to C8)
 
 - [x] T073 [US3] The altar's build card shows 2500 work for granite (spec, Session 2026-12-28). Check how the game derives the shown number from `WorkToBuild` and the stone's factor, set it, and correct the comment
 - [ ] T074 [US1] A drafted creature from another mod gets the right-click order on the puddle as it does on the altar (FR-035). Find the cause first
-  - 2026-12-28: cause **not proven**. Right-click now also works on the drawn rim outside the puddle's 2x2 cells (one possible cause); the stand-in tests pass. Next: check in a setup with the creature's mod (likely "Dark Ages - Beasts and Monsters", to confirm from her list) and whatever lets her draft it
+  - 2026-12-28: cause **not proven**. Right-click now also works on the drawn rim outside the puddle's 2x2 cells (one possible cause); the stand-in tests pass. Next: check in a setup with the creature's mod and whatever lets it be drafted
 - [x] T075 [US1] The opening message gets a mysterious line that fits the far side's land and temperature (FR-034)
 - [x] T076 [US1] "View the altar" on the puddle (FR-032, change C6)
 - [x] T077 [US1] Golden glow on both ends and moving ripples on the puddle (FR-033, change C8)
 - [x] T078 [US2] Find out whether closing the portal can forbid the altar (she saw a red cross on the Allow button after closing); fix it if it's ours
   - 2026-12-28: not ours. Neither the game nor this mod gives the altar or puddle an Allow button (it doesn't appear in our test screenshots), and closing can't forbid them; another of her mods adds it. T073, T075 to T077 and the glow look: `@phase12` 22 of 24, the two FR-035 failures were a test stand-in bug, both pass after the fix; loads-cleanly 7/7
+- [x] T079 [US7] The altar's card shows the chance of each encounter in the next day while the portal is open (FR-036, change C7)
+- [x] T080 [US1] The puddle offers no Deconstruct button, since it can't be taken down
 
 ---
 

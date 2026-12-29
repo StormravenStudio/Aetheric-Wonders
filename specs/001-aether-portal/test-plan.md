@@ -5,17 +5,17 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | File | Story | Needs tasks.md phases | Scenarios (with outline rows) |
 |---|---|---|---|
 | `loads-cleanly.feature` | all | 2, then 3, 7, 8 | 7 |
-| `us1-step-through.feature` | US1 | 3; surprises 4, 11 | 38 |
+| `us1-step-through.feature` | US1 | 3; surprises 4, 11 | 53 |
 | `us2-clock-runs-out.feature` | US2, end of US1 | 3, 4 | 32 |
 | `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 19 |
 | `us4-charging.feature` | US4 | 3 to 6 | 32 |
 | `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
 | `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 44 |
-| `us7-make-it-safer.feature` | US7 | 3 to 9 | 12 |
+| `us7-make-it-safer.feature` | US7 | 3 to 9; FR-036 12 | 19 |
 | `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
-| `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 35 |
+| `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 44 |
 
-259 scenario runs in all.
+290 scenario runs in all.
 
 ## Running
 
@@ -137,6 +137,8 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | FR-027 | loads-cleanly: no patch on the base mod. No changed or copied files: code review |
 | FR-029 | us4: `@fr029` (whole link lost). Single areas (mana, suppressors, elementals, aether) and a missing bridge DLL: manual, task T010 |
 | FR-031 | us1: US1-13 to US1-15; looks: `altar-surprise-<name>`. Chance and list in XML, "no code to add a picture": code review. Puddle unchanged: manual M12 |
+| FR-036 | us7: the FR-036 scenarios; looks: `altar-open-odds-step-0`, `-3` |
+| T080 (puddle offers no Deconstruct) | us1: T080 |
 | SC-001 | us1: US1-8 SC-001 |
 | SC-003 | us4: US4-2, US4-3, SC-003, FR-006 (mage can finish; experienced mage and psycaster against a pump) |
 | SC-004 | us2: US2-4, US2-6, losing the altar |
@@ -158,6 +160,7 @@ Ghosts (customer's new look): a hooded cloak with glowing eyes, no arms, a round
 | Nothing charging | `altar-nothing-charging`, `-selected` |
 | Ready (step 0, closed) | `altar-ready`, `-selected` |
 | Open (step 0) | `altar-open`, `-selected` |
+| Open altar selected, with the odds on its card, steps 0 and 3 | `altar-open-odds-step-0`, `-3` |
 | Open showing a surprise | `altar-surprise-Eye`, `-Backrooms`, `-Earth`, `-VoidPlanet`, `-BlockyWorld` |
 | Unavailable | `altar-unavailable`, `-selected` |
 | Colonists around the open altar (layering of crystals) | `altar-open-with-colonists` |
