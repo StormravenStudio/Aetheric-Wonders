@@ -122,6 +122,39 @@ Feature: US2 - The clock runs out
     Then the game is not over
     And no errors were logged
 
+  # --- First playtest (T078): closing leaves the altar allowed ------------------------------------------
+
+  @phase12
+  Scenario Outline: T078 - closing the portal by <way> does not forbid the altar or flip any of its on-off buttons
+    Given I note the altar's on-off buttons
+    And the portal is opened
+    When <closing>
+    And the game runs for 900 ticks
+    Then the portal is closed
+    And the altar is not forbidden
+    And the altar's on-off buttons are as noted
+    And no errors were logged
+
+    Examples:
+      | way           | closing                        |
+      | closing early | the portal is closed early     |
+      | time running out | the portal has 0.01 days left |
+
+  # The closing cancels whatever was on its way to the altar: the likeliest place for a stray forbid.
+  @phase12
+  Scenario: T078 - closing while a group is on its way through does not forbid the altar
+    Given a colonist named "Ana" stands at (80, 100)
+    And a colony-animal named "Rex" stands at (76, 98)
+    And I note the altar's on-off buttons
+    And the portal is opened
+    When I order "Ana, Rex" through from the altar
+    And the game runs for 60 ticks
+    And the portal is closed early
+    And the game runs for 600 ticks
+    Then the altar is not forbidden
+    And the altar's on-off buttons are as noted
+    And no errors were logged
+
   # --- US1-7 and the end of US1-10 -------------------------------------------------------------------
 
   Scenario: US1-7 - the next opening picks a new destination

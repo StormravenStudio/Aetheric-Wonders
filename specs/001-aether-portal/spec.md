@@ -103,6 +103,17 @@ Asked for by the customer, agreed by the owner for this version.
 
 - Q: Can a crying or giggling baby go through? → A (dev side): Yes. The game counts both as a state of mind, which kept such a baby from being sent, or from being brought home before the portal closed. The refusal is only for people and animals who are really out of control.
 
+### Session 2026-12-28 (first playtest, and changes C6 and C8)
+
+The customer tried the first test version (verdict: changes).
+
+- Q: How much work is the altar? → A: 2500 as the build card shows it for stone (she saw about 400).
+- Q: Can a drafted creature from another mod be sent home by right-click? → A: Yes. Whatever can be sent through the altar by right-click can be sent back through the puddle the same way.
+- Q: What does the opening message say? → A: Besides the land and temperature, a short, mysterious line about the place (her example: "A warm wind blows through, and it smells of smoke."). It fits the place (land, temperature) and promises nothing that isn't there.
+- Q: Can the player look home from the puddle (change C6)? → A: Yes. The puddle has a "View the altar" button, the mirror of "View the far side" on the altar.
+- Q: Do the ends glow (change C8)? → A: Both give off a subtle golden glow: a soft shine that slowly brightens and fades and shows by day too, and a faint golden light in the dark, too weak to grow crops. The altar glows only while the portal is open. The ripples around the puddle move gently. Strengths are set in XML.
+- Q: How rare are the surprises? → A: One opening in ten is right. No change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)
@@ -346,6 +357,10 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-015**: The player MUST be able to close the portal early from home, after confirming.
 - **FR-016**: When a portal closes for any reason, everyone MUST stay unharmed on the side they are on, and colonists MUST be able to form a caravan and walk home with their animals. The far map MUST stay while any colonist, slave or colony animal is on it, unless the player chooses to give up animals left there alone.
 - **FR-017**: No crossing, closing, save or load may delete, duplicate or trap a pawn or item. The only exceptions are loot a ghost carries through the portal, and items left lying on a far map that is removed.
+- **FR-032**: While the portal is open, the puddle MUST offer "View the altar", which moves the view home and selects the altar.
+- **FR-033**: Both ends MUST give off a subtle golden glow while the portal is open (a slowly pulsing shine, visible by day, and a faint golden light that cannot grow crops), and the puddle's ripples MUST move gently. A closed altar MUST NOT glow. The strengths MUST be in XML.
+- **FR-034**: The opening message MUST include a short line about the far side, picked from those that fit its land and temperature, and MUST NOT promise anything that may not be there. The lines MUST be in XML or Keyed text.
+- **FR-035**: Every creature that can be sent through the altar by right-click MUST be offered the same right-click order on the puddle.
 - **FR-031**: On rare openings (one in ten to begin with) the altar MUST show a surprise picture instead of the black hole, picked at random from a list, until that portal closes. It MUST change nothing but the look. The chance and the list MUST be in XML, so that adding a picture needs no code.
 
 **Encounters**

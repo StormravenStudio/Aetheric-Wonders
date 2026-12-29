@@ -65,7 +65,7 @@
   <AW_OpenFailed_NoDestination>The aether portal found nowhere on this planet to lead to. The altar keeps its charge.</AW_OpenFailed_NoDestination>
   <AW_OpenFailed>The aether portal failed to open. The altar keeps its charge.</AW_OpenFailed>
   <AW_PortalOpenedLabel>Aether portal open</AW_PortalOpenedLabel>
-  <AW_PortalOpenedText>The aether portal has opened.\n\nKind of land on the far side: {0}\nTemperature there now: {1}\n\nDays it stays open: {2}. Anyone still on the far side when it closes has to walk home.</AW_PortalOpenedText>
+  <AW_PortalOpenedText>The aether portal has opened.\n\n{3}\n\nKind of land on the far side: {0}\nTemperature there now: {1}\n\nDays it stays open: {2}. Anyone still on the far side when it closes has to walk home.</AW_PortalOpenedText>
 
   <AW_PortalAlertLabel>Aether portal open: {0}</AW_PortalAlertLabel>
   <AW_PortalAlertText>The aether portal stays open for another {0}. Anyone still on the far side when it closes has to walk home.</AW_PortalAlertText>

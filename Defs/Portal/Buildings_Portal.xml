@@ -42,8 +42,9 @@
       <MaxHitPoints>1500</MaxHitPoints>
       <Flammability>0</Flammability>
       <Beauty>10</Beauty>
-      <!-- Stone blocks multiply the work by about 6: this comes to about 24,000. -->
-      <WorkToBuild>4000</WorkToBuild>
+      <!-- The build card shows 2500 for stone. Stone blocks give this times 6 plus 140 (149,990),
+           and the card shows that divided by 60, rounded up. -->
+      <WorkToBuild>24975</WorkToBuild>
       <MeditationFocusStrength MayRequire="Ludeon.RimWorld.Royalty">0.22</MeditationFocusStrength>
     </statBases>
     <comps>

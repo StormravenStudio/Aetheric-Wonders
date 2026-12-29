@@ -208,6 +208,71 @@ Feature: Aether Portal - look states
     And the game runs for 1 ticks
     Then I take a screenshot "portal-back-selected-with-colonist"
 
+  # --- the golden glow, the ripples and the button home (FR-032, FR-033) ---------------------------------
+  # The shine brightens and fades and the ripples move, so each takes pictures a little apart: they
+  # should differ.
+
+  @looks @phase12
+  Scenario Outline: Look - the open altar's glow by <time>
+    Given it is a clear <time> at home
+    And a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    And the view is on the home side with nothing selected
+    When I move the camera to (100, 100)
+    And I zoom the camera to 12 cells
+    And the game runs for 60 ticks
+    Then the altar reports the state "open"
+    And I take a screenshot "altar-glow-<time>-1"
+    When the game runs for 60 ticks
+    Then I take a screenshot "altar-glow-<time>-2"
+    When the game runs for 60 ticks
+    Then I take a screenshot "altar-glow-<time>-3"
+
+    Examples:
+      | time     |
+      | midday   |
+      | midnight |
+
+  @looks @phase12
+  Scenario: Look - a closed altar at night does not glow
+    Given it is a clear midnight at home
+    And a fully charged portal altar stands at (100, 100)
+    When I move the camera to (100, 100)
+    And I zoom the camera to 12 cells
+    And the game runs for 60 ticks
+    Then the altar reports the state "ready"
+    And I take a screenshot "altar-closed-midnight-no-glow"
+
+  @looks @phase12
+  Scenario Outline: Look - the portal back's glow and ripples by <time>
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    When it is a clear <time> on the far side
+    And I move the camera to the portal back
+    And I zoom the camera to 8 cells
+    And the game runs for 60 ticks
+    Then I take a screenshot "portal-back-glow-<time>-1"
+    When the game runs for 45 ticks
+    Then I take a screenshot "portal-back-glow-<time>-2"
+    When the game runs for 45 ticks
+    Then I take a screenshot "portal-back-glow-<time>-3"
+
+    Examples:
+      | time     |
+      | midday   |
+      | midnight |
+
+  @looks @phase12
+  Scenario: Look - the portal back selected, with its View the altar button
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    When I move the camera to the portal back
+    And I zoom the camera to 8 cells
+    And I select the portal back
+    And the game runs for 1 ticks
+    Then the portal back has the button "View the altar"
+    And I take a screenshot "portal-back-selected-view-altar-button"
+
   # --- ghosts ---------------------------------------------------------------------------------------------
 
   # One picture per cloak look. Columns, left to right: facing north, east, south, west.

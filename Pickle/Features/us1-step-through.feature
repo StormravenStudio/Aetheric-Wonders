@@ -331,6 +331,113 @@ Feature: US1 - Step through and come home
     Then the camera is on the portal back
     And no errors were logged
 
+  # --- First playtest (2026-12-28): FR-032 to FR-035, tasks T074 to T077 --------------------------
+
+  @phase12
+  Scenario: FR-032 - "View the altar" on the portal back takes the view home and selects the altar
+    Given a fully charged portal altar stands at (100, 100)
+    And a colonist named "Ana" stands at (94, 100)
+    And the portal is opened
+    And everyone in "Ana" is placed on the far side
+    When I move the camera to the portal back
+    And I select the portal back
+    Then the portal back has the button "View the altar"
+    When I press the portal back's button "View the altar"
+    Then the view is on the altar with the altar selected
+    And the portal is open
+    And everyone in "Ana" is on the far side
+    And no errors were logged
+
+  # The stand-in is a colony monkey that can be drafted and ordered, as another mod's creature can.
+  @phase12
+  Scenario: FR-035 - a drafted creature sent through by right-click on the altar comes home by right-click on the portal back
+    Given a fully charged portal altar stands at (100, 100)
+    And a drafted creature "Zed" like another mod's stands at (94, 100)
+    And I take a census of the colony
+    And the portal is opened
+    When "Zed" takes the altar's enter option
+    And the game runs until everyone in "Zed" is on the far side, at most 5000 ticks
+    And everyone in "Zed" is interrupted and drafted
+    And "Zed" takes the portal back's enter option
+    And the game runs until everyone in "Zed" is on the home side, at most 5000 ticks
+    Then everyone in "Zed" is beside the altar
+    And the census shows nothing lost and nothing duplicated
+    And no errors were logged
+
+  @phase12
+  Scenario: FR-035 - a drafted creature and a drafted colonist selected together come home by one right-click
+    Given a fully charged portal altar stands at (100, 100)
+    And a drafted creature "Zed" like another mod's stands at (94, 100)
+    And a colonist named "Ana" stands at (94, 102)
+    And the portal is opened
+    And everyone in "Zed, Ana" is placed on the far side
+    And everyone in "Zed, Ana" is interrupted and drafted
+    When "Zed, Ana" takes the portal back's enter option
+    And the game runs until everyone in "Zed, Ana" is on the home side, at most 5000 ticks
+    Then everyone in "Zed, Ana" is beside the altar
+    And no errors were logged
+
+  # FR-034. Which line is picked is random: only that it is one of the fitting ones is checked.
+  @phase12
+  Scenario: FR-034 - the opening message also carries a line that fits the far side
+    Given a fully charged portal altar stands at (100, 100)
+    When the portal is opened
+    Then the opening message carries one of the far side lines that fit its land and temperature
+    And the opening message names the far side's kind of land and temperature
+    And no errors were logged
+
+  # The next two ask the line picker directly, for every land the portal can open onto. The word
+  # lists are words that would be untrue there; they match from the start of a word.
+  @phase12
+  Scenario Outline: FR-034 - at <degrees> degrees every land has a line, and none says <wrong>
+    Then every land the portal can open onto has a far side line at <degrees> degrees
+    And no far side line at <degrees> degrees uses the words "<words>"
+
+    Examples:
+      | degrees | wrong          | words                                          |
+      | -40     | it is warm     | warm, hot, heat, swelter, balmy, sunbaked      |
+      | -10     | it is warm     | warm, hot, heat, swelter, balmy, sunbaked      |
+      | 12      | it is extreme  | swelter, scorch, blizzard, freez               |
+      | 45      | it is cold     | cold, chill, frost, snow, ice, icy, freez      |
+
+  @phase12
+  Scenario Outline: FR-034 - no line for <land> speaks of what that land does not have
+    Then no far side line for "<land>" at any temperature uses the words "<words>"
+
+    Examples:
+      | land           | words                                                  |
+      | Desert         | forest, jungle, snow, moss, treasure, ruin, village    |
+      | ExtremeDesert  | forest, jungle, snow, moss, grass, treasure, village   |
+      | IceSheet       | forest, jungle, leaves, grass, flower, sand, village   |
+      | TemperateForest | dune, jungle, treasure, ruin, village                 |
+
+  # FR-033. "Light" is the lamp light the mod casts, measured without the sky, so no hour matters.
+  # Crops need about half of full light to grow.
+  @phase12
+  Scenario: FR-033 - the altar glows only while the portal is open, and the portal back glows too
+    Given a fully charged portal altar stands at (100, 100)
+    When the game runs for 60 ticks
+    Then the altar casts no light
+    When the portal is opened
+    And the game runs for 60 ticks
+    Then the altar casts a faint golden light, too weak for crops
+    And the portal back casts a faint golden light, too weak for crops
+    When the portal is closed early
+    And the game runs for 60 ticks
+    Then the altar casts no light
+    And no errors were logged
+
+  @phase12
+  Scenario: FR-033 - both ends still glow after saving and loading
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    When the game runs for 60 ticks
+    And I save and reload the game
+    And the game runs for 60 ticks
+    Then the altar casts a faint golden light, too weak for crops
+    And the portal back casts a faint golden light, too weak for crops
+    And no errors were logged
+
   # --- SC-002 / FR-017: saving and loading around a round trip -------------------------------------
 
   Scenario: SC-002 - save and load before the trip, during it on the far side, and after coming home

@@ -244,11 +244,14 @@ namespace AethericWonders
                 Messages.Message("AW_OpenFailed".Translate(), altar, MessageTypeDefOf.NegativeEvent);
                 return;
             }
+            float temperature = map.mapTemperature.OutdoorTemp;
+            FarSideLineDef.Fitting(map.Biome, temperature).TryRandomElement(out FarSideLineDef line);
             Find.LetterStack.ReceiveLetter(
                 "AW_PortalOpenedLabel".Translate(),
                 "AW_PortalOpenedText".Translate(map.Biome.label,
-                    map.mapTemperature.OutdoorTemp.ToStringTemperature("F0"),
-                    AethericWondersMod.Settings.timeOpenDays),
+                    temperature.ToStringTemperature("F0"),
+                    AethericWondersMod.Settings.timeOpenDays,
+                    line?.description ?? string.Empty),
                 LetterDefOf.PositiveEvent,
                 portalBack);
         }

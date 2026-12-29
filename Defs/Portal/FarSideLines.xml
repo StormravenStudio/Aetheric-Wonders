@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- One of the lines that fit the far side's land and temperature is added to the opening message.
+       A line promises nothing that may not be there. Temperatures are in degrees Celsius: from
+       minTemperature, below maxTemperature. -->
+
+  <!-- Any land, any temperature. These must be true everywhere. -->
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Listening</defName>
+    <description>The wind comes through first, and after it a hush, as if something on the other side is listening.</description>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Light</defName>
+    <description>The light from the other side falls at an angle you don't quite recognise.</description>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Distance</defName>
+    <description>The air that spills out tastes of stone and long distances.</description>
+  </AethericWonders.FarSideLineDef>
+
+  <!-- Any land, by temperature. -->
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_BitterWind</defName>
+    <description>A thin, bitter wind slips through and finds every gap in your clothes.</description>
+    <maxTemperature>0</maxTemperature>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Breath</defName>
+    <description>Your breath hangs in the air by the altar, and does not want to leave.</description>
+    <maxTemperature>0</maxTemperature>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_SoftWind</defName>
+    <description>A soft wind blows through, and it smells of somewhere nobody has named.</description>
+    <minTemperature>0</minTemperature>
+    <maxTemperature>28</maxTemperature>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_WarmWind</defName>
+    <description>A heavy, warm wind blows through, and it does not let up.</description>
+    <minTemperature>28</minTemperature>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Shimmer</defName>
+    <description>Heat rolls out of the dark, and the stones around the altar seem to waver.</description>
+    <minTemperature>28</minTemperature>
+  </AethericWonders.FarSideLineDef>
+
+  <!-- By land. A line without a temperature says nothing about it. -->
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Bark</defName>
+    <description>A smell of bark and old leaves drifts through, and then it is gone.</description>
+    <biomes>
+      <li>TemperateForest</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Resin</defName>
+    <description>A smell of resin drifts through, sharp and still.</description>
+    <biomes>
+      <li>BorealForest</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_GreenAir</defName>
+    <description>The air comes through thick and green, heavy with things growing over one another.</description>
+    <biomes>
+      <li>TropicalRainforest</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Cellar</defName>
+    <description>A damp smell seeps through, like a cellar left shut too long.</description>
+    <biomes>
+      <li>TemperateSwamp</li>
+      <li>TropicalSwamp</li>
+      <li>ColdBog</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_DryWind</defName>
+    <description>A dry wind hisses through, as if it has crossed a great deal of nothing.</description>
+    <biomes>
+      <li>Desert</li>
+      <li>ExtremeDesert</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_Dust</defName>
+    <description>The air that comes through smells of dust and dry stems.</description>
+    <biomes>
+      <li>AridShrubland</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_LongWay</defName>
+    <description>The wind that comes through has travelled a long way with nothing to stop it.</description>
+    <biomes>
+      <li>Tundra</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+  <AethericWonders.FarSideLineDef>
+    <defName>AW_FarSide_WhiteLight</defName>
+    <description>The light from the other side is white and very wide, and nothing answers when you call into it.</description>
+    <biomes>
+      <li>IceSheet</li>
+      <li>SeaIce</li>
+    </biomes>
+  </AethericWonders.FarSideLineDef>
+
+</Defs>
