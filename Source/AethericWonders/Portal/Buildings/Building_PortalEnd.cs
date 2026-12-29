@@ -10,7 +10,7 @@ namespace AethericWonders
     /// <summary>One end of the aether portal. The game's own portal jobs do all the carrying
     /// across; this class points them at the other end (specs/001-aether-portal/research.md, R1).
     /// Its Def needs tickerType Normal.</summary>
-    public abstract class Building_PortalEnd : MapPortal
+    public abstract class Building_PortalEnd : MapPortal, IThingGlower
     {
         /// <summary>Who has just crossed to the far side, until the next tick.</summary>
         private List<Pawn> justCrossed = new List<Pawn>();
@@ -36,6 +36,30 @@ namespace AethericWonders
                     other = trip.altar;
                 }
                 return other != null && other.Spawned ? other : null;
+            }
+        }
+
+        /// <summary>This end of an open portal, which shines and gives light. It doesn't ask for
+        /// the other end to stand: after loading, one map may be back before the other.</summary>
+        public bool Lit
+        {
+            get
+            {
+                PortalTrip trip = GameComponent_Portal.Instance?.Trip;
+                return trip != null && !trip.closing && (trip.altar == this || trip.portalBack == this);
+            }
+        }
+
+        /// <summary>For the game's glower.</summary>
+        public bool ShouldBeLitNow() => Lit;
+
+        /// <summary>Switches the light to match. The glower hears nothing of the portal by
+        /// itself.</summary>
+        public void RefreshLight()
+        {
+            if (Spawned)
+            {
+                GetComp<CompGlower>()?.UpdateLit(Map);
             }
         }
 

@@ -35,6 +35,8 @@ namespace AethericWonders
         /// <summary>The last attempt to open found nowhere to go.</summary>
         private bool noDestination;
 
+        private readonly AltarOddsLine odds = new AltarOddsLine();
+
         public Building_PortalAltar()
         {
             store = new AltarCharge(this);
@@ -211,6 +213,10 @@ namespace AethericWonders
         {
             base.DrawAt(drawLoc, flip);
             AltarLayers.Draw(this, drawLoc);
+            if (Lit)
+            {
+                PortalShine.Draw(this, drawLoc);
+            }
         }
 
         protected override void Tick()
@@ -434,6 +440,9 @@ namespace AethericWonders
             return string.Join("\n", lines);
         }
 
+        /// <summary>Makes the card work its odds out anew, for the tests.</summary>
+        public void ForgetOdds() => odds.Forget();
+
         /// <summary>The state, the charge, and what goes with each. An ordered upgrade comes right
         /// after the first of these, so that it is in view without scrolling.</summary>
         private void AddStateLines(List<string> lines)
@@ -452,6 +461,11 @@ namespace AethericWonders
             AltarUpgradeControls.AddOrderedLine(this, lines);
             if (state == AltarState.Open)
             {
+                string chances = odds.For(GameComponent_Portal.Instance.Trip);
+                if (chances != null)
+                {
+                    lines.Add(chances);
+                }
                 return;
             }
             lines.Add(opened

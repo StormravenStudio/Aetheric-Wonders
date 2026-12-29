@@ -42,8 +42,9 @@
       <MaxHitPoints>1500</MaxHitPoints>
       <Flammability>0</Flammability>
       <Beauty>10</Beauty>
-      <!-- Stone blocks multiply the work by about 6: this comes to about 24,000. -->
-      <WorkToBuild>4000</WorkToBuild>
+      <!-- The build card shows 2500 for stone. Stone blocks give this times 6 plus 140 (149,990),
+           and the card shows that divided by 60, rounded up. -->
+      <WorkToBuild>24975</WorkToBuild>
       <MeditationFocusStrength MayRequire="Ludeon.RimWorld.Royalty">0.22</MeditationFocusStrength>
     </statBases>
     <comps>
@@ -60,8 +61,22 @@
           <li>Flame</li>
         </focusTypes>
       </li>
+      <!-- The faint golden light of the open portal; the code switches it. Without an
+           overlightRadius lamp light never gets bright enough for crops, whatever the colour. -->
+      <li Class="CompProperties_Glower">
+        <glowRadius>6</glowRadius>
+        <glowColor>(80,60,18,0)</glowColor>
+      </li>
     </comps>
     <modExtensions>
+      <!-- The golden shine of the open portal, which pulses and shows by day. -->
+      <li Class="AethericWonders.PortalShineExtension">
+        <color>(1.0, 0.75, 0.25)</color>
+        <size>(4.4, 4.4)</size>
+        <minStrength>0.08</minStrength>
+        <maxStrength>0.32</maxStrength>
+        <pulseTicks>300</pulseTicks>
+      </li>
       <!-- Balance numbers (specs/001-aether-portal/data-model.md, Numbers for balancing). -->
       <li Class="AethericWonders.PortalAltarExtension">
         <firstOpeningUnits>1700</firstOpeningUnits>
@@ -387,7 +402,7 @@
     <pathCost>0</pathCost>
     <fillPercent>0</fillPercent>
     <tickerType>Normal</tickerType>
-    <drawerType>MapMeshOnly</drawerType>
+    <drawerType>MapMeshAndRealTime</drawerType>
     <selectable>true</selectable>
     <neverMultiSelect>true</neverMultiSelect>
     <useHitPoints>false</useHitPoints>
@@ -398,8 +413,24 @@
     <building>
       <claimable>false</claimable>
       <deconstructible>false</deconstructible>
+      <!-- Otherwise the game still shows a greyed-out Deconstruct button that says to attack it
+           instead, and offers drafted pawns to attack it. -->
+      <draftAttackNonDeconstructable>false</draftAttackNonDeconstructable>
     </building>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>5</glowRadius>
+        <glowColor>(70,52,16,0)</glowColor>
+      </li>
+    </comps>
     <modExtensions>
+      <li Class="AethericWonders.PortalShineExtension">
+        <color>(1.0, 0.75, 0.25)</color>
+        <size>(4.2, 3.2)</size>
+        <minStrength>0.08</minStrength>
+        <maxStrength>0.28</maxStrength>
+        <pulseTicks>300</pulseTicks>
+      </li>
       <li Class="AethericWonders.PortalBackExtension">
         <!-- Drawn at the puddle's pixels per tile, on the same centre, so the two line up. -->
         <ripples>
@@ -408,6 +439,8 @@
           <shaderType>Transparent</shaderType>
           <drawSize>(4.32, 3.06)</drawSize>
         </ripples>
+        <rippleTicks>240</rippleTicks>
+        <rippleSpread>0.12</rippleSpread>
       </li>
     </modExtensions>
   </ThingDef>

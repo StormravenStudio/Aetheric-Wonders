@@ -49,6 +49,74 @@ namespace AethericWonders
             return Math.Min(1f, Math.Max(0f, def.UpgradeFactor(step) / (RollsPerDay * days)));
         }
 
+        /// <summary>The chance of at least one start in the next <paramref name="rolls"/> hourly
+        /// rolls, by the odds alone. <paramref name="ageDays"/> is the portal's age at its last
+        /// hourly mark; the rolls come an hour apart after it. <paramref name="endShare"/> is the
+        /// share of rolls that pick an end where it can happen.</summary>
+        public static float ChanceWithin(EncounterDef def, float ageDays, int step, int rolls, float endShare)
+        {
+            float none = 1f;
+            for (int hour = 1; hour <= rolls; hour++)
+            {
+                none *= 1f - endShare * ChancePerRoll(def, ageDays + hour / RollsPerDay, step);
+            }
+            return 1f - none;
+        }
+
+        /// <summary>Switched off in the options, or failed since the game was loaded.</summary>
+        public static bool IsSkipped(EncounterDef def) =>
+            Broken.Contains(def) || !AethericWondersMod.Settings.IsEncounterOn(def);
+
+        /// <summary><see cref="ChanceWithin"/> for the open trip, or 0 while the encounter can't
+        /// happen at all. Starts nothing and leaves the game's random state as it was.</summary>
+        public static float ChanceAhead(EncounterDef def, PortalTrip trip, float ageDays, int step, int rolls)
+        {
+            if (trip == null || IsSkipped(def))
+            {
+                return 0f;
+            }
+            // Looking for a cell to arrive on picks at random.
+            Rand.PushState();
+            try
+            {
+                float share = EndShare(def, trip, step);
+                return share > 0f ? ChanceWithin(def, ageDays, step, rolls, share) : 0f;
+            }
+            catch (Exception ex)
+            {
+                // Reading the card changes nothing: only a real roll gives an encounter up.
+                LogOnce.Error("odds:" + def.defName,
+                    $"Could not work out the odds of the encounter {def.defName}: {ex}");
+                return 0f;
+            }
+            finally
+            {
+                Rand.PopState();
+            }
+        }
+
+        /// <summary>The share of rolls that would pick an end where it can happen now, as
+        /// <see cref="TryPickEnd"/> picks them.</summary>
+        private static float EndShare(EncounterDef def, PortalTrip trip, int step)
+        {
+            bool Can(EncounterEnd end)
+            {
+                EncounterContext context = EncounterContext.For(trip, end, step);
+                return context != null && def.Worker.CanHappen(context);
+            }
+
+            bool away = def.ends != EncounterEnds.Home && SomeoneAway(trip);
+            if (def.ends == EncounterEnds.Away)
+            {
+                return away && Can(EncounterEnd.Away) ? 1f : 0f;
+            }
+            if (!away)
+            {
+                return Can(EncounterEnd.Home) ? 1f : 0f;
+            }
+            return (Can(EncounterEnd.Home) ? 0.5f : 0f) + (Can(EncounterEnd.Away) ? 0.5f : 0f);
+        }
+
         /// <summary>The hourly check at the tick <paramref name="now"/>. At most one encounter
         /// starts, and none within an hour of the last one.</summary>
         public static EncounterStart HourlyCheck(PortalTrip trip, int now)
@@ -79,7 +147,7 @@ namespace AethericWonders
         public static bool Roll(EncounterDef def, PortalTrip trip, float ageDays, int step, out EncounterContext context)
         {
             context = null;
-            if (trip == null || Broken.Contains(def) || !AethericWondersMod.Settings.IsEncounterOn(def))
+            if (trip == null || IsSkipped(def))
             {
                 return false;
             }
@@ -171,7 +239,7 @@ namespace AethericWonders
             {
                 return true;
             }
-            bool away = trip.destination != null && trip.destination.OwnPawns().Any(p => p.RaceProps.Humanlike);
+            bool away = SomeoneAway(trip);
             if (def.ends == EncounterEnds.Away)
             {
                 end = EncounterEnd.Away;
@@ -183,6 +251,9 @@ namespace AethericWonders
             }
             return true;
         }
+
+        private static bool SomeoneAway(PortalTrip trip) =>
+            trip.destination != null && trip.destination.OwnPawns().Any(p => p.RaceProps.Humanlike);
 
         private static void Break(EncounterDef def, Exception ex)
         {

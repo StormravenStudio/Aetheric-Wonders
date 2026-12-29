@@ -129,7 +129,7 @@ All in the altar's Def, the ghost's Def or the `EncounterDef`s. First guesses:
 
 | Number | Value |
 |---|---|
-| Altar | 400 stone blocks, 100 unrefined magicyte, 75 silver, 24,000 work |
+| Altar | 400 stone blocks, 100 unrefined magicyte, 75 silver, 24,975 work (shown as 2500 for stone) |
 | First opening | 1,700 units |
 | Full charge | 3,400 units at 5 days |
 | Mana | 520 units for 1.0 of mana |

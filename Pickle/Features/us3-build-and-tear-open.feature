@@ -32,6 +32,11 @@ Feature: US3 - Build the altar and tear the portal open
     Then the portal altar costs stone, at least one other material and building work
     And nothing in the portal altar's cost needs Industrial research or later to make
 
+  # Session 2026-12-28 (first playtest): the number the player reads on the build card, not ticks.
+  @phase12
+  Scenario: US3-9 T073 - the altar's build card shows 2500 work when built of granite
+    Then the portal altar's build card shows 2500 work when built of granite
+
   # --- US3-2: a new altar ---------------------------------------------------------------------------
 
   Scenario: US3-2 - a new altar says it has not been opened, what it needs and how far along that is

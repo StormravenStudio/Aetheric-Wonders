@@ -13,6 +13,10 @@
   <AW_AltarState_Ready>State: ready. Right-click it with a colonist selected to switch it on.</AW_AltarState_Ready>
   <AW_AltarState_Open>State: open</AW_AltarState_Open>
   <AW_AltarState_Unavailable>State: unavailable</AW_AltarState_Unavailable>
+  <AW_AltarOdds>Chance in the next day: {0}</AW_AltarOdds>
+  <AW_AltarOddsClosing>Chance before it closes: {0}</AW_AltarOddsClosing>
+  <AW_AltarOddsEntry>{0} {1}</AW_AltarOddsEntry>
+  <AW_AltarOddsUnderOne>under 1%</AW_AltarOddsUnderOne>
   <AW_AltarCharge>Charge: {0}</AW_AltarCharge>
   <AW_AltarTimeLeft>Full in about {0} at the present flow.</AW_AltarTimeLeft>
   <AW_ChargeWay_Mages>Charge it: mages channel mana into it.</AW_ChargeWay_Mages>
@@ -65,11 +69,13 @@
   <AW_OpenFailed_NoDestination>The aether portal found nowhere on this planet to lead to. The altar keeps its charge.</AW_OpenFailed_NoDestination>
   <AW_OpenFailed>The aether portal failed to open. The altar keeps its charge.</AW_OpenFailed>
   <AW_PortalOpenedLabel>Aether portal open</AW_PortalOpenedLabel>
-  <AW_PortalOpenedText>The aether portal has opened.\n\nKind of land on the far side: {0}\nTemperature there now: {1}\n\nDays it stays open: {2}. Anyone still on the far side when it closes has to walk home.</AW_PortalOpenedText>
+  <AW_PortalOpenedText>The aether portal has opened.\n\n{3}\n\nKind of land on the far side: {0}\nTemperature there now: {1}\n\nDays it stays open: {2}. Anyone still on the far side when it closes has to walk home.</AW_PortalOpenedText>
 
   <AW_PortalAlertLabel>Aether portal open: {0}</AW_PortalAlertLabel>
   <AW_PortalAlertText>The aether portal stays open for another {0}. Anyone still on the far side when it closes has to walk home.</AW_PortalAlertText>
   <AW_PortalAlertJump>Click to see the far side</AW_PortalAlertJump>
+  <AW_ViewAltar>View the altar</AW_ViewAltar>
+  <AW_ViewAltarDesc>Look at the portal altar at home. The portal stays open for another {0}.</AW_ViewAltarDesc>
   <AW_ViewPortalBack>View the far side</AW_ViewPortalBack>
   <AW_ViewPortalBackDesc>Look at the far side of the aether portal. It stays open for another {0}.</AW_ViewPortalBackDesc>
 
