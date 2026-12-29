@@ -13,6 +13,10 @@
   <AW_AltarState_Ready>State: ready. Right-click it with a colonist selected to switch it on.</AW_AltarState_Ready>
   <AW_AltarState_Open>State: open</AW_AltarState_Open>
   <AW_AltarState_Unavailable>State: unavailable</AW_AltarState_Unavailable>
+  <AW_AltarOdds>Chance in the next day: {0}</AW_AltarOdds>
+  <AW_AltarOddsClosing>Chance before it closes: {0}</AW_AltarOddsClosing>
+  <AW_AltarOddsEntry>{0} {1}</AW_AltarOddsEntry>
+  <AW_AltarOddsUnderOne>under 1%</AW_AltarOddsUnderOne>
   <AW_AltarCharge>Charge: {0}</AW_AltarCharge>
   <AW_AltarTimeLeft>Full in about {0} at the present flow.</AW_AltarTimeLeft>
   <AW_ChargeWay_Mages>Charge it: mages channel mana into it.</AW_ChargeWay_Mages>
