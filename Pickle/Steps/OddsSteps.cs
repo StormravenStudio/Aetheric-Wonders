@@ -236,7 +236,7 @@ namespace AethericWonders.Steps
             var figures = new Dictionary<EncounterDef, float>();
             foreach (string line in card.Split('\n').Select(l => l.Trim()))
             {
-                string start = Starts().FirstOrDefault(s => line.StartsWith(s, StringComparison.Ordinal));
+                string start = Starts().FirstOrDefault(s => line.StartsWith(s, StringComparison.OrdinalIgnoreCase));
                 if (start == null)
                 {
                     continue;
@@ -245,12 +245,14 @@ namespace AethericWonders.Steps
                 {
                     foreach (EncounterDef def in DefDatabase<EncounterDef>.AllDefsListForReading)
                     {
-                        if (!entry.StartsWith(def.label + " ", StringComparison.Ordinal))
+                        // The game may capitalise the first name after the colon.
+                        if (!entry.StartsWith(def.label + " ", StringComparison.OrdinalIgnoreCase))
                         {
                             continue;
                         }
                         string figure = entry.Substring(def.label.Length + 1);
-                        figures[def] = figure == "AW_AltarOddsUnderOne".Translate().Resolve()
+                        figures[def] = string.Equals(figure, "AW_AltarOddsUnderOne".Translate().Resolve(),
+                                StringComparison.OrdinalIgnoreCase)
                             ? UnderOne
                             : float.Parse(figure.TrimEnd('%'), CultureInfo.InvariantCulture);
                     }
@@ -279,8 +281,9 @@ namespace AethericWonders.Steps
         private static void RequireNoOdds(PickleContext ctx, string card)
         {
             card = card ?? string.Empty;
-            bool none = !Starts().Any(s => card.Contains(s))
-                && DefDatabase<EncounterDef>.AllDefsListForReading.All(d => !card.Contains(d.label + " "));
+            bool none = Starts().All(s => card.IndexOf(s, StringComparison.OrdinalIgnoreCase) < 0)
+                && DefDatabase<EncounterDef>.AllDefsListForReading.All(
+                    d => card.IndexOf(d.label + " ", StringComparison.OrdinalIgnoreCase) < 0);
             ctx.Assert(none, "the card says: " + card);
         }
     }
