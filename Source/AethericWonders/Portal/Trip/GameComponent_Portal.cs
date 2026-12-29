@@ -62,6 +62,8 @@ namespace AethericWonders
                 lengthTicks = length,
                 surprise = surprise
             };
+            altar.RefreshLight();
+            portalBack.RefreshLight();
             return true;
         }
 
@@ -104,6 +106,7 @@ namespace AethericWonders
             // It marks the trip over before anything in it can fail.
             Try("close the far side", () => destination?.Notify_PortalClosed());
             trip = null;
+            Try("put out the light", () => altar?.RefreshLight());
             Try("tell the player", () => TellClosed(altar, destination));
         }
 
@@ -149,6 +152,9 @@ namespace AethericWonders
         {
             base.FinalizeInit();
             EncounterScheduler.Reset();
+            // Both maps are back by now.
+            trip?.altar?.RefreshLight();
+            trip?.portalBack?.RefreshLight();
         }
 
         /// <summary>The one low-time warning. It takes the player to whoever is still away, or to

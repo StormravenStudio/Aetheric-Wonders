@@ -70,6 +70,8 @@
   <AW_PortalAlertLabel>Aether portal open: {0}</AW_PortalAlertLabel>
   <AW_PortalAlertText>The aether portal stays open for another {0}. Anyone still on the far side when it closes has to walk home.</AW_PortalAlertText>
   <AW_PortalAlertJump>Click to see the far side</AW_PortalAlertJump>
+  <AW_ViewAltar>View the altar</AW_ViewAltar>
+  <AW_ViewAltarDesc>Look at the portal altar at home. The portal stays open for another {0}.</AW_ViewAltarDesc>
   <AW_ViewPortalBack>View the far side</AW_ViewPortalBack>
   <AW_ViewPortalBackDesc>Look at the far side of the aether portal. It stays open for another {0}.</AW_ViewPortalBackDesc>
 

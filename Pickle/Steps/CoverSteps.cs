@@ -41,25 +41,37 @@ namespace AethericWonders.Steps
         [Given("it is a clear midday at home")]
         public Task MiddayAtHome(PickleContext ctx)
         {
-            return OnMain(() => { Midday(TestState.Of(ctx).Home(ctx)); });
+            return OnMain(() => { ClearAt(TestState.Of(ctx).Home(ctx), 12f); });
+        }
+
+        [Given("it is a clear midnight at home")]
+        public Task MidnightAtHome(PickleContext ctx)
+        {
+            return OnMain(() => { ClearAt(TestState.Of(ctx).Home(ctx), 0f); });
         }
 
         [When("it is a clear midday on the far side")]
-        public Task MiddayFar(PickleContext ctx)
+        public Task MiddayFar(PickleContext ctx) => ClearFar(ctx, 12f);
+
+        [When("it is a clear midnight on the far side")]
+        public Task MidnightFar(PickleContext ctx) => ClearFar(ctx, 0f);
+
+        private static Task ClearFar(PickleContext ctx, float hour)
         {
             return OnMain(() =>
             {
                 TestState state = TestState.Of(ctx);
-                int passed = Midday(state.Far(ctx));
+                int passed = ClearAt(state.Far(ctx), hour);
                 // The far side is at another longitude; the portal must not lose the hours skipped.
                 state.Trip(ctx).closesTick += passed;
             });
         }
 
-        /// <summary>Moves the clock on to noon on that map. Returns the ticks skipped.</summary>
-        private static int Midday(Map map)
+        /// <summary>Moves the clock on to that hour on that map, under a clear sky. Returns the
+        /// ticks skipped.</summary>
+        private static int ClearAt(Map map, float hour)
         {
-            int skipped = Mathf.RoundToInt(Mathf.Repeat(12f - GenLocalDate.HourFloat(map), 24f) * GenDate.TicksPerHour);
+            int skipped = Mathf.RoundToInt(Mathf.Repeat(hour - GenLocalDate.HourFloat(map), 24f) * GenDate.TicksPerHour);
             Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + skipped);
             foreach (Map each in Find.Maps)
             {

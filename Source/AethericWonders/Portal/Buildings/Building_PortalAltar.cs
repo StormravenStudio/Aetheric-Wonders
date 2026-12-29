@@ -211,6 +211,10 @@ namespace AethericWonders
         {
             base.DrawAt(drawLoc, flip);
             AltarLayers.Draw(this, drawLoc);
+            if (Lit)
+            {
+                PortalShine.Draw(this, drawLoc);
+            }
         }
 
         protected override void Tick()

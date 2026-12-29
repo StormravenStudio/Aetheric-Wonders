@@ -227,8 +227,8 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 - [x] T073 [US3] The altar's build card shows 2500 work for granite (spec, Session 2026-12-28). Check how the game derives the shown number from `WorkToBuild` and the stone's factor, set it, and correct the comment
 - [ ] T074 [US1] A drafted creature from another mod gets the right-click order on the puddle as it does on the altar (FR-035). Find the cause first
 - [x] T075 [US1] The opening message gets a mysterious line that fits the far side's land and temperature (FR-034)
-- [ ] T076 [US1] "View the altar" on the puddle (FR-032, change C6)
-- [ ] T077 [US1] Golden glow on both ends and moving ripples on the puddle (FR-033, change C8)
+- [x] T076 [US1] "View the altar" on the puddle (FR-032, change C6)
+- [x] T077 [US1] Golden glow on both ends and moving ripples on the puddle (FR-033, change C8)
 - [x] T078 [US2] Find out whether closing the portal can forbid the altar (she saw a red cross on the Allow button after closing); fix it if it's ours
 
 ---

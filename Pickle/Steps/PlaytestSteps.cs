@@ -132,6 +132,91 @@ namespace AethericWonders.Steps
             ctx.Assert(bad.Count == 0, "untrue there: " + string.Join(" | ", bad));
         }
 
+        // --- the way home's button ---------------------------------------------------------------------
+
+        [Then("the portal back has the button {string}")]
+        public Task HasButton(PickleContext ctx, string label)
+        {
+            return OnMain(() => { PortalBackButton(ctx, label); });
+        }
+
+        [When("I press the portal back's button {string}")]
+        public async Task PressButton(PickleContext ctx, string label)
+        {
+            await OnMain(() => PortalBackButton(ctx, label).action());
+            await ctx.WaitFrames(5);
+        }
+
+        [Then("the view is on the altar with the altar selected")]
+        public Task ViewOnAltar(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
+                ctx.Assert(Find.CurrentMap == altar.Map, "the view is not on the home side");
+                ctx.Assert(Find.Selector.SingleSelectedThing == altar, "the altar is not selected");
+                IntVec3 at = Find.CameraDriver.MapPosition;
+                ctx.Assert((at - altar.Position).LengthHorizontal <= 4f, $"the camera is at {at}, the altar at {altar.Position}");
+            });
+        }
+
+        private static Command_Action PortalBackButton(PickleContext ctx, string label)
+        {
+            List<Command_Action> buttons = TestState.Of(ctx).PortalBack(ctx).GetGizmos().OfType<Command_Action>().ToList();
+            Command_Action button = buttons.FirstOrDefault(b => b.defaultLabel == label);
+            ctx.Assert(button != null, "its buttons are: " + string.Join(", ", buttons.Select(b => b.defaultLabel)));
+            return button;
+        }
+
+        // --- the light ---------------------------------------------------------------------------------
+
+        [Then("the altar casts no light")]
+        public async Task NoLight(PickleContext ctx)
+        {
+            await ctx.WaitFrames(3);
+            await OnMain(() =>
+            {
+                Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
+                ctx.Assert(!altar.GetComp<CompGlower>().Glows, "its light is on");
+                List<IntVec3> lit = Around(altar).Where(c => LampGlow(altar.Map, c) > 0f).ToList();
+                ctx.Assert(lit.Count == 0, $"there is light on {lit.Count} cells around it");
+            });
+        }
+
+        [Then("the altar casts a faint golden light, too weak for crops")]
+        public async Task AltarLight(PickleContext ctx)
+        {
+            await ctx.WaitFrames(3);
+            await OnMain(() => RequireFaintGold(ctx, TestState.Of(ctx).Altar(ctx)));
+        }
+
+        [Then("the portal back casts a faint golden light, too weak for crops")]
+        public async Task PortalBackLight(PickleContext ctx)
+        {
+            await ctx.WaitFrames(3);
+            await OnMain(() => RequireFaintGold(ctx, TestState.Of(ctx).PortalBack(ctx)));
+        }
+
+        /// <summary>The light without the sky.</summary>
+        private static float LampGlow(Map map, IntVec3 cell) => map.glowGrid.GroundGlowAt(cell, ignoreSky: true);
+
+        private static IEnumerable<IntVec3> Around(Thing thing)
+        {
+            return thing.OccupiedRect().ExpandedBy(2).ClipInsideMap(thing.Map).Cells;
+        }
+
+        private static void RequireFaintGold(PickleContext ctx, Thing thing)
+        {
+            Map map = thing.Map;
+            ctx.Assert(thing.TryGetComp<CompGlower>().Glows, "its light is off");
+            Color32 colour = map.glowGrid.VisualGlowAt(thing.Position);
+            ctx.Assert(colour.r > colour.g && colour.g > colour.b, $"the light there is {colour.r}, {colour.g}, {colour.b}");
+            float brightest = Around(thing).Max(c => LampGlow(map, c));
+            float cropsNeed = new PlantProperties().growMinGlow;
+            ctx.Assert(brightest > 0f && brightest < cropsNeed,
+                $"the brightest cell has {brightest}, crops need {cropsNeed}");
+        }
+
         // --- the altar's buttons ----------------------------------------------------------------------
 
         [Given("I note the altar's on-off buttons")]
