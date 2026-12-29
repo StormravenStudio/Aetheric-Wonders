@@ -235,6 +235,7 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
   - 2026-12-28: not ours. Neither the game nor this mod gives the altar or puddle an Allow button (it doesn't appear in our test screenshots), and closing can't forbid them; another of her mods adds it. T073, T075 to T077 and the glow look: `@phase12` 22 of 24, the two FR-035 failures were a test stand-in bug, both pass after the fix; loads-cleanly 7/7
 - [x] T079 [US7] The altar's card shows the chance of each encounter in the next day while the portal is open (FR-036, change C7)
 - [x] T080 [US1] The puddle offers no Deconstruct button, since it can't be taken down
+  - **Full run before the merge** (2026-12-28, all DLCs, feature by feature): 298 passed, 0 failed, 2 skipped (Combat Extended, on hold): loads-cleanly 7, us1 53, us2 35, us3 20, us4 32, us5 10, us6 43, us7 20, us8 29, looks 44, cover 5
 
 ---
 
