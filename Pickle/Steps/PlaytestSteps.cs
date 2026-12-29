@@ -266,13 +266,27 @@ namespace AethericWonders.Steps
         {
             if (!patched)
             {
-                new Harmony("AethericWonders.Steps.DraftableCreatures").Patch(
+                var harmony = new Harmony("AethericWonders.Steps.DraftableCreatures");
+                harmony.Patch(
                     AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.CanTakeOrder)),
                     postfix: new HarmonyMethod(typeof(DraftableCreatures), nameof(CanTakeOrder)));
+                // The game drops an animal's drafter when it despawns (as it does on a trip
+                // through the portal) and only gives it back to people and colony mechs.
+                harmony.Patch(
+                    AccessTools.Method(typeof(PawnComponentsUtility), nameof(PawnComponentsUtility.AddComponentsForSpawn)),
+                    postfix: new HarmonyMethod(typeof(DraftableCreatures), nameof(GiveDrafter)));
                 patched = true;
             }
             pawn.drafter ??= new Pawn_DraftController(pawn);
             Creatures.AddOrUpdate(pawn, null);
+        }
+
+        private static void GiveDrafter(Pawn pawn)
+        {
+            if (Creatures.TryGetValue(pawn, out _))
+            {
+                pawn.drafter ??= new Pawn_DraftController(pawn);
+            }
         }
 
         private static void CanTakeOrder(Pawn __instance, ref bool __result)
