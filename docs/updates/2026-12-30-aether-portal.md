@@ -16,7 +16,7 @@ The aether portal for A RimWorld of Magic: Aetheric. This is what changes in the
 ## What we tested today
 We ran automatic tests inside the game for all of this: walls, doors and rock, every kind of aether wall and door, saving while a ghost is inside a wall, very large stacks, and elementals at both ends of the portal.
 
-Not tested with your own mods: the woven baskets from Adaptive Primitive Storage, and Ogre Stack. Please watch whether ghosts can take things out of the baskets.
+Not tested with other storage mods or mods that change stack sizes. If you use baskets or similar, please watch whether ghosts can take things out of them.
 
 ## Issues we found (and fixed)
 - Saving while a ghost was inside a wall made the wall disappear. The wall now stays.

@@ -289,18 +289,18 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 **Part E: tethered elementals (C13)**
 
-- [ ] T097 [US5] QA Analyst: tests for US5-5 (rewritten) and US5-8 to US5-10, and for the review findings in T099. Hold off the "New Year's Ship" or leave it out of the count in US7-1, and clear the selection between tests
+- [x] T097 [US5] QA Analyst: tests for US5-5 (rewritten) and US5-8 to US5-10, and for the review findings in T099. Hold off the "New Year's Ship" or leave it out of the count in US7-1, and clear the selection between tests
 - [x] T098 [US5] `tethered` in `HostilePawnsProperties` and `Encounter_Elementals.xml`, the list on `PortalTrip`, removing them in `PortalClosing`, the alert's text and the line in the closing message
 
 **Part F: fixes from the first review**
 
 - [x] T099 [US6] (a) Every broken cloak resets the pather, so that a ghost never jumps back to an old cell. (b) A diagonal step between two solid cells counts as going through them. (c) A ghost whose cloak breaks, or that drops its loot, in an undiscovered place comes out in a discovered one. (d) No touching a ghost in a closed door or across a sealed corner. (e) An order saved during the old cast loads without errors. (f) Every piece of a dropped load is free to use. (g) The button's search and the glide's move speed are not worked out every frame or tick
 - [ ] T100 Developer: steps for T097. Lead: run them, us5, us6 and us7
-  - Steps built and run (2026-12-30). Open: "T099d - a mage beside a ghost in a closed door" failed in 2 of the full us6 runs ("the ghost Boo has lost its cloak") and passed in the other runs; cause not established (2026-12-31). Next step: have the test record the ghost's cell and the door's state during its 600-tick wait, so a failing run shows which it was. Waiting for the owner (flaky twice)
+  - Steps built and run (2026-12-30). The intermittent T099d failure is explained (2026-12-31): the colonist wandered into the door while being made a mage, which opened it, so the test setup was wrong; fixed in 855167e
 
 **Then**
 
-- [ ] T093 Developer: `CHANGELOG.md` under Unreleased. Lead: progress update in `docs/updates/`. Say in player words that rock doesn't stop a cloaked ghost either, that there is no cast any more, and that aether walls are the defence
+- [x] T093 Developer: `CHANGELOG.md` under Unreleased. Lead: progress update in `docs/updates/`. Say in player words that rock doesn't stop a cloaked ghost either, that there is no cast any more, and that aether walls are the defence
 - [ ] T094 Lead: code and security review, full run, merge, look check, third test version
 
 Order: T082 and T081, then A, B, C. Each part is one Developer call.
