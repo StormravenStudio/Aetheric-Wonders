@@ -25,6 +25,10 @@ namespace AethericWonders
         /// <summary>What breaking the cloak costs the mage, of their mana.</summary>
         public float breakCloakMana = 0.15f;
 
+        /// <summary>Buildings, by Def name, that break the cloak of a ghost gliding through them.
+        /// Names, so that one the base mod renames is no XML error.</summary>
+        public List<string> cloakBreakers;
+
         public TheftList steals;
         public TheftExclusions neverSteals;
 
@@ -55,6 +59,13 @@ namespace AethericWonders
 
         /// <summary>What this ghost takes, in silver; 0 until picked.</summary>
         public int lootValue;
+
+        /// <summary>The cloak has broken and the ghost has not ticked since.</summary>
+        public bool justUncloaked;
+
+        /// <summary>Where the ghost really is, while it is saved as somewhere else
+        /// (<see cref="Pawn_GhostThief.ExposeData"/>).</summary>
+        public IntVec3 realCell = IntVec3.Invalid;
 
         public CompProperties_GhostThief Props => (CompProperties_GhostThief)props;
 
@@ -163,6 +174,8 @@ namespace AethericWonders
             Scribe_Values.Look(ref resilience, "resilience", Props.resilience);
             Scribe_Values.Look(ref nothingSince, "nothingSince", -1);
             Scribe_Values.Look(ref lootValue, "lootValue", 0);
+            Scribe_Values.Look(ref justUncloaked, "justUncloaked", false);
+            Scribe_Values.Look(ref realCell, "realCell", IntVec3.Invalid);
             Scribe_References.Look(ref target, "target");
             Scribe_References.Look(ref altar, "altar");
         }

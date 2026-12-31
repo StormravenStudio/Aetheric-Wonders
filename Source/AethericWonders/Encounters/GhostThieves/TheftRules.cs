@@ -42,7 +42,12 @@ namespace AethericWonders
         /// <summary>Whether anything a ghost would take is on the map, within reach or not.</summary>
         public static bool AnyOn(Map map) => Candidates(map).Any();
 
-        /// <summary>A stack for this ghost to head for, picked at random among those it can reach
+        /// <summary>Whether this ghost has a way to the thing. A cloaked one glides there through
+        /// anything; one whose cloak is broken walks.</summary>
+        public static bool CanGetTo(Pawn_GhostThief ghost, Thing thing) =>
+            ghost.Cloaked || ghost.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly);
+
+        /// <summary>A stack for this ghost to head for, picked at random among those it can get to
         /// that hold more than the ghosts already heading for them will take. Null if there is
         /// none. Moves and reserves nothing.</summary>
         public static Thing ChooseTarget(Pawn_GhostThief ghost)
@@ -64,7 +69,7 @@ namespace AethericWonders
             {
                 int index = Rand.Range(0, candidates.Count);
                 Thing thing = candidates[index];
-                if (ghost.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly))
+                if (CanGetTo(ghost, thing))
                 {
                     return thing;
                 }

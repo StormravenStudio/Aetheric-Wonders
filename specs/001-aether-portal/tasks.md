@@ -253,11 +253,12 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 **Part A: through walls and doors (C9)**
 
-- [ ] T083 [US6] The glide, in a new `Main/Encounters/GhostThieves/GhostGlide.cs`, used by the steal and leave jobs in `GhostJobs.cs` while the ghost is cloaked; the normal movement otherwise. A cloaked ghost chooses among all discovered goods, not only those it can reach (`TheftRules.cs`, `JobGiver_GhostThief`). It never waits inside something solid
-- [ ] T084 [US6] `cloakBreakers` in `CompProperties_GhostThief` and `Races_GhostThief.xml`; the glide comes out beyond such a building and the cloak breaks
-- [ ] T085 [US6] When the cloak breaks in any other way inside something solid, the ghost comes out at the nearest free cell in its next tick; the running job ends and it walks on (`Pawn_GhostThief.cs`, `CompGhostThief.cs`)
-- [ ] T086 [US6] Every door opens for a ghost whose cloak is broken, the way T081 found
-- [ ] T095 [US6] Saving while a ghost is inside something solid keeps the wall or rock, and the ghost comes back in its cell (research R13, "Saving"; found by T081)
+- [x] T083 [US6] The glide, in a new `Source/AethericWonders/Encounters/GhostThieves/GhostGlide.cs`, used by the steal and leave jobs in `GhostJobs.cs` while the ghost is cloaked; the normal movement otherwise. A cloaked ghost chooses among all discovered goods, not only those it can reach (`TheftRules.cs`, `JobGiver_GhostThief`). It never waits inside something solid
+- [x] T084 [US6] `cloakBreakers` in `CompProperties_GhostThief` and `Races_GhostThief.xml`; the glide comes out beyond such a building and the cloak breaks
+- [x] T085 [US6] When the cloak breaks in any other way inside something solid, the ghost comes out at the nearest free cell in its next tick; the running job ends and it walks on (`Pawn_GhostThief.cs`, `CompGhostThief.cs`)
+- [x] T086 [US6] Every door opens for a ghost whose cloak is broken, the way T081 found
+- [x] T095 [US6] Saving while a ghost is inside something solid keeps the wall or rock, and the ghost comes back in its cell (research R13, "Saving"; found by T081)
+  - T083 to T086 and T095: built, not run (2026-12-30)
 - [ ] T087 [US6] Steps for Part A in `Pickle/Steps/GhostSteps.cs`. Lead: run the C9 scenarios and `loads-cleanly.feature`
 
 **Part B: tag (C10)**
@@ -275,7 +276,8 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 **Part D: how often (C12)**
 
-- [ ] T096 [US5] [US6] `averageDaysByAge` of both encounters as in research R13, "How often" (`Encounter_Elementals.xml`, `Encounter_GhostThieves.xml`), with a test for the shipped odds. Lead: run the C12 and FR-036 scenarios
+- [x] T096 [US5] [US6] `averageDaysByAge` of both encounters as in research R13, "How often" (`Encounter_Elementals.xml`, `Encounter_GhostThieves.xml`), with a test for the shipped odds. Lead: run the C12 and FR-036 scenarios
+  - Built, not run (2026-12-30)
 
 **Then**
 

@@ -52,9 +52,9 @@ A new worker extends `EncounterWorker`:
   <workerClass>AethericWonders.EncounterWorker_HostilePawns</workerClass>
   <averageDaysByAge>
     <points>
-      <li>(0, 12)</li>
-      <li>(3, 3)</li>
-      <li>(10, 1)</li>
+      <li>(0, 25)</li>
+      <li>(3, 14.5)</li>
+      <li>(10, 7)</li>
     </points>
   </averageDaysByAge>
   <upgradeFactors><li>1</li><li>0.7</li><li>0.45</li><li>0.25</li></upgradeFactors>

@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace AethericWonders
 {
@@ -15,6 +17,14 @@ namespace AethericWonders
         public CompGhostThief Comp => comp ?? (comp = GetComp<CompGhostThief>());
 
         public bool Cloaked => Comp.cloaked;
+
+        /// <summary>The cloak has broken and the ghost has not ticked since.</summary>
+        public bool JustUncloaked => Comp.justUncloaked;
+
+        /// <summary>The field behind Position, to write another cell into a save without moving
+        /// the ghost.</summary>
+        private static readonly AccessTools.FieldRef<Thing, IntVec3> PositionField =
+            AccessTools.FieldRefAccess<Thing, IntVec3>("positionInt");
 
         /// <summary>The stolen stack, or null.</summary>
         public Thing Loot
@@ -34,8 +44,92 @@ namespace AethericWonders
                 return;
             }
             Comp.cloaked = false;
+            // Not at once: the explosion that calls this may still be going through the things
+            // around the ghost.
+            Comp.justUncloaked = true;
             Comp.SetDuty();
             Drawer?.renderer?.SetAllGraphicsDirty();
+        }
+
+        protected override void Tick()
+        {
+            if (Comp.justUncloaked)
+            {
+                StartWalking();
+            }
+            base.Tick();
+        }
+
+        /// <summary>The first tick without the cloak: out of whatever solid thing the ghost is in,
+        /// and on to a new job, which walks.</summary>
+        private void StartWalking()
+        {
+            Comp.justUncloaked = false;
+            if (!Spawned)
+            {
+                return;
+            }
+            IntVec3 cell = CellOutside();
+            if (cell != Position)
+            {
+                Position = cell;
+                pather.Notify_Teleported_Int();
+            }
+            if (jobs?.curJob != null)
+            {
+                jobs.EndCurrentJob(JobCondition.InterruptForced);
+            }
+        }
+
+        /// <summary>The ghost's own cell, or the nearest free one if it is in something
+        /// solid.</summary>
+        private IntVec3 CellOutside()
+        {
+            if (!GhostGlide.IsSolid(Position, Map))
+            {
+                return Position;
+            }
+            IntVec3 free = GhostGlide.NearestFree(Position, Map);
+            return free.IsValid ? free : Position;
+        }
+
+        /// <summary>The game drops a building it finds a pawn inside when loading, so a ghost in
+        /// something solid is written to the save as standing outside it, with its real cell
+        /// beside that. Nothing moves in the running game.</summary>
+        public override void ExposeData()
+        {
+            if (Scribe.mode != LoadSaveMode.Saving || !Spawned)
+            {
+                base.ExposeData();
+                return;
+            }
+            IntVec3 real = Position;
+            IntVec3 written = CellOutside();
+            Comp.realCell = written == real ? IntVec3.Invalid : real;
+            PositionField(this) = written;
+            try
+            {
+                base.ExposeData();
+            }
+            finally
+            {
+                PositionField(this) = real;
+                Comp.realCell = IntVec3.Invalid;
+            }
+        }
+
+        /// <summary>After loading, with the whole map there and before the first tick: a ghost that
+        /// still has its cloak goes back into its real cell.</summary>
+        public override void PostMapInit()
+        {
+            base.PostMapInit();
+            IntVec3 cell = Comp.realCell;
+            Comp.realCell = IntVec3.Invalid;
+            if (cell.IsValid && Cloaked && cell.InBounds(Map))
+            {
+                Position = cell;
+                Notify_Teleported(endCurrentJob: false);
+            }
         }
 
         public override void Notify_Explosion(Explosion explosion)
@@ -78,9 +172,11 @@ namespace AethericWonders
                 return;
             }
             ThingOwner<Thing> things = inventory.innerContainer;
+            // From inside a wall or a mass of rock there may be no room near enough.
+            IntVec3 cell = CellOutside();
             for (int i = things.Count - 1; i >= 0; i--)
             {
-                if (things.TryDrop(things[i], Position, Map, ThingPlaceMode.Near, out Thing dropped))
+                if (things.TryDrop(things[i], cell, Map, ThingPlaceMode.Near, out Thing dropped))
                 {
                     dropped.SetForbidden(false, warnOnFail: false);
                 }
