@@ -10,6 +10,7 @@ using RimWorks.Pickle;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI.Group;
 using static AethericWonders.Steps.Harness;
 
 namespace AethericWonders.Steps
@@ -31,21 +32,74 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 TestState state = TestState.Of(ctx);
-                PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(kindName);
-                ctx.Require(kind != null, $"there is no PawnKindDef \"{kindName}\"; is its mod active?");
+                PawnKindDef kind = FindKind(ctx, kindName);
                 float age = kind.race.race.lifeStageAges.Last().minAge + 1f;
                 Pawn pawn = PawnGenerator.GeneratePawn(new PawnGenerationRequest(kind, Faction.OfPlayer,
                     forceGenerateNewPawn: true, fixedBiologicalAge: age, fixedChronologicalAge: age));
                 pawn.Name = pawn.RaceProps.Humanlike ? new NameTriple(name, name, "Test") : (Name)new NameSingle(name);
                 TestPawns.FillNeeds(pawn);
                 GenSpawn.Spawn(pawn, new IntVec3(x, 0, z), state.Home(ctx));
-                ctx.Require(pawn.training != null, name + " can't be trained");
-                Train(pawn);
                 state.Pawns[name] = pawn.thingIDNumber;
-                Diag($"{name} is a {kindName}, trained in: " + string.Join(", ",
-                    DefDatabase<TrainableDef>.AllDefsListForReading.Where(t => pawn.training.HasLearned(t))
-                        .Select(t => t.defName)));
+                if (pawn.training == null)
+                {
+                    Diag($"{name} is a {kind.defName} and can't be trained");
+                }
+                else
+                {
+                    Train(pawn);
+                    Diag($"{name} is a {kind.defName}, trained in: " + string.Join(", ",
+                        DefDatabase<TrainableDef>.AllDefsListForReading.Where(t => pawn.training.HasLearned(t))
+                            .Select(t => t.defName)));
+                }
+                LogCreature(name, pawn, "when spawned");
             });
+        }
+
+        /// <summary>The kind with that defName, or else the first whose label or race label is
+        /// that text.</summary>
+        private static PawnKindDef FindKind(PickleContext ctx, string text)
+        {
+            PawnKindDef named = DefDatabase<PawnKindDef>.GetNamedSilentFail(text);
+            if (named != null)
+            {
+                return named;
+            }
+            List<PawnKindDef> all = DefDatabase<PawnKindDef>.AllDefsListForReading;
+            List<PawnKindDef> matches = all.Where(k => string.Equals(k.label, text, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(k.race?.label, text, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (matches.Count == 0)
+            {
+                string word = text.Split(' ').Last();
+                string near = string.Join("; ", all
+                    .Where(k => k.defName.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0
+                        || (k.label ?? string.Empty).IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Select(k => $"{k.defName} \"{k.label}\""));
+                Diag($"no kind \"{text}\"; kinds with \"{word}\": {near}");
+                ctx.Require(false, $"there is no PawnKindDef \"{text}\", by defName or label; is its mod active? "
+                    + $"Kinds with \"{word}\": {(near.Length == 0 ? "none" : near)}");
+            }
+            if (matches.Count > 1)
+            {
+                Diag($"\"{text}\" is several kinds, the first is taken: "
+                    + string.Join(", ", matches.Select(k => k.defName)));
+            }
+            return matches[0];
+        }
+
+        /// <summary>What may decide whether a creature is given orders.</summary>
+        private static void LogCreature(string name, Pawn pawn, string moment)
+        {
+            Lord lord = pawn.GetLord();
+            Diag($"{name} {moment}: kind {pawn.kindDef.defName}, race {pawn.def.defName}, "
+                + $"thingClass {pawn.def.thingClass.FullName}, intelligence {pawn.RaceProps.intelligence}, "
+                + $"comps [{string.Join(", ", pawn.AllComps.Select(c => c.GetType().FullName))}], "
+                + $"hediffs [{string.Join(", ", pawn.health.hediffSet.hediffs.Select(h => h.def.defName))}], "
+                + $"CanTakeOrder {pawn.CanTakeOrder}, IsColonistPlayerControlled {pawn.IsColonistPlayerControlled}, "
+                + $"drafter {(pawn.drafter == null ? "null" : "present")}, "
+                + $"flight tracker {(pawn.flight == null ? "null" : "present")}, Flying {pawn.Flying}, "
+                + $"lord {(lord == null ? "none" : lord.LordJob?.GetType().FullName)}, "
+                + $"Manipulation {pawn.health.capacities.GetLevel(PawnCapacityDefOf.Manipulation)}, "
+                + $"Moving {pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving)}");
         }
 
         [When("{string} is drafted as the player would")]
@@ -133,7 +187,6 @@ namespace AethericWonders.Steps
         private static string clickFacts;
         private static bool clickPatchesLogged;
         private static bool fileBegun;
-        private const string DiagFolder = "E:/RimWorldDev/_investigations/aether-draftable";
 
         [When("I really right-click the middle of the portal back with {string} selected", TimeoutSeconds = 60)]
         public Task ClickMiddle(PickleContext ctx, string name)
@@ -195,6 +248,12 @@ namespace AethericWonders.Steps
                 .Where(o => !o.Disabled)
                 .Select(o => o.Label)
                 .ToList();
+            // Judged: no menu may stay open into the next scenario's load, where drawing it
+            // reads a map that is going away.
+            foreach (FloatMenu menu in Find.WindowStack.Windows.OfType<FloatMenu>().ToList())
+            {
+                Find.WindowStack.TryRemove(menu, false);
+            }
             ctx.Assert(labels.Any(l => l.StartsWith(enterString, StringComparison.Ordinal)),
                 $"no open right-click menu offers {name} \"{enterString}\". Open now: "
                 + $"{(labels.Count == 0 ? "no menu" : string.Join("; ", labels))}. The click: "
@@ -267,6 +326,7 @@ namespace AethericWonders.Steps
                 {
                     Diag($"---- {name}, {what}: the click, put in just before Selector.SelectorOnGUI");
                     Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                    LogCreature(name, pawn, "at the click");
                     ClickProbe.Install(spot, trace: false);
                     Vector2 ui = ClickProbe.UiSpot;
                     ctx.Require(ui.x > 0f && ui.y > 0f && ui.x < UI.screenWidth && ui.y < UI.screenHeight,
@@ -322,16 +382,18 @@ namespace AethericWonders.Steps
             }
         }
 
-        /// <summary>Every "[AW-diag]" line, in the log and, where the studio's folder for the
-        /// investigation is there, in a text file in it, begun anew with each game run.</summary>
+        /// <summary>Every "[AW-diag]" line, in the log and, when the game's data folder belongs to
+        /// a test setup under "_investigations", in a text file beside that data folder, begun
+        /// anew with each game run.</summary>
         private static void Diag(string line)
         {
             Log.Message(Prefix + line);
-            if (!Directory.Exists(DiagFolder))
+            DirectoryInfo setup = new DirectoryInfo(GenFilePaths.SaveDataFolderPath.TrimEnd('/', '\\')).Parent;
+            if (setup?.Parent == null || !setup.FullName.Contains("_investigations"))
             {
                 return;
             }
-            string path = Path.Combine(DiagFolder, "diag-click.txt");
+            string path = Path.Combine(setup.FullName, "diag-click.txt");
             if (!fileBegun)
             {
                 File.WriteAllText(path, string.Empty);
