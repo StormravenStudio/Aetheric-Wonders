@@ -68,6 +68,10 @@ namespace AethericWonders
         {
             var line = new Line();
             float progress = 0f;
+            // What the step being taken costs, 0 until worked out, and the load it was worked
+            // out for.
+            float cost = 0f;
+            Thing load = null;
             Toil toil = ToilMaker.MakeToil("GhostGlide");
             toil.handlingFacing = true;
             toil.defaultCompleteMode = ToilCompleteMode.Never;
@@ -105,41 +109,67 @@ namespace AethericWonders
                     line.from = ghost.Position;
                     line.to = to;
                     line.step = 0;
+                    cost = 0f;
                 }
                 IntVec3 next = line.At(line.step + 1);
-                float cost = next.x != ghost.Position.x && next.z != ghost.Position.z
-                    ? ghost.TicksPerMoveDiagonal
-                    : ghost.TicksPerMoveCardinal;
+                if (cost <= 0f || ghost.Loot != load)
+                {
+                    load = ghost.Loot;
+                    cost = next.x != ghost.Position.x && next.z != ghost.Position.z
+                        ? ghost.TicksPerMoveDiagonal
+                        : ghost.TicksPerMoveCardinal;
+                }
                 if (++progress < cost)
                 {
                     return;
                 }
                 progress -= cost;
+                cost = 0f;
                 ghost.rotationTracker.FaceCell(next);
-                if (BreaksCloak(ghost, next))
+                bool into = IsBreaker(ghost, next);
+                if (into || BreaksAtCorner(ghost, next))
                 {
                     // Out on the far side first, so that it never stands in the wall uncloaked.
-                    ghost.Position = Beyond(ghost, line);
+                    // Past a corner, the next cell is the far side already.
+                    ghost.Position = Beyond(ghost, line, line.step + (into ? 2 : 1));
+                    ghost.pather.StopDead();
                     ghost.BreakCloak();
                     return;
                 }
                 line.step++;
                 ghost.Position = next;
+                // The pather would otherwise still hold an old next cell, and go back to it.
+                ghost.pather.StopDead();
             };
             return toil;
         }
 
-        private static bool BreaksCloak(Pawn_GhostThief ghost, IntVec3 cell)
+        private static bool IsBreaker(Pawn_GhostThief ghost, IntVec3 cell)
         {
             Building building = cell.GetEdifice(ghost.Map);
             return building != null && (ghost.Comp.Props.cloakBreakers?.Contains(building.def.defName) ?? false);
         }
 
-        /// <summary>The first free cell beyond the next one on the line. Without one up to the
-        /// goal, the free cell nearest the goal, or else nearest the ghost.</summary>
-        private static IntVec3 Beyond(Pawn_GhostThief ghost, Line line)
+        /// <summary>A diagonal step between two solid cells goes through them, so a breaker among
+        /// them counts.</summary>
+        private static bool BreaksAtCorner(Pawn_GhostThief ghost, IntVec3 next)
         {
-            for (int i = line.step + 2; i <= line.Length; i++)
+            IntVec3 from = ghost.Position;
+            if (next.x == from.x || next.z == from.z)
+            {
+                return false;
+            }
+            var side = new IntVec3(next.x, 0, from.z);
+            var other = new IntVec3(from.x, 0, next.z);
+            return IsSolid(side, ghost.Map) && IsSolid(other, ghost.Map)
+                && (IsBreaker(ghost, side) || IsBreaker(ghost, other));
+        }
+
+        /// <summary>The first free cell on the line from this step on. Without one up to the goal,
+        /// the free cell nearest the goal, or else nearest the ghost.</summary>
+        private static IntVec3 Beyond(Pawn_GhostThief ghost, Line line, int first)
+        {
+            for (int i = first; i <= line.Length; i++)
             {
                 IntVec3 cell = line.At(i);
                 if (IsFree(cell, ghost.Map))

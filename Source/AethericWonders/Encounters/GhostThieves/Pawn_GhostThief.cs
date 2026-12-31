@@ -60,8 +60,8 @@ namespace AethericWonders
             base.Tick();
         }
 
-        /// <summary>The first tick without the cloak: out of whatever solid thing the ghost is in,
-        /// and on to a new job, which walks.</summary>
+        /// <summary>The first tick without the cloak: out of whatever solid or unseen place the
+        /// ghost is in, and on to a new job, which walks.</summary>
         private void StartWalking()
         {
             Comp.justUncloaked = false;
@@ -69,12 +69,13 @@ namespace AethericWonders
             {
                 return;
             }
-            IntVec3 cell = CellOutside();
+            IntVec3 cell = CellInSight();
             if (cell != Position)
             {
                 Position = cell;
-                pather.Notify_Teleported_Int();
             }
+            // Every time: whatever way it came, the pather has it where it stands now.
+            pather.Notify_Teleported_Int();
             if (jobs?.curJob != null)
             {
                 jobs.EndCurrentJob(JobCondition.InterruptForced);
@@ -90,6 +91,23 @@ namespace AethericWonders
                 return Position;
             }
             IntVec3 free = GhostGlide.NearestFree(Position, Map);
+            return free.IsValid ? free : Position;
+        }
+
+        /// <summary>As <see cref="CellOutside"/>, but never where the player can't see, so that
+        /// neither the ghost nor its loot comes out in an undiscovered place.</summary>
+        private IntVec3 CellInSight()
+        {
+            if (!GhostGlide.IsSolid(Position, Map) && !Position.Fogged(Map))
+            {
+                return Position;
+            }
+            IntVec3 free = GhostGlide.NearestFree(Position, Map);
+            // Deep in undiscovered ground: by the altar it came for.
+            if (!free.IsValid && Comp.altar != null && Comp.altar.Map == Map)
+            {
+                free = GhostGlide.NearestFree(Comp.altar.Position, Map);
+            }
             return free.IsValid ? free : Position;
         }
 
@@ -173,13 +191,12 @@ namespace AethericWonders
             }
             ThingOwner<Thing> things = inventory.innerContainer;
             // From inside a wall or a mass of rock there may be no room near enough.
-            IntVec3 cell = CellOutside();
+            IntVec3 cell = CellInSight();
             for (int i = things.Count - 1; i >= 0; i--)
             {
-                if (things.TryDrop(things[i], cell, Map, ThingPlaceMode.Near, out Thing dropped))
-                {
-                    dropped.SetForbidden(false, warnOnFail: false);
-                }
+                // For every piece: a load above the stack limit lands as several.
+                things.TryDrop(things[i], cell, Map, ThingPlaceMode.Near, out _,
+                    (piece, count) => piece.SetForbidden(false, warnOnFail: false));
             }
         }
 

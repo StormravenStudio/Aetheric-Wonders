@@ -94,7 +94,8 @@ namespace AethericWonders
             // Each step on its own: one that fails must not leave the portal open.
             Try("stop the crossing at the altar", () => altar?.StopCrossing());
             // While the portal back still stands.
-            Try("end the encounters", () => EncounterScheduler.PortalClosing(trip));
+            int vanished = 0;
+            Try("end the encounters", () => vanished = EncounterScheduler.PortalClosing(trip));
             Try("stop the crossing at the portal back", () => portalBack?.StopCrossing());
             Try("remove the portal back", () =>
             {
@@ -107,7 +108,7 @@ namespace AethericWonders
             Try("close the far side", () => destination?.Notify_PortalClosed());
             trip = null;
             Try("put out the light", () => altar?.RefreshLight());
-            Try("tell the player", () => TellClosed(altar, destination));
+            Try("tell the player", () => TellClosed(altar, destination, vanished > 0));
         }
 
         private static void Try(string what, Action step)
@@ -172,21 +173,23 @@ namespace AethericWonders
                 away.Count > 0 ? new LookTargets(away) : new LookTargets(trip.portalBack));
         }
 
-        private static void TellClosed(Building_PortalAltar altar, PortalDestination destination)
+        private static void TellClosed(Building_PortalAltar altar, PortalDestination destination,
+            bool vanished)
         {
+            string also = vanished ? "\n\n" + "AW_PortalClosedVanished".Translate() : string.Empty;
             List<Pawn> stranded = destination?.OwnPawns() ?? new List<Pawn>();
             if (stranded.Count > 0)
             {
                 Find.LetterStack.ReceiveLetter(
                     "AW_PortalClosedLabel".Translate(),
-                    "AW_PortalClosedStrandedText".Translate(PortalDestination.Names(stranded)),
+                    "AW_PortalClosedStrandedText".Translate(PortalDestination.Names(stranded)) + also,
                     LetterDefOf.NegativeEvent,
                     new LookTargets(stranded));
                 return;
             }
             Find.LetterStack.ReceiveLetter(
                 "AW_PortalClosedLabel".Translate(),
-                "AW_PortalClosedText".Translate(),
+                "AW_PortalClosedText".Translate() + also,
                 LetterDefOf.NeutralEvent,
                 altar != null && altar.Spawned ? new LookTargets(altar) : LookTargets.Invalid);
         }

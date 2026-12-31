@@ -67,7 +67,17 @@ namespace AethericWonders
         /// (<see cref="Pawn_GhostThief.ExposeData"/>).</summary>
         public IntVec3 realCell = IntVec3.Invalid;
 
+        /// <summary>The Break cloak button's last search (<see cref="BreakCloakOrder.Button"/>).
+        /// Not saved: a loaded ghost looks afresh.</summary>
+        internal Pawn searchedMage;
+        internal string searchedWhyNot;
+        internal Map searchedMap;
+        internal int searchedFrame;
+
         public CompProperties_GhostThief Props => (CompProperties_GhostThief)props;
+
+        /// <summary>The button looks for a mage again the next time it is asked for.</summary>
+        public void ForgetSearch() => searchedMap = null;
 
         /// <summary>The ghost's numbers, for where there is no ghost at hand.</summary>
         public static CompProperties_GhostThief Numbers =>

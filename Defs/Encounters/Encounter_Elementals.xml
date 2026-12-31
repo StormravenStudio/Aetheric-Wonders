@@ -25,11 +25,13 @@
     </upgradeFactors>
     <ends>Both</ends>
     <letterLabel>Elementals</letterLabel>
-    <letterText>Something has come through the aether portal.</letterText>
+    <letterText>Something has come through the aether portal. It is tethered to the portal and will vanish when the portal closes.</letterText>
     <letterDef>ThreatBig</letterDef>
     <workerProperties Class="AethericWonders.HostilePawnsProperties">
       <faction>TM_ElementalFaction</faction>
       <summonedByBaseMod>true</summonedByBaseMod>
+      <!-- They vanish when the portal closes. -->
+      <tethered>true</tethered>
       <!-- One lesser elemental for a new colony, at most seven (lesser ones) for the richest. -->
       <minPoints>800</minPoints>
       <maxPoints>6000</maxPoints>

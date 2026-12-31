@@ -20,7 +20,7 @@ namespace AethericWonders
 
         private Pawn_GhostThief Target => (Pawn_GhostThief)job.targetA.Thing;
 
-        private static CompProperties_GhostThief Numbers => BreakCloakOrder.Numbers;
+        private static CompProperties_GhostThief Numbers => CompGhostThief.Numbers;
 
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
@@ -45,6 +45,13 @@ namespace AethericWonders
             };
             tag.defaultCompleteMode = ToilCompleteMode.Never;
             yield return tag;
+
+            // Never reached from the toil above. An order saved during the old cast, which was
+            // the second toil, loads here and starts again.
+            Toil oldCast = ToilMaker.MakeToil("BreakCloakOldSave");
+            oldCast.tickAction = () => JumpToToil(tag);
+            oldCast.defaultCompleteMode = ToilCompleteMode.Never;
+            yield return oldCast;
         }
 
         /// <summary>A way that fails doesn't end the order; it is looked for again.</summary>
@@ -116,19 +123,31 @@ namespace AethericWonders
     /// selected one.</summary>
     public static class BreakCloakOrder
     {
-        public static CompProperties_GhostThief Numbers =>
-            AethericWondersDefOf.AW_GhostThief.race.GetCompProperties<CompProperties_GhostThief>();
+        /// <summary>How many frames the button's search for a mage holds good.</summary>
+        private const int SearchFrames = 20;
+
+        private static CompProperties_GhostThief Numbers => CompGhostThief.Numbers;
 
         /// <summary>Whether the pawn stands next to the ghost, diagonally too. Nobody can touch a
-        /// ghost inside something solid.</summary>
+        /// ghost inside something solid, a closed door among them, or across a sealed
+        /// corner.</summary>
         public static bool CanTouch(Pawn pawn, Pawn_GhostThief ghost) =>
-            pawn.Position.DistanceToSquared(ghost.Position) <= 2 && ghost.Position.Walkable(ghost.Map);
+            !GhostGlide.IsSolid(ghost.Position, ghost.Map)
+                && pawn.CanReachImmediate(ghost, PathEndMode.Touch);
 
         /// <summary>The button of a cloaked ghost. The game asks for it every frame while the
-        /// ghost is selected.</summary>
+        /// ghost is selected, so its search is kept for a few frames.</summary>
         public static Command_Action Button(Pawn_GhostThief ghost)
         {
-            Pawn mage = NearestMage(ghost, out string whyNot);
+            CompGhostThief comp = ghost.Comp;
+            if (comp.searchedMap != ghost.Map || Time.frameCount - comp.searchedFrame >= SearchFrames)
+            {
+                comp.searchedMage = NearestMage(ghost, out comp.searchedWhyNot);
+                comp.searchedMap = ghost.Map;
+                comp.searchedFrame = Time.frameCount;
+            }
+            Pawn mage = comp.searchedMage;
+            string whyNot = comp.searchedWhyNot;
             // The cost is a flat amount; the text gives it as a share of the picked mage's own mana.
             float max = mage == null ? 0f : BaseMod.Bridge.ManaMax(mage);
             string cost = max > 0f
@@ -163,6 +182,7 @@ namespace AethericWonders
         public static void Order(Pawn pawn, Pawn_GhostThief ghost)
         {
             pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(AethericWondersDefOf.AW_BreakCloak, ghost), JobTag.Misc);
+            ghost.Comp.ForgetSearch();
         }
 
         /// <summary>Chooses at the moment of the press: with several ghosts selected the game

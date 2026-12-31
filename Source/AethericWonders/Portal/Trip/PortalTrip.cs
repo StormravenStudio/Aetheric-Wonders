@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using Verse;
 
@@ -34,6 +35,10 @@ namespace AethericWonders
         /// when the trip begins.</summary>
         public string surprise;
 
+        /// <summary>The creatures that vanish when the trip ends. An encounter adds them as they
+        /// arrive.</summary>
+        public List<Pawn> tethered = new List<Pawn>();
+
         /// <summary>Not saved: guards against closing twice.</summary>
         public bool closing;
 
@@ -50,6 +55,13 @@ namespace AethericWonders
             Scribe_Values.Look(ref warned, "warned");
             Scribe_Values.Look(ref lastEncounterTick, "lastEncounterTick", -GenDate.TicksPerDay);
             Scribe_Values.Look(ref surprise, "surprise");
+            Scribe_Collections.Look(ref tethered, "tethered", LookMode.Reference);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                // An older save has no list, and one that is gone for good loads as nothing.
+                tethered = tethered ?? new List<Pawn>();
+                tethered.RemoveAll(p => p == null);
+            }
         }
     }
 }

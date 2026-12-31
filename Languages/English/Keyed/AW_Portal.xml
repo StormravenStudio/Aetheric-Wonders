@@ -90,6 +90,7 @@
   <AW_ClosePortalConfirmAway>Close the aether portal now?\n\nStill on the far side: {0}.\n\nThey would have to walk home.</AW_ClosePortalConfirmAway>
   <AW_PortalClosedLabel>Aether portal closed</AW_PortalClosedLabel>
   <AW_PortalClosedText>The aether portal has closed.</AW_PortalClosedText>
+  <AW_PortalClosedVanished>What came through it vanished with it.</AW_PortalClosedVanished>
   <AW_PortalClosedStrandedText>The aether portal has closed. Stranded on the far side: {0}.\n\nForm a caravan there to walk home. The place stays for as long as any of your people or animals are on it.</AW_PortalClosedStrandedText>
 
   <AW_GiveUpAnimals>Give up the animals left here</AW_GiveUpAnimals>
