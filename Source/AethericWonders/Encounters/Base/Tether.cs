@@ -47,12 +47,13 @@ namespace AethericWonders
                 return;
             }
             IntVec3 cell = pawn.PositionHeld;
-            if (pawn.carryTracker?.CarriedThing != null)
-            {
-                pawn.carryTracker.TryDropCarriedThing(cell, ThingPlaceMode.Near, out _);
-            }
+            // Straight from the container: the carry tracker's own drop forbids what a hostile drops.
+            pawn.carryTracker?.innerContainer.TryDropAll(cell, map, ThingPlaceMode.Near, FreeToUse);
             pawn.equipment?.DropAllEquipment(cell, forbid: false);
-            pawn.inventory?.innerContainer.TryDropAll(cell, map, ThingPlaceMode.Near);
+            pawn.inventory?.innerContainer.TryDropAll(cell, map, ThingPlaceMode.Near, FreeToUse);
         }
+
+        // Also lifts a forbid the piece already had, or one set on the stack it merged into.
+        private static void FreeToUse(Thing thing, int count) => thing.SetForbidden(false, warnOnFail: false);
     }
 }
