@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
@@ -6,8 +7,8 @@ using Verse;
 namespace AethericWonders.Steps
 {
     /// <summary>Writes down, as it happens, what ghosts do and what is done to them: shots,
-    /// attacks, where loot was dropped, who left through the portal, and how far the colonists were
-    /// when a cloak broke. Patches the game and our own mod only, never the base mod.</summary>
+    /// attacks, where loot was dropped, who left through the portal, and which colonists stood next
+    /// to a ghost and when. Patches the game and our own mod only, never the base mod.</summary>
     internal static class GhostRecorder
     {
         private const string HarmonyId = "stormravenstudio.aethericwonders.steps.ghosts";
@@ -28,8 +29,14 @@ namespace AethericWonders.Steps
 
         public static readonly HashSet<int> Left = new HashSet<int>();
 
-        /// <summary>By ghost and colonist: the distance when the cloak broke.</summary>
-        public static readonly Dictionary<(int, int), float> BreakDistances = new Dictionary<(int, int), float>();
+        /// <summary>By ghost: the tick its cloak broke.</summary>
+        public static readonly Dictionary<int, int> BreakTicks = new Dictionary<int, int>();
+
+        /// <summary>Ghost and colonist who were touching when the cloak broke.</summary>
+        public static readonly HashSet<(int, int)> TouchingAtBreak = new HashSet<(int, int)>();
+
+        /// <summary>By ghost and colonist: the first tick after which they were touching.</summary>
+        public static readonly Dictionary<(int, int), int> FirstTouch = new Dictionary<(int, int), int>();
 
         private static bool patched;
 
@@ -59,7 +66,45 @@ namespace AethericWonders.Steps
             GhostAttacks.Clear();
             Drops.Clear();
             Left.Clear();
-            BreakDistances.Clear();
+            BreakTicks.Clear();
+            TouchingAtBreak.Clear();
+            FirstTouch.Clear();
+        }
+
+        /// <summary>Next to each other, diagonally too, with the ghost not inside something solid.
+        /// The spec's rule, not the mod's own method.</summary>
+        private static bool Touching(Pawn pawn, Pawn_GhostThief ghost) =>
+            Math.Abs(pawn.Position.x - ghost.Position.x) <= 1 && Math.Abs(pawn.Position.z - ghost.Position.z) <= 1
+            && ghost.Position.Walkable(ghost.Map);
+
+        /// <summary>Called after every tick of the tests.</summary>
+        public static void AfterTick()
+        {
+            // Nothing to note until a ghost has been made.
+            if (!patched)
+            {
+                return;
+            }
+            int now = Find.TickManager.TicksGame;
+            foreach (Map map in Find.Maps)
+            {
+                foreach (Pawn_GhostThief ghost in GhostThieves.On(map))
+                {
+                    int id = ghost.thingIDNumber;
+                    // A touch counts up to and in the tick of the break.
+                    if (!ghost.Cloaked && !(BreakTicks.TryGetValue(id, out int broke) && broke == now))
+                    {
+                        continue;
+                    }
+                    foreach (Pawn pawn in map.mapPawns.FreeColonistsSpawned)
+                    {
+                        if (!FirstTouch.ContainsKey((id, pawn.thingIDNumber)) && Touching(pawn, ghost))
+                        {
+                            FirstTouch[(id, pawn.thingIDNumber)] = now;
+                        }
+                    }
+                }
+            }
         }
 
         private static HarmonyMethod Method(string name) => new HarmonyMethod(typeof(GhostRecorder), name);
@@ -112,10 +157,13 @@ namespace AethericWonders.Steps
             {
                 return;
             }
+            BreakTicks[__instance.thingIDNumber] = Find.TickManager.TicksGame;
             foreach (Pawn pawn in __instance.Map.mapPawns.FreeColonistsSpawned)
             {
-                BreakDistances[(__instance.thingIDNumber, pawn.thingIDNumber)] =
-                    pawn.Position.DistanceTo(__instance.Position);
+                if (Touching(pawn, __instance))
+                {
+                    TouchingAtBreak.Add((__instance.thingIDNumber, pawn.thingIDNumber));
+                }
             }
         }
     }

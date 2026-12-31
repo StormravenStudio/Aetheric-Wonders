@@ -7,15 +7,20 @@ using Verse.AI.Group;
 
 namespace AethericWonders
 {
-    /// <summary>The mage's order: go within range and sight of a cloaked ghost, and spend mana to
-    /// break its cloak.</summary>
+    /// <summary>The mage's order, a game of tag: go up to a cloaked ghost and spend mana to break
+    /// its cloak the moment they stand next to it. A ghost that can't be touched or reached is
+    /// followed and waited for, as near as the mage can get.</summary>
     public class JobDriver_BreakCloak : JobDriver
     {
+        /// <summary>How often the way is looked at again.</summary>
+        private const int RepathTicks = 15;
+
+        /// <summary>How far around an unreachable ghost a cell to wait on is looked for.</summary>
+        private const float WaitRadius = 50f;
+
         private Pawn_GhostThief Target => (Pawn_GhostThief)job.targetA.Thing;
 
         private static CompProperties_GhostThief Numbers => BreakCloakOrder.Numbers;
-
-        private bool InRange => BreakCloakOrder.InRange(pawn, Target);
 
         public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
@@ -23,50 +28,86 @@ namespace AethericWonders
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
             this.FailOn(() => !Target.Cloaked);
+            this.FailOn(() => BaseMod.Bridge.ManaLevel(pawn) < Numbers.breakCloakMana);
 
-            Toil approach = ToilMaker.MakeToil("BreakCloakApproach");
-            approach.tickAction = () =>
+            Toil tag = ToilMaker.MakeToil("BreakCloak");
+            tag.initAction = Follow;
+            tag.tickAction = () =>
             {
-                if (InRange)
+                if (BreakCloakOrder.CanTouch(pawn, Target))
                 {
-                    pawn.pather.StopDead();
-                    ReadyForNextToil();
+                    Touch();
                 }
-                else if (!pawn.pather.Moving)
+                else if (pawn.IsHashIntervalTick(RepathTicks))
                 {
-                    if (!pawn.CanReach(Target, PathEndMode.Touch, Danger.Deadly))
-                    {
-                        EndJobWith(JobCondition.Incompletable);
-                        return;
-                    }
+                    Follow();
+                }
+            };
+            tag.defaultCompleteMode = ToilCompleteMode.Never;
+            yield return tag;
+        }
+
+        /// <summary>A way that fails doesn't end the order; it is looked for again.</summary>
+        public override void Notify_PatherFailed()
+        {
+            pawn.pather.StopDead();
+        }
+
+        private void Touch()
+        {
+            pawn.pather.StopDead();
+            pawn.rotationTracker.FaceTarget(Target);
+            bool paid = BaseMod.Bridge.TrySpendMana(pawn, Numbers.breakCloakMana);
+            if (paid)
+            {
+                Target.BreakCloak();
+            }
+            EndJobWith(paid ? JobCondition.Succeeded : JobCondition.Incompletable);
+        }
+
+        private void Follow()
+        {
+            if (pawn.CanReach(Target, PathEndMode.Touch, Danger.Deadly))
+            {
+                // The pather follows a thing by itself once it is on the way.
+                if ((!pawn.pather.Moving || pawn.pather.Destination.Thing != Target)
+                    && !pawn.CanReachImmediate(Target, PathEndMode.Touch))
+                {
                     pawn.pather.StartPath(Target, PathEndMode.Touch);
                 }
-            };
-            approach.defaultCompleteMode = ToilCompleteMode.Never;
-            yield return approach;
-
-            Toil cast = Toils_General.Wait(Numbers.breakCloakWarmupTicks);
-            cast.WithProgressBarToilDelay(TargetIndex.A);
-            cast.handlingFacing = true;
-            cast.tickAction = () => pawn.rotationTracker.FaceTarget(Target);
-            yield return cast;
-
-            Toil finish = ToilMaker.MakeToil("BreakCloak");
-            finish.initAction = () =>
+                return;
+            }
+            IntVec3 cell = NearestCellToWaitOn();
+            if (!cell.IsValid)
             {
-                // It may have slipped out of range or sight during the cast.
-                if (!InRange)
+                // Nothing nearer than where the mage is.
+                pawn.pather.StopDead();
+            }
+            else if (!pawn.pather.Moving || pawn.pather.Destination.Cell != cell)
+            {
+                pawn.pather.StartPath(cell, PathEndMode.OnCell);
+            }
+        }
+
+        /// <summary>The cell nearest the ghost that the mage can get to, if it is nearer than the
+        /// one they are on.</summary>
+        private IntVec3 NearestCellToWaitOn()
+        {
+            IntVec3 ghost = Target.Position;
+            int own = pawn.Position.DistanceToSquared(ghost);
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(ghost, WaitRadius, true))
+            {
+                if (cell.DistanceToSquared(ghost) >= own)
                 {
-                    JumpToToil(approach);
-                    return;
+                    break;
                 }
-                if (BaseMod.Bridge.TrySpendMana(pawn, Numbers.breakCloakMana))
+                if (cell.InBounds(pawn.Map) && cell.Standable(pawn.Map)
+                    && pawn.CanReach(cell, PathEndMode.OnCell, Danger.Deadly))
                 {
-                    Target.BreakCloak();
+                    return cell;
                 }
-            };
-            finish.defaultCompleteMode = ToilCompleteMode.Instant;
-            yield return finish;
+            }
+            return IntVec3.Invalid;
         }
     }
 
@@ -78,10 +119,10 @@ namespace AethericWonders
         public static CompProperties_GhostThief Numbers =>
             AethericWondersDefOf.AW_GhostThief.race.GetCompProperties<CompProperties_GhostThief>();
 
-        /// <summary>Whether the pawn can break the cloak from where it stands.</summary>
-        public static bool InRange(Pawn pawn, Pawn_GhostThief ghost) =>
-            pawn.Position.DistanceTo(ghost.Position) <= Numbers.breakCloakRange
-            && GenSight.LineOfSight(pawn.Position, ghost.Position, pawn.Map);
+        /// <summary>Whether the pawn stands next to the ghost, diagonally too. Nobody can touch a
+        /// ghost inside something solid.</summary>
+        public static bool CanTouch(Pawn pawn, Pawn_GhostThief ghost) =>
+            pawn.Position.DistanceToSquared(ghost.Position) <= 2 && ghost.Position.Walkable(ghost.Map);
 
         /// <summary>The button of a cloaked ghost. The game asks for it every frame while the
         /// ghost is selected.</summary>
@@ -116,10 +157,6 @@ namespace AethericWonders
             {
                 return "AW_BreakCloakNoMana".Translate(mage.LabelShortCap);
             }
-            if (!CanGetThere(mage, ghost))
-            {
-                return "AW_BreakCloakNoPath".Translate(mage.LabelShortCap);
-            }
             return null;
         }
 
@@ -145,8 +182,9 @@ namespace AethericWonders
             Order(mage, ghost);
         }
 
-        /// <summary>The nearest mage who can do it and isn't breaking a cloak already. Without
-        /// one, or with one already on the way to this ghost, null and why.</summary>
+        /// <summary>The nearest mage who can do it and isn't breaking a cloak already; one with a
+        /// way to the ghost goes before one who would have to wait for it. Without any, or with
+        /// one already on the way to this ghost, null and why.</summary>
         private static Pawn NearestMage(Pawn_GhostThief ghost, out string whyNot)
         {
             List<Pawn> people = ghost.Map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer);
@@ -164,6 +202,8 @@ namespace AethericWonders
             bool anyWithMana = false;
             Pawn nearest = null;
             int best = int.MaxValue;
+            Pawn waiting = null;
+            int bestWaiting = int.MaxValue;
             for (int i = 0; i < people.Count; i++)
             {
                 Pawn pawn = people[i];
@@ -178,15 +218,24 @@ namespace AethericWonders
                 }
                 anyWithMana = true;
                 int distance = pawn.Position.DistanceToSquared(ghost.Position);
+                if (distance >= best || !pawn.IsColonistPlayerControlled || pawn.Downed || pawn.Deathresting
+                    || IsBreaking(pawn) || !(pawn.GetLord()?.AllowsFloatMenu(pawn).Accepted ?? true))
+                {
+                    continue;
+                }
                 // The way there is the dearest to ask about, so it comes last.
-                if (distance < best && pawn.IsColonistPlayerControlled && !pawn.Downed && !pawn.Deathresting
-                    && !IsBreaking(pawn) && (pawn.GetLord()?.AllowsFloatMenu(pawn).Accepted ?? true)
-                    && CanGetThere(pawn, ghost))
+                if (pawn.CanReach(ghost, PathEndMode.Touch, Danger.Deadly))
                 {
                     nearest = pawn;
                     best = distance;
                 }
+                else if (distance < bestWaiting)
+                {
+                    waiting = pawn;
+                    bestWaiting = distance;
+                }
             }
+            nearest = nearest ?? waiting;
 
             if (nearest != null)
             {
@@ -206,9 +255,6 @@ namespace AethericWonders
             }
             return nearest;
         }
-
-        private static bool CanGetThere(Pawn pawn, Pawn_GhostThief ghost) =>
-            InRange(pawn, ghost) || pawn.CanReach(ghost, PathEndMode.Touch, Danger.Deadly);
 
         /// <summary>Whether the pawn has the order, being carried out or waiting its turn, for
         /// this ghost or, with none given, for any.</summary>

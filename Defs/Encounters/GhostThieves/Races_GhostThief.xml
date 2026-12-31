@@ -55,10 +55,8 @@
         <!-- One ghost takes no more of a stack than is worth this, but at least one. -->
         <maxLootValue>500</maxLootValue>
         <emptyHandedTicks>2500</emptyHandedTicks>
-        <!-- A mage's order to break the cloak: how far, what it costs in mana, how long. -->
-        <breakCloakRange>24</breakCloakRange>
+        <!-- What it costs a mage in mana to break the cloak, by touch. -->
         <breakCloakMana>0.15</breakCloakMana>
-        <breakCloakWarmupTicks>60</breakCloakWarmupTicks>
         <steals>
           <things>
             <li>Gold</li>

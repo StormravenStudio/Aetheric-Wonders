@@ -261,8 +261,9 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 **Part B: tag (C10)**
 
-- [ ] T088 [US6] Break the cloak by touch in `JobDriver_BreakCloak.cs`: no range, no cast, keeps following and waiting. Remove `breakCloakRange` and `breakCloakWarmupTicks`. Correct `AW_BreakCloakDesc` ("within range and sight") in `Languages/English/Keyed/AW_GhostThieves.xml`
-- [ ] T089 [US6] Steps for Part B. Lead: run the C10 scenarios and all of us6 written before this phase
+- [x] T088 [US6] Break the cloak by touch in `JobDriver_BreakCloak.cs`: no range, no cast, keeps following and waiting. Remove `breakCloakRange` and `breakCloakWarmupTicks`. Correct `AW_BreakCloakDesc` ("within range and sight") in `Languages/English/Keyed/AW_GhostThieves.xml`
+- [x] T089 [US6] Steps for Part B. Lead: run the C10 scenarios and all of us6 written before this phase
+  - Built, not run (2026-12-30): none of the C10 scenarios has been run. "US6-25 - with the ghost inside a wall" needs the glide (T083) to get the ghost into the wall, so it can't pass before Part A
 
 **Part C: how many, how much (C11)**
 

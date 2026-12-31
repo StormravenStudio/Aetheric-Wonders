@@ -21,13 +21,8 @@ namespace AethericWonders
         /// steal.</summary>
         public int emptyHandedTicks = 2500;
 
-        /// <summary>A mage breaks the cloak from up to this far away.</summary>
-        public float breakCloakRange = 24f;
-
-        /// <summary>What it costs the mage, of their mana.</summary>
+        /// <summary>What breaking the cloak costs the mage, of their mana.</summary>
         public float breakCloakMana = 0.15f;
-
-        public int breakCloakWarmupTicks = 60;
 
         public TheftList steals;
         public TheftExclusions neverSteals;

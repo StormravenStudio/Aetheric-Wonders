@@ -889,14 +889,102 @@ namespace AethericWonders.Steps
             ctx.Require(pawn.InMentalState, $"{name} did not start {def.defName}");
         }
 
-        [Then("{string} stayed at least {int} cells away from the ghost {string}")]
-        public Task StayedAway(PickleContext ctx, string name, int cells, string ghostName)
+        // --- tag -------------------------------------------------------------------------------------
+
+        [Then("{string} was next to the ghost {string} when the cloak broke")]
+        public Task WasNextTo(PickleContext ctx, string name, string ghostName)
         {
             return OnMain(() =>
             {
-                var key = (Ghost(ctx, ghostName).thingIDNumber, TestState.Of(ctx).Pawn(ctx, name).thingIDNumber);
-                ctx.Require(GhostRecorder.BreakDistances.TryGetValue(key, out float distance), "no cloak was broken");
-                ctx.Assert(distance >= cells, $"{name} was {distance} cells away");
+                int ghost = Ghost(ctx, ghostName).thingIDNumber;
+                Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                ctx.Require(GhostRecorder.BreakTicks.ContainsKey(ghost), "no cloak was broken");
+                ctx.Assert(GhostRecorder.TouchingAtBreak.Contains((ghost, pawn.thingIDNumber)),
+                    $"{name} was not next to {ghostName}, or the ghost was inside something solid");
+            });
+        }
+
+        [Then("the cloak of {string} broke as soon as {string} stood next to it")]
+        public Task BrokeAtOnce(PickleContext ctx, string ghostName, string name)
+        {
+            return OnMain(() =>
+            {
+                int ghost = Ghost(ctx, ghostName).thingIDNumber;
+                var key = (ghost, TestState.Of(ctx).Pawn(ctx, name).thingIDNumber);
+                ctx.Require(GhostRecorder.BreakTicks.TryGetValue(ghost, out int broke), "no cloak was broken");
+                if (!GhostRecorder.FirstTouch.TryGetValue(key, out int touched))
+                {
+                    // Parted again within the tick of the break.
+                    ctx.Assert(GhostRecorder.TouchingAtBreak.Contains(key), $"{name} never stood next to {ghostName}");
+                    return;
+                }
+                ctx.Assert(broke - touched >= 0 && broke - touched <= 1,
+                    $"they touched at tick {touched}, the cloak broke at tick {broke}");
+            });
+        }
+
+        [Then("{string} is within {int} cells of the ghost {string}")]
+        public Task Within(PickleContext ctx, string name, int cells, string ghostName)
+        {
+            return OnMain(() =>
+            {
+                float distance = TestState.Of(ctx).Pawn(ctx, name).Position.DistanceTo(Present(ctx, ghostName).Position);
+                ctx.Assert(distance <= cells, $"{name} is {distance} cells away");
+            });
+        }
+
+        [When("the game runs until the ghost {string} is on the cell \\({int}, {int}\\), at most {int} ticks",
+            TimeoutSeconds = 400)]
+        public async Task UntilOnCell(PickleContext ctx, string name, int x, int z, int ticks)
+        {
+            bool done = await TickUntil(ctx, ticks, () => Ghost(ctx, name).Position == new IntVec3(x, 0, z));
+            await OnMain(() => ctx.Assert(done, $"the ghost {name} did not get there, it is at {Ghost(ctx, name).Position}"));
+        }
+
+        [When("the ghost {string} is stunned where it is")]
+        public Task Stun(PickleContext ctx, string name)
+        {
+            return OnMain(() => Present(ctx, name).stances.stunner.StunFor(600, null, addBattleLog: false));
+        }
+
+        // --- building --------------------------------------------------------------------------------
+
+        private static CellRect Corners(int x1, int z1, int x2, int z2) => CellRect.FromLimits(x1, z1, x2, z2);
+
+        [Given(@"a solid block of {string} stands from \({int}, {int}) to \({int}, {int})")]
+        public Task Block(PickleContext ctx, string defName, int x1, int z1, int x2, int z2)
+        {
+            return OnMain(() =>
+            {
+                Map home = TestState.Of(ctx).Home(ctx);
+                ThingDef def = Named(ctx, defName);
+                foreach (IntVec3 cell in Corners(x1, z1, x2, z2))
+                {
+                    Thing thing = Make(def);
+                    if (def.CanHaveFaction)
+                    {
+                        thing.SetFaction(Faction.OfPlayer);
+                    }
+                    GenSpawn.Spawn(thing, cell, home, WipeMode.Vanish);
+                }
+            });
+        }
+
+        [When(@"what was built from \({int}, {int}) to \({int}, {int}) is taken down")]
+        public Task TakeDown(PickleContext ctx, int x1, int z1, int x2, int z2)
+        {
+            return OnMain(() =>
+            {
+                Map home = TestState.Of(ctx).Home(ctx);
+                List<Thing> built = Corners(x1, z1, x2, z2).Cells
+                    .SelectMany(c => c.GetThingList(home))
+                    .Where(t => t.def.category == ThingCategory.Building && t.def.destroyable)
+                    .Distinct().ToList();
+                ctx.Require(built.Count > 0, "nothing is built there");
+                foreach (Thing thing in built)
+                {
+                    thing.Destroy();
+                }
             });
         }
 

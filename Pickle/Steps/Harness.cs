@@ -157,6 +157,7 @@ namespace AethericWonders.Steps
                         FinishFlowSteps(flows);
                         Find.TickManager.DoSingleTick();
                         GhostSteps.KeepHeld();
+                        GhostRecorder.AfterTick();
                         ran++;
                     }
                     return null;
