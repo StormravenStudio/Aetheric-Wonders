@@ -21,6 +21,14 @@ namespace AethericWonders.Steps
             EncounterScheduler.RunsByItself = true;
         }
 
+        [AfterScenario]
+        public void LetGo(PickleContext ctx)
+        {
+            // Posted, not awaited: hooks may run off the main thread. The next scenario's master
+            // save step does it again, and waits, before anything is loaded.
+            _ = OnMain(LetGoOfTheMap);
+        }
+
         [Given("the test colony is ready", TimeoutSeconds = 60)]
         public Task ColonyReady(PickleContext ctx)
         {
@@ -338,6 +346,12 @@ namespace AethericWonders.Steps
         /// caravans, leaving out what the far side already had.</summary>
         internal static Dictionary<ThingDef, int> Count(TestState state, IEnumerable<ThingDef> defs)
         {
+            return Stacks(state, defs).ToDictionary(p => p.Key, p => p.Value.Sum(t => t.stackCount));
+        }
+
+        /// <summary>The stacks that <see cref="Count"/> counts.</summary>
+        internal static Dictionary<ThingDef, List<Thing>> Stacks(TestState state, IEnumerable<ThingDef> defs)
+        {
             var inCaravans = new List<Thing>();
             foreach (Caravan caravan in Find.WorldObjects.Caravans)
             {
@@ -345,7 +359,7 @@ namespace AethericWonders.Steps
                 ThingOwnerUtility.GetAllThingsRecursively(caravan, held);
                 inCaravans.AddRange(held);
             }
-            var counts = new Dictionary<ThingDef, int>();
+            var stacks = new Dictionary<ThingDef, List<Thing>>();
             foreach (ThingDef def in defs)
             {
                 var things = new List<Thing>(inCaravans.Where(t => t.def == def));
@@ -355,9 +369,9 @@ namespace AethericWonders.Steps
                     ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForDef(def), here);
                     things.AddRange(here);
                 }
-                counts[def] = things.Distinct().Where(t => !state.FarItems.Contains(t.thingIDNumber)).Sum(t => t.stackCount);
+                stacks[def] = things.Distinct().Where(t => !state.FarItems.Contains(t.thingIDNumber)).ToList();
             }
-            return counts;
+            return stacks;
         }
     }
 }

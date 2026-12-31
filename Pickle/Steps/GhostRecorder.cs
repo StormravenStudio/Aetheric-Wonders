@@ -33,6 +33,16 @@ namespace AethericWonders.Steps
         /// <summary>By ghost: the tick its cloak broke.</summary>
         public static readonly Dictionary<int, int> BreakTicks = new Dictionary<int, int>();
 
+        /// <summary>By ghost: the cell it was on when its cloak broke.</summary>
+        public static readonly Dictionary<int, IntVec3> BreakCells = new Dictionary<int, IntVec3>();
+
+        /// <summary>By ghost: the first time since its cloak broke that it moved more than one cell
+        /// in a tick.</summary>
+        public static readonly Dictionary<int, string> Jumps = new Dictionary<int, string>();
+
+        /// <summary>By ghost with a broken cloak: where it was after the last tick.</summary>
+        private static readonly Dictionary<int, IntVec3> LastCells = new Dictionary<int, IntVec3>();
+
         /// <summary>Ghost and colonist who were touching when the cloak broke.</summary>
         public static readonly HashSet<(int, int)> TouchingAtBreak = new HashSet<(int, int)>();
 
@@ -93,6 +103,9 @@ namespace AethericWonders.Steps
             Drops.Clear();
             Left.Clear();
             BreakTicks.Clear();
+            BreakCells.Clear();
+            Jumps.Clear();
+            LastCells.Clear();
             TouchingAtBreak.Clear();
             FirstTouch.Clear();
             Cells.Clear();
@@ -155,6 +168,15 @@ namespace AethericWonders.Steps
                 {
                     NoteCell(map, ghost, now);
                     int id = ghost.thingIDNumber;
+                    if (LastCells.TryGetValue(id, out IntVec3 last))
+                    {
+                        IntVec3 at = ghost.Position;
+                        if ((Math.Abs(at.x - last.x) > 1 || Math.Abs(at.z - last.z) > 1) && !Jumps.ContainsKey(id))
+                        {
+                            Jumps[id] = $"at tick {now} it went from {last} to {at}";
+                        }
+                        LastCells[id] = at;
+                    }
                     // A touch counts up to and in the tick of the break.
                     if (!ghost.Cloaked && !(BreakTicks.TryGetValue(id, out int broke) && broke == now))
                     {
@@ -222,6 +244,8 @@ namespace AethericWonders.Steps
                 return;
             }
             BreakTicks[__instance.thingIDNumber] = Find.TickManager.TicksGame;
+            BreakCells[__instance.thingIDNumber] = __instance.Position;
+            LastCells[__instance.thingIDNumber] = __instance.Position;
             if (silencing > 0)
             {
                 Silenced.Add(__instance.thingIDNumber);

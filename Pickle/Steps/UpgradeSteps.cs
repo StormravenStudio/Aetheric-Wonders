@@ -25,6 +25,80 @@ namespace AethericWonders.Steps
         private static readonly ConditionalWeakTable<PickleContext, Notes> Noted =
             new ConditionalWeakTable<PickleContext, Notes>();
 
+        /// <summary>A census of an upgrade's materials, taken after every tick from their laying
+        /// out. It may rise only by what is newly inside a drop pod or other skyfaller (something
+        /// from outside), and fall only as the altar gains its step, by the upgrade's cost.</summary>
+        private sealed class Watch
+        {
+            public PickleContext Ctx;
+            public TestState State;
+            public Building_PortalAltar Altar;
+            public Dictionary<ThingDef, int> Cost;
+            public int Step;
+            public int Gained;
+            public readonly Dictionary<ThingDef, int> Last = new Dictionary<ThingDef, int>();
+
+            /// <summary>What was in the air after the last look, by stack.</summary>
+            private Dictionary<int, int> inAir = new Dictionary<int, int>();
+
+            public readonly List<string> Problems = new List<string>();
+
+            public void Look()
+            {
+                int gained = Altar.Upgrade.Step - Step;
+                Step = Altar.Upgrade.Step;
+                Gained += gained;
+                var air = new Dictionary<int, int>();
+                foreach (KeyValuePair<ThingDef, List<Thing>> kind in ColonySteps.Stacks(State, Cost.Keys))
+                {
+                    int count = 0;
+                    int newlyInAir = 0;
+                    foreach (Thing thing in kind.Value)
+                    {
+                        count += thing.stackCount;
+                        if (InAir(thing))
+                        {
+                            air[thing.thingIDNumber] = thing.stackCount;
+                            inAir.TryGetValue(thing.thingIDNumber, out int before);
+                            newlyInAir += Math.Max(0, thing.stackCount - before);
+                        }
+                    }
+                    if (Last.TryGetValue(kind.Key, out int last))
+                    {
+                        // What came from outside, once what the altar took is allowed for.
+                        int came = count - last + (gained > 0 ? Cost[kind.Key] : 0);
+                        if ((came < 0 || came > newlyInAir) && Problems.Count < 10)
+                        {
+                            Problems.Add($"at tick {Find.TickManager.TicksGame} {kind.Key.defName} went from {last} "
+                                + $"to {count} (steps gained: {gained}, newly in a drop pod: {newlyInAir})");
+                        }
+                    }
+                    Last[kind.Key] = count;
+                }
+                inAir = air;
+            }
+
+            private static bool InAir(Thing thing)
+            {
+                for (IThingHolder holder = thing.ParentHolder; holder != null; holder = holder.ParentHolder)
+                {
+                    if (holder is Skyfaller || holder is ActiveTransporter)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        private static Watch watch;
+
+        [AfterScenario]
+        public void StopWatching(PickleContext ctx) => watch = null;
+
+        /// <summary>Called after every tick of the tests.</summary>
+        internal static void AfterTick() => watch?.Look();
+
         private static Building_PortalAltar Altar(PickleContext ctx) => TestState.Of(ctx).Altar(ctx);
 
         private static ThingDef Stone => DefDatabase<ThingDef>.GetNamed("BlocksGranite");
@@ -65,6 +139,30 @@ namespace AethericWonders.Steps
                     }
                     state.PlacedDefs.Add(material.Key);
                 }
+                watch = new Watch
+                {
+                    Ctx = ctx,
+                    State = state,
+                    Altar = altar,
+                    Cost = materials.ToDictionary(p => p.Key, p => p.Value),
+                    Step = altar.Upgrade.Step
+                };
+                watch.Look();
+                ctx.Require(materials.All(p => watch.Last[p.Key] == Noted.GetValue(ctx, _ => new Notes()).Before[p.Key]
+                    + p.Value), "not all the materials laid out are there to be counted");
+            });
+        }
+
+        [Then("the altar has used up exactly that upgrade's materials, and none of those laid out were lost or duplicated")]
+        public Task UsedExactly(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(watch != null && watch.Ctx == ctx, "no materials were laid out");
+                watch.Look();
+                ctx.Assert(watch.Gained == 1, $"the altar gained {watch.Gained} steps");
+                ctx.Assert(watch.Problems.Count == 0, string.Join("; ", watch.Problems));
+                ctx.Assert(watch.Altar.Upgrade.Held.Count == 0, "the altar still holds materials");
             });
         }
 

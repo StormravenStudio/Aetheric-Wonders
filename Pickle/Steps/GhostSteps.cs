@@ -878,6 +878,9 @@ namespace AethericWonders.Steps
 
         private static Command_Action CloakButton(Pawn pawn)
         {
+            // The button keeps its search for some frames, and a step may just have changed mages,
+            // mana or drafting.
+            (pawn as Pawn_GhostThief)?.Comp.ForgetSearch();
             string label = "AW_BreakCloak".Translate();
             return pawn.GetGizmos().OfType<Command_Action>().FirstOrDefault(c => c.defaultLabel == label);
         }
