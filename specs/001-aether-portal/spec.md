@@ -117,7 +117,7 @@ The customer tried the first test version (verdict: changes).
 
 ### Session 2026-12-30 (second playtest, changes C9 to C12)
 
-Asked for by the customer, agreed by the owner for this version. In her colony, with all goods indoors, the ghosts could steal nothing: closed doors stopped them. These answers replace "from a distance" for breaking a cloak, and a ghost finding another way or waiting when it is cut off, which now holds only once its cloak is broken.
+Asked for by the customer, agreed by the owner for this version. In a colony with all its goods indoors, the ghosts could steal nothing: closed doors stopped them. These answers replace "from a distance" for breaking a cloak, and a ghost finding another way or waiting when it is cut off, which now holds only once its cloak is broken.
 
 - Q: What stops a ghost (change C9)? → A: While cloaked, nothing solid: it glides straight through walls and doors, to the goods and back to the altar. Once its cloak is broken it walks, walls stop it, and every door opens for it, aether doors included.
 - Q: What do the base mod's aether walls and doors do? → A: They break the cloak of a ghost that goes through them. It comes out on the side it was heading for, and from then on it has to walk.
@@ -132,6 +132,9 @@ Asked for by the customer, agreed by the owner for this version. In her colony, 
 - Q: What is the default range, and what if one item is worth more? → A (dev side): 300 to 700 silver, so the average stays at the 500 it was. A ghost always takes at least one item.
 - Q: Can several ghosts take from one stack? → A (dev side): Yes, when it holds enough for all of them. Otherwise, in a colony with everything in a few huge stacks, most of the ghosts would only stand and wait.
 - Q: How often do visitors come (change C12)? → A: More ghosts, fewer elementals. Without upgrades, ghosts average about 20% a day over a three-day trip and elementals about 5%. The chance still rises the longer the portal is open, and each upgrade lowers it by the same share as before. How strong the elementals are stays the same.
+- Q: What happens to elementals when the portal closes (change C13)? → A: They are tethered to it. When it closes for any reason, those that came through it vanish at both ends and leave nothing behind, so closing the portal is a sure way out for a small colony. This replaces "those already here stay and fight". The alert when they arrive says so.
+- Q: Which ones exactly? → A (dev side): the living ones our encounter brought during this trip, downed ones too. Elementals that somebody summoned, or that came any other way, stay. The bodies of dead ones stay. Something an elemental carries is dropped first. Elementals that came before the update aren't known to be ours, so they stay.
+- Q: Is the player told? → A (dev side): Yes, the message about the closed portal says that they vanished with it, if there were any.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -250,9 +253,12 @@ While a portal is open, hostile elementals may come through at home or away. The
 2. **Given** colonists on the far side, **When** it happens there, **Then** they appear at the portal back instead, with the same alert.
 3. **Given** two portals alike except for how long they have been open, **When** the odds are compared, **Then** the older one's are higher.
 4. **Given** a richer, stronger colony, **When** the encounter happens, **Then** it is stronger than for a new colony, and a new colony gets one it can reasonably beat.
-5. **Given** the portal closes, **When** time passes, **Then** no more come through, and those already here stay and fight.
+5. **Given** elementals that came through at either end, **When** the portal closes, because its time is up, the player closes it or the altar is lost, **Then** they vanish at once and leave nothing behind, the player is told, and no more come through.
 6. **Given** elementals are switched off in the options, **When** a portal is open, **Then** they never come through.
 7. **Given** Combat Extended is active, **When** the encounter happens, **Then** elementals can hurt and be hurt, and no errors appear.
+8. **Given** an elemental that didn't come through the portal, **When** the portal closes, **Then** it stays.
+9. **Given** elementals that came through, **When** the game is saved and loaded and the portal then closes, **Then** they vanish all the same.
+10. **Given** the elemental encounter happens, **When** the player reads the alert, **Then** it says that they are tethered to the portal and vanish when it closes.
 
 ---
 
@@ -402,7 +408,8 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 - **FR-018**: Encounters MUST share one base that decides when one can happen, how likely it is, at which end, its alert, the player's choices if it has any, and whether it is switched on.
 - **FR-019**: Adding an encounter to that base MUST NOT need changes to the portal.
-- **FR-020**: Elementals MUST be hostile, able to appear at either end, likelier the longer the portal has been open, and scaled to the colony's strength.
+- **FR-020**: Elementals MUST be hostile, able to appear at either end, likelier the longer the portal has been open, and scaled to the colony's strength. They MUST NOT vanish while the portal is open.
+- **FR-041**: When the portal closes for any reason, every living elemental its encounters brought MUST vanish, at both ends, and leave nothing behind. Whether an encounter's creatures are tethered in this way MUST be a setting in its XML. No other creature may vanish.
 - **FR-021**: Ghost thieves MUST steal only the listed materials, never attack, move fast with empty hands and slower with loot, and leave through the portal.
 - **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken. The order to a mage MUST be a button on the cloaked ghost, which sends the nearest mage who can, and a line in the ghost's right-click menu for the selected mage. Both MUST say why when it can't be done. The mage MUST have to stand next to the ghost, which can't be touched while it is inside something solid, and the cloak then breaks at once. An order given MUST last until the cloak is broken, the ghost is gone, the mage's mana no longer suffices or the player ends it.
 - **FR-037**: A cloaked ghost MUST move in a straight line through anything solid, without damaging or opening it. The base mod's aether walls and doors MUST break its cloak as it goes through and let it out on the side it was heading for. The list of what breaks a cloak in this way MUST be in XML, by name, so that a rename in the base mod is no error.

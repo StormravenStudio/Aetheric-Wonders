@@ -280,6 +280,23 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 - [x] T096 [US5] [US6] `averageDaysByAge` of both encounters as in research R13, "How often" (`Encounter_Elementals.xml`, `Encounter_GhostThieves.xml`), with a test for the shipped odds. Lead: run the C12 and FR-036 scenarios
   - Built, not run (2026-12-30)
 
+**First runs** (2026-12-30, all DLCs, build of f9ec61b): `@phase13` 75 of 76, us6 100 of 101 (1 on hold), `@looks` 47 of 48, us8 39 of 39, us7 21 of 22, us5 10 of 10 (1 on hold), loads-cleanly 8 of 8. The rest of us1 to us4 has not been run on this build. What failed:
+
+- US6-23 with a grenade: a test bug, fixed in 314e658, passes since.
+- US6-5 with the necrotic grenade: a single "Can't find exit from map" error, not repeated in a rerun.
+- US7-1, every time: 20 more magicyte than before. The upgrade used up exactly its materials. A "New Year's Ship" arrived during the test (its letter shows in the screenshot). It isn't ours, and most likely its gifts are the extra ones (not proven; which mod it is from isn't known yet). It seems to go by the real date, so the tests must hold it off or not count it.
+- Look, the right-click menu: the scenario before it leaves the ghost selected, so its button is worked out while the next test save replaces the map. A test artifact.
+
+**Part E: tethered elementals (C13)**
+
+- [ ] T097 [US5] QA Analyst: tests for US5-5 (rewritten) and US5-8 to US5-10, and for the review findings in T099. Hold off the "New Year's Ship" or leave it out of the count in US7-1, and clear the selection between tests
+- [ ] T098 [US5] `tethered` in `HostilePawnsProperties` and `Encounter_Elementals.xml`, the list on `PortalTrip`, removing them in `PortalClosing`, the alert's text and the line in the closing message
+
+**Part F: fixes from the first review**
+
+- [ ] T099 [US6] (a) Every broken cloak resets the pather, so that a ghost never jumps back to an old cell. (b) A diagonal step between two solid cells counts as going through them. (c) A ghost whose cloak breaks, or that drops its loot, in an undiscovered place comes out in a discovered one. (d) No touching a ghost in a closed door or across a sealed corner. (e) An order saved during the old cast loads without errors. (f) Every piece of a dropped load is free to use. (g) The button's search and the glide's move speed are not worked out every frame or tick
+- [ ] T100 Developer: steps for T097. Lead: run them, us5, us6 and us7
+
 **Then**
 
 - [ ] T093 Developer: `CHANGELOG.md` under Unreleased. Lead: progress update in `docs/updates/`. Say in player words that rock doesn't stop a cloaked ghost either, that there is no cast any more, and that aether walls are the defence

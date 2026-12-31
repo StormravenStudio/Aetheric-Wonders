@@ -204,4 +204,5 @@ _Each applies from the step that delivers it (section 5.9)._
 - **Places only the portal can reach** (customer, 2026-12-22).
 - **The Aetheric plane:** the customer says the base mod's author is looking at adding one. If they do, the portal could lead there (customer, 2026-12-22).
 - **Magical traps** that break a ghost's cloak (customer, 2026-12-22).
+- **Loot from elementals:** an elemental killed in a fight drops something worth it; one that vanished with the portal drops nothing. What they drop is still to be settled (customer, planned for later by the owner, 2026-12-30).
 - **More encounters:** the customer will suggest others over time. Each is added to the series in section 5.9.

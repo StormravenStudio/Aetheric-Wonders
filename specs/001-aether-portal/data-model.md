@@ -44,6 +44,7 @@ At most one is open in the whole game.
 | `warned` | yes | One warning per trip, at half a day left. A trip shorter than a day warns at half its time |
 | `lastEncounterTick` | yes | No new encounter within an hour of it |
 | `surprise` | yes, as the picture's name | Picked once, when the trip begins (FR-031). Empty for the black hole. A name that is no longer in the list also shows the black hole, without an error |
+| `tethered` | yes, as references | The creatures that vanish when the trip ends (FR-041). An encounter adds them as they arrive. Empty in an older save |
 | `closing` | no | Guards against closing twice |
 
 **Lifecycle:** none → opening (map being made) → open → closed.
@@ -51,10 +52,10 @@ At most one is open in the whole game.
 - **Opening:** pick the tile, make the world object and map, place the portal back, take the charge, send the letter. If any part fails, undo it all and keep the charge.
 - **Closing**, always through one method, whatever the cause (time, player, altar lost, a map lost):
   1. Stop group and haul jobs at both ends.
-  2. Tell the encounters, so that ghosts drop their loot and fade.
+  2. Tell the encounters, so that ghosts drop their loot and fade, and remove the living tethered creatures at both ends. What they carry is dropped first.
   3. Remove the portal back.
   4. Tell the destination, which starts its camp countdown.
-  5. Tell the player who is stranded.
+  5. Tell the player who is stranded, and whether creatures vanished with the portal.
 - **Order matters:** nobody is moved during closing. Everyone stays on the map they are on.
 
 **Surprises** (FR-031) are set on the altar's Def, in `AltarLayersExtension`: `surpriseChance` (0.1) and a list `surprises`, each with a `name`, a `graphic` and a `weight`. When a trip begins, `surpriseChance` decides whether there is one, then the weights decide which. A weight of 0 never comes up by chance, for a picture that isn't finished; if every weight is 0 there is never a surprise. The graphic has the altar's own size, see-through outside the ring, and is drawn just above the black hole.

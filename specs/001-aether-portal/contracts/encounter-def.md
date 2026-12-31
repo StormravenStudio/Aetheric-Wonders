@@ -26,7 +26,7 @@ An encounter is one `AethericWonders.EncounterDef` in `Defs/Encounters/`. Adding
 
 | Class | For | Settings |
 |---|---|---|
-| `EncounterWorker_HostilePawns` | Creatures that come through and attack | `faction`, `options` (pawn kind, cost, weight), `minPoints`, `maxPoints`, `pointsFactor` |
+| `EncounterWorker_HostilePawns` | Creatures that come through and attack | `faction`, `options` (pawn kind, cost, weight), `minPoints`, `maxPoints`, `pointsFactor`, `tethered` (they vanish when the portal closes; off by default, on for the elementals) |
 | `EncounterWorker_GhostThieves` | Ghost thieves | `pawnKind`, `countByWealth` (a list of steps, each with `wealth` and `count`: from that home colony wealth on, so many ghosts at once, unless the options say otherwise) |
 
 What a ghost takes and how tough it is belong to the ghost, not to the encounter: `resilience`, `loadedSpeedFactor`, `lootValue` (the default range for the options), `emptyHandedTicks`, `breakCloakMana`, `cloakBreakers` (names of buildings that break the cloak of a ghost going through them), `steals` (Defs, categories, `anyOre`) and `neverSteals` are in `CompProperties_GhostThief`, on its race Def.
@@ -60,7 +60,7 @@ A new worker extends `EncounterWorker`:
   <upgradeFactors><li>1</li><li>0.7</li><li>0.45</li><li>0.25</li></upgradeFactors>
   <ends>Both</ends>
   <letterLabel>Elementals</letterLabel>
-  <letterText>Something has come through the aether portal.</letterText>
+  <letterText>Something has come through the aether portal. It is tethered to the portal and will vanish when the portal closes.</letterText>
   <letterDef>ThreatBig</letterDef>
   <workerProperties Class="AethericWonders.HostilePawnsProperties">
     <faction>TM_ElementalFaction</faction>
