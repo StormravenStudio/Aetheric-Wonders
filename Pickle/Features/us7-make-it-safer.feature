@@ -81,6 +81,23 @@ Feature: US7 - Make it safer
     And the encounter clock uses upgrade step 1
     And no errors were logged
 
+  # --- C12 (task T096): how often visitors come with the shipped odds and no upgrades ------------
+  # The simulated trips call EncounterScheduler.Roll hour by hour. The silver gives ghosts
+  # something to steal.
+
+  @phase13 @c12
+  Scenario Outline: C12 - without upgrades <encounter> come at the agreed odds, more often the longer the portal is open
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    Then the "<encounter>" encounter over 20000 simulated three-day trips of hourly rolls starts on <day low> to <day high> percent of days, rising from day to day, and in <trip low> to <trip high> percent of trips
+    And no errors were logged
+
+    Examples:
+      | encounter     | day low | day high | trip low | trip high |
+      | ghost thieves | 18      | 22       | 45       | 53        |
+      | elementals    | 4       | 6        | 12       | 17        |
+
   # --- FR-036 (change C7, task T079): the odds on the open altar's card -------------------------
   # "The card" is what the game shows for the selected altar. A figure is for at least one start in
   # the next 24 hours, or before closing if sooner. The simulated days call EncounterScheduler.Roll

@@ -157,14 +157,18 @@ The altar closes the trip when it leaves the map for any reason. The game compon
 
 ## R13. Ghosts through walls, and tag (changes C9 to C11, 2026-12-30)
 
-What is said here about the game's own code is from general knowledge of it and was not looked up for this version. T081 checks it before anything is built on it.
+**T081, measured in the running game (2026-12-30, probe since removed):**
 
-**T081 so far (2026-12-30):** building the probe confirmed that `LordJob.CanOpenAnyDoor(Pawn)` exists in 1.7 and can be overridden. Nothing has been checked in the running game yet.
+- **Setting `Position` cell by cell** through a wall, a closed door and rock works. The ghost is left alone, also when it stays inside for 2,500 ticks, and nothing is logged. A closed door stays closed. The drawing smooths the way by itself (at most 0.11 cells a frame, never backwards), so no drawn position of our own is needed.
+- **Saving with a ghost inside a wall or rock destroys that wall or rock.** After loading, the ghost was in its cell and the wall and the rock were gone, with nothing logged. A door survived, but stood open. The likely cause, not looked up: on loading, the game doesn't put a building nobody can stand in on top of a pawn. See "Saving" below.
+- **Doors:** `PawnKindDef.canOpenAnyDoor = true` opens every door tried (the game's door and autodoor among them, and the base mod's six aether doors), forbidden ones too. A lord with `CanOpenAnyDoor` does the same. `canOpenDoors` and `canOpenFactionlessDoors` are not enough.
+- **Aether walls and doors:** all nine names exist, and each is the building found in its cell.
 
-**Gliding.** The game's pathfinder has no movement through walls to switch on. So a cloaked ghost doesn't use it: a toil of ours keeps the pather stopped and moves the ghost along the straight line to its goal, one cell at a time, setting its `Position` each time as many ticks have passed as its own move speed needs for that step (straight or diagonal). The game's drawing smooths the way between cells by itself; if that looks jerky, the ghost overrides its own drawn position.
+**Saving.** A ghost inside something solid must never be written to the save at that cell. While the ghost itself is being saved, and only then, the position written is the nearest free cell, and its real cell goes into the component. Nothing about the ghost in the running game changes: the field is swapped and put back, not `Position` set. After loading, once the map is complete and before the ghost's first tick, it is put back in its real cell if it is still cloaked and that cell is inside the map; otherwise it stays where it is. A closed door counts as solid here, so that it doesn't come back open.
 
+**Gliding.** The game's pathfinder has no movement through walls to switch on. So a cloaked ghost doesn't use it: a toil of ours keeps the pather stopped and moves the ghost along the straight line to its goal, one cell at a time, setting its `Position` each time as many ticks have passed as its own move speed needs for that step (straight or diagonal).
 - Gliding to a stack ends on the stack's cell, or beside it if that cell is solid. Gliding to the altar ends at the first cell that touches it.
-- The line is worked out from where the glide starts. After loading, it starts again from where the ghost is, so nothing about the glide is saved.
+- The line is worked out from where the glide starts. After loading, it starts again from where the ghost is, so nothing about the glide is saved but the cell (see "Saving").
 - The ghost faces the way it goes.
 
 **Alternatives considered:** a Harmony patch on the pathfinder (principle III: patch last, and it would touch every pawn). The game's flying pawns (they still go around walls). Teleporting (nothing to chase, so no tag).
@@ -173,13 +177,22 @@ What is said here about the game's own code is from general knowledge of it and 
 
 **A cloak broken inside something solid** by a grenade or suppressor: the ghost's own next tick puts it on the nearest free cell before anything else happens. It is not done inside `BreakCloak`, because the explosion that calls it may still be going through the things around it.
 
-**Walking.** When the cloak breaks, the running job ends, and the next one uses the game's normal movement. To open every door, the ghosts need the game's own say-so for that. In order of preference: a field on the pawn kind that lets it open any door, if 1.7 has one; else a lord whose `LordJob.CanOpenAnyDoor` says yes. No patch on doors.
+**Walking.** When the cloak breaks, the running job ends, and the next one uses the game's normal movement. Every door opens for it through `canOpenAnyDoor` on its pawn kind, in XML. It counts while cloaked too, but then the ghost doesn't use the pather, so no door opens. No patch on doors.
 
 **Tag.** The mage's job has one toil: go to the ghost with `PathEndMode.Touch`, and check every tick whether they are touching. Touching means that the ghost's cell is walkable and `CanReachImmediate` with `Touch` holds, which already rules out corners between walls. Then pay the mana and break the cloak, all in that tick. When there is no way, the mage stands and tries again twice a second. The game ends a job when a path fails, so the job overrides `Notify_PatherFailed` to wait instead. A ghost in a sealed room can be ordered against only if the mage can get there, as before; an order already given goes on.
 
 **Loot.** The ghosts' reservations go. Instead, a stack is open to a ghost while its count is higher than the sum of what the other ghosts heading for it will take. A ghost that finds less than expected takes what is there. `AnyOn` still decides whether the encounter can happen.
 
 **Counts.** A curve would give numbers between the steps, so `countByWealth` becomes a list of steps. The settings hold only what the player changed.
+
+**How often (change C12).** Only the curves in the two `EncounterDef`s change. Worked out from the hourly odds, for a three-day trip without upgrades:
+
+| | Day 1 | Day 2 | Day 3 | At least once in the trip |
+|---|---|---|---|---|
+| Ghosts: average days 5.6 at 0, 3.4 at 3, 2 at 10 days open | 17% | 20% | 22 to 23% | about half |
+| Elementals: 25 at 0, 14.5 at 3, 7 at 10 | 4% | 5% | 6% | about 1 in 7 |
+
+The upgrade factors stay.
 
 ## To prove or measure first
 

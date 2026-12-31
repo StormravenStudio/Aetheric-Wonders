@@ -115,7 +115,7 @@ The customer tried the first test version (verdict: changes).
 - Q: How rare are the surprises? → A: One opening in ten is right. No change.
 - Q: Does the altar show how likely visitors are (change C7)? → A: Yes. While the portal is open, the altar's card gives each encounter's chance in the next day as a percentage, or until the portal closes if that is sooner. It follows the portal's age and the upgrade step, so a finished upgrade shows at once. Percentages rather than words, and on the altar only (dev side, for the customer to judge in the playtest). The odds themselves don't change.
 
-### Session 2026-12-30 (second playtest, changes C9 to C11)
+### Session 2026-12-30 (second playtest, changes C9 to C12)
 
 Asked for by the customer, agreed by the owner for this version. In her colony, with all goods indoors, the ghosts could steal nothing: closed doors stopped them. These answers replace "from a distance" for breaking a cloak, and a ghost finding another way or waiting when it is cut off, which now holds only once its cloak is broken.
 
@@ -131,6 +131,7 @@ Asked for by the customer, agreed by the owner for this version. In her colony, 
 - Q: How much does one ghost take? → A: Each ghost picks a value at random within a range set in the mod options, and takes whole items from one stack up to that value, or the whole stack if it is worth less. It never waits or searches for an exact sum. The size of the stack doesn't matter, only the value.
 - Q: What is the default range, and what if one item is worth more? → A (dev side): 300 to 700 silver, so the average stays at the 500 it was. A ghost always takes at least one item.
 - Q: Can several ghosts take from one stack? → A (dev side): Yes, when it holds enough for all of them. Otherwise, in a colony with everything in a few huge stacks, most of the ghosts would only stand and wait.
+- Q: How often do visitors come (change C12)? → A: More ghosts, fewer elementals. Without upgrades, ghosts average about 20% a day over a three-day trip and elementals about 5%. The chance still rises the longer the portal is open, and each upgrade lowers it by the same share as before. How strong the elementals are stays the same.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -288,7 +289,7 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 21. **Given** goods in a room of the base mod's aether walls and doors, of any of their kinds, **When** a cloaked ghost goes in, **Then** its cloak breaks, for good, and it comes out on the inside, the side it was heading for.
 22. **Given** a ghost whose cloak is broken, **When** it goes for goods or the altar, **Then** walls stop it, and every door on its way opens for it, aether doors too.
 23. **Given** a cloaked ghost inside a wall, **When** a grenade or a suppressor breaks its cloak, **Then** it stands at the nearest free spot, never in the wall, and walks on from there with what it carries.
-24. **Given** a cloaked ghost inside a wall, **When** the game is saved and loaded, **Then** it is still there, cloaked, with its loot, and glides on.
+24. **Given** a cloaked ghost inside a wall, **When** the game is saved and loaded, **Then** it is still there, cloaked, with its loot, and glides on, and the wall is still there too.
 25. **Given** a mage ordered to break the cloak of a moving ghost, **When** they come to stand next to it, **Then** the cloak breaks at once. **When** the ghost is inside a wall or out of reach, **Then** the mage follows and waits, and doesn't give up the order.
 26. **Given** default options, **When** the encounter happens at a colony wealth just below and at each step, **Then** 2, 3, 5, 6 and 8 ghosts come, as in the table (Clarifications, 2026-12-30).
 27. **Given** default options and a very large stack, **When** a ghost takes from it, **Then** it takes whole items worth at most 700 silver and at least 300 less one item, and the rest stays. **Given** a stack worth less than the ghost's own value, **Then** it takes the whole stack and leaves.

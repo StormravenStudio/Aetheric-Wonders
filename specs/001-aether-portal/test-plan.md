@@ -11,11 +11,11 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | `us4-charging.feature` | US4 | 3 to 6 | 32 |
 | `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
 | `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8; `@phase13` 13 | 43 before phase 13, plus its new rows |
-| `us7-make-it-safer.feature` | US7 | 3 to 9; FR-036 12 | 20 |
+| `us7-make-it-safer.feature` | US7 | 3 to 9; FR-036 12; `@c12` 13 | 22 |
 | `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
 | `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 44 |
 
-298 passed and 2 were skipped before phase 13 (tasks.md, run of 2026-12-28). Phase 13 adds scenarios to loads-cleanly, us6, us8 and looks: run them with `-Filter @phase13`, or one part with `@c9`, `@c10`, `@c11`.
+298 passed and 2 were skipped before phase 13 (tasks.md, run of 2026-12-28). Phase 13 adds scenarios to loads-cleanly, us6, us7, us8 and looks: run them with `-Filter @phase13`, or one part with `@c9`, `@c10`, `@c11`, `@c12`.
 
 ## Running
 
@@ -97,7 +97,8 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | US6-21 | us6: US6-21 (11) | all nine aether walls and doors, an open one, and going outwards |
 | US6-22 | us6: US6-22 (7) | game doors, aether doors, a forbidden one; walls stop it |
 | US6-23 | us6: US6-23 (2) | grenade and suppressor; the ghost is stunned inside the wall so that it can't glide out first |
-| US6-24 | us6: US6-24 | |
+| US6-24 | us6: US6-24 (3) | in a wall, in rock, in a closed door (still there and closed) |
+| C12 (how often, no upgrades) | us7: C12 (2) | simulated trips; rising with age and share of trips included |
 | US6-25 | us6: US6-25 (3) | moving ghost, inside a wall, walled off |
 | US6-26 | us6: US6-26 (10) | the colony's wealth is set by a step |
 | US6-27 | us6: US6-27 (4), FR-040 | |
@@ -526,7 +527,7 @@ Changes to the chance and weights are in memory only, last through a save and re
 | `the open trip's saved surprise is changed to {string}` | Write the name straight into the trip's `surprise`, without checking it |
 | `the open portal is changed to the surprise {string}` | Through the same code as the debug action, whatever the weight |
 
-### Phase 13 (changes C9 to C11)
+### Phase 13 (changes C9 to C12)
 
 "Solid" means a cell a pawn can't stand in (a wall, rock). "Free" means walkable, discovered and not a door. Every rectangle includes both corners. Building steps spawn finished buildings, with default stuff where needed and the player's faction only where the Def can have one (rock can't). The recorder notes each ghost's cell, cloak and door openings after every tick, and is cleared between scenarios.
 
@@ -574,6 +575,10 @@ Changes to the chance and weights are in memory only, last through a save and re
 | `I set the lowest value one ghost takes to {int} silver in the mod options` | Through the window's own widget, as a player drags it |
 | `the lowest value one ghost takes is not above the highest` | |
 | `I scroll the mod options to the ghosts' options` | So that all of them are on screen; does nothing if the window doesn't scroll |
+| `the door at ({int}, {int}) is closed` | There is a door in that cell and it is not open, now (also right after a load, before any tick) |
+| `the {string} encounter over {int} simulated three-day trips of hourly rolls starts on {float} to {float} percent of days, rising from day to day, and in {float} to {float} percent of trips` | For the open trip at upgrade step 0, under a fixed seed, roll `EncounterScheduler.Roll` for each hour 1 to 71 of the portal's age (age = hour / 24), as the odds step in `OddsSteps.cs` does; ask nothing of the card's calculation. Days are hours 1 to 24, 25 to 48 and 49 to 71; count for each day the trips with at least one start in it, whatever happened on earlier days. Check: the mean of the three daily shares is within the first range, each day's share is higher than the day before, and the share of trips with any start is within the second. Ranges include their ends. The failure message gives all four shares. Allow up to 600 seconds |
+
+`nothing built for the test has been damaged or destroyed` must also work after `I save and reload the game`: the loaded things are new objects, so remember each by Def and cell, not by reference, and find it again on the current map.
 
 Also change the existing step `the mod options are saved and read back from disk`: it copies only the older settings back, so it must take over the ghost numbers and the range too.
 

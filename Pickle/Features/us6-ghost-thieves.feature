@@ -665,9 +665,9 @@ Feature: US6 - Ghost thieves
       | a suppressor | a working aether field suppressor is put up beside the ghost "Boo"     |
 
   @phase13 @c9
-  Scenario: US6-24 SC-002 - a cloaked ghost saved inside a wall is still there after loading, and glides on
+  Scenario Outline: US6-24 SC-002 - a cloaked ghost saved inside <solid> is still there after loading, so is the <solid>, and it glides on
     Given there is nothing on the home side that ghosts may steal
-    And a solid block of "Wall" stands from (110, 96) to (114, 104)
+    And a solid block of "<solid>" stands from (110, 96) to (114, 104)
     And 75 "Silver" are stored at (125, 100)
     And I take a census of the colony
     And a ghost thief "Boo" stands at (122, 100)
@@ -679,7 +679,32 @@ Feature: US6 - Ghost thieves
     And the ghost "Boo" is inside something solid
     And the ghost "Boo" still has its cloak
     And the ghost "Boo" carries loot
+    And nothing built for the test has been damaged or destroyed
     And the census shows nothing lost and nothing duplicated
+    When the game runs until the ghost "Boo" has left, at most 6000 ticks
+    Then the home side has no "Silver"
+    And no errors were logged
+
+    Examples:
+      | solid   |
+      | Wall    |
+      | Granite |
+
+  @phase13 @c9
+  Scenario: US6-24 SC-002 - a ghost saved in a closed door leaves the door there and closed after loading
+    Given there is nothing on the home side that ghosts may steal
+    And a solid block of "Wall" stands from (112, 96) to (112, 104)
+    And a "Door" is set in the wall at (112, 100)
+    And 75 "Silver" are stored at (125, 100)
+    And a ghost thief "Boo" stands at (122, 100)
+    When the game runs until the ghost "Boo" carries loot, at most 3000 ticks
+    And the game runs until the ghost "Boo" is on the cell (112, 100), at most 3000 ticks
+    And I note where the ghost "Boo" is
+    And I save and reload the game
+    Then the ghost "Boo" is where it was noted
+    And the ghost "Boo" still has its cloak
+    And the door at (112, 100) is closed
+    And nothing built for the test has been damaged or destroyed
     When the game runs until the ghost "Boo" has left, at most 6000 ticks
     Then the home side has no "Silver"
     And no errors were logged

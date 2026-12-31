@@ -156,6 +156,7 @@ All in the altar's Def, the ghost's Def or the `EncounterDef`s. First guesses:
 | Upgrade 3 | 250 stone blocks, 400 unrefined magicyte, 15 mana crystals |
 | Upgrade work, steps 1 to 3 | 4,000, 6,000, 8,000 |
 | Upgrade factor on odds, steps 0 to 3 | elementals 1, 0.7, 0.45, 0.25; ghosts 1, 0.6, 0.3, 0.05 |
+| Average days between visits without upgrades, at 0, 3 and 10 days open | ghosts 5.6, 3.4, 2 (about 20% a day over a trip); elementals 25, 14.5, 7 (about 5%) |
 | Ghosts at once, by colony wealth | below 50,000: 2; from 50,000: 3; from 150,000: 5; from 300,000: 6; from 500,000: 8 |
 | What one ghost takes | 300 to 700 silver |
 
