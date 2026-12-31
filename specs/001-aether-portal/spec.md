@@ -115,6 +115,23 @@ The customer tried the first test version (verdict: changes).
 - Q: How rare are the surprises? → A: One opening in ten is right. No change.
 - Q: Does the altar show how likely visitors are (change C7)? → A: Yes. While the portal is open, the altar's card gives each encounter's chance in the next day as a percentage, or until the portal closes if that is sooner. It follows the portal's age and the upgrade step, so a finished upgrade shows at once. Percentages rather than words, and on the altar only (dev side, for the customer to judge in the playtest). The odds themselves don't change.
 
+### Session 2026-12-30 (second playtest, changes C9 to C11)
+
+Asked for by the customer, agreed by the owner for this version. In her colony, with all goods indoors, the ghosts could steal nothing: closed doors stopped them. These answers replace "from a distance" for breaking a cloak, and a ghost finding another way or waiting when it is cut off, which now holds only once its cloak is broken.
+
+- Q: What stops a ghost (change C9)? → A: While cloaked, nothing solid: it glides straight through walls and doors, to the goods and back to the altar. Once its cloak is broken it walks, walls stop it, and every door opens for it, aether doors included.
+- Q: What do the base mod's aether walls and doors do? → A: They break the cloak of a ghost that goes through them. It comes out on the side it was heading for, and from then on it has to walk.
+- Q: Which ones count? → A (dev side): the conducting, blocking and filtering kinds, as walls, doors and autodoors. An open aether door counts too. The walls and ordinary doors need only Neolithic research, so an early colony can build them.
+- Q: What about rock, and buildings that aren't walls? → A (dev side): a cloaked ghost glides through those as well. It flies in a straight line.
+- Q: What if the cloak breaks while the ghost is inside something solid? → A (dev side): it comes out at the nearest free spot. With an aether wall or door, that is the first free spot beyond it on the ghost's way.
+- Q: How does a mage break a cloak now (change C10)? → A: By touch, like in a game of tag: the mage goes up to the ghost, and the cloak breaks the moment they stand next to it. This goes for the button and for the right-click line. The mana cost stays.
+- Q: Is there still a cast? → A (dev side): No. The ghost would be out of reach before a one-second cast ended.
+- Q: What if the ghost is in a wall, or somewhere the mage can't get to? → A (dev side): nobody can touch a ghost inside something solid. The mage keeps following and waits as near as they can get, until the ghost can be touched, leaves, or the player gives another order.
+- Q: How many ghosts come (change C11)? → A: By colony wealth: 2 below 50,000, 3 from 50,000, 5 from 150,000, 6 from 300,000 and 8 from 500,000. Each of these five numbers can be changed in the mod options.
+- Q: How much does one ghost take? → A: Each ghost picks a value at random within a range set in the mod options, and takes whole items from one stack up to that value, or the whole stack if it is worth less. It never waits or searches for an exact sum. The size of the stack doesn't matter, only the value.
+- Q: What is the default range, and what if one item is worth more? → A (dev side): 300 to 700 silver, so the average stays at the 500 it was. A ghost always takes at least one item.
+- Q: Can several ghosts take from one stack? → A (dev side): Yes, when it holds enough for all of them. Otherwise, in a colony with everything in a few huge stacks, most of the ghosts would only stand and wait.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Step through and come home (Priority: P1)
@@ -253,7 +270,7 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 3. **Given** a ghost with empty hands, **When** it picks something up, **Then** it turns back to the portal and is clearly slower than before.
 4. **Given** a cloaked ghost, **When** it is attacked in any way, **Then** it takes no damage.
 5. **Given** a cloaked ghost, **When** one of the base mod's aether silence grenades (either kind) goes off by it, or it enters the area of a working field suppressor, **Then** its cloak breaks for good.
-6. **Given** a cloaked ghost and mages of the colony, **When** the player selects the ghost and presses "Break cloak", **Then** the nearest mage who can do it does so from a distance, at a cost in mana. Mages have no such button themselves.
+6. **Given** a cloaked ghost and mages of the colony, **When** the player selects the ghost and presses "Break cloak", **Then** the nearest mage who can do it walks up to the ghost and breaks its cloak by touch, at a cost in mana, and not from any further away. Mages have no such button themselves.
 7. **Given** an uncloaked ghost, **When** it is attacked, **Then** it takes damage, is much tougher than a person, and looks different: solid blue, not see-through purple.
 8. **Given** an uncloaked ghost with loot, **When** it has taken enough damage, **Then** it drops everything it carries where it stands, still usable.
 9. **Given** any ghost, **When** it is attacked, blocked or cornered, **Then** it never attacks.
@@ -267,6 +284,15 @@ Cloaked ghosts slip in through the portal at home, grab materials and run for it
 17. **Given** a cloaked ghost and a selected mage, **When** the player right-clicks the ghost, **Then** "Break cloak" is in the menu, and choosing it sends that mage, even if another is nearer.
 18. **Given** a cloaked ghost and no mage who can break its cloak, **When** the player selects the ghost, **Then** the button is greyed out and says why. **Given** a selected mage who can't, **Then** the menu line is greyed out and says why.
 19. **Given** a ghost whose cloak is broken, **When** the player selects or right-clicks it, **Then** there is no "Break cloak".
+20. **Given** goods in a room with closed doors or no door at all, **When** a cloaked ghost goes for them, **Then** it glides through the walls or doors, takes its loot and glides back to the altar the same way, and nothing on its way is damaged or opened.
+21. **Given** goods in a room of the base mod's aether walls and doors, of any of their kinds, **When** a cloaked ghost goes in, **Then** its cloak breaks, for good, and it comes out on the inside, the side it was heading for.
+22. **Given** a ghost whose cloak is broken, **When** it goes for goods or the altar, **Then** walls stop it, and every door on its way opens for it, aether doors too.
+23. **Given** a cloaked ghost inside a wall, **When** a grenade or a suppressor breaks its cloak, **Then** it stands at the nearest free spot, never in the wall, and walks on from there with what it carries.
+24. **Given** a cloaked ghost inside a wall, **When** the game is saved and loaded, **Then** it is still there, cloaked, with its loot, and glides on.
+25. **Given** a mage ordered to break the cloak of a moving ghost, **When** they come to stand next to it, **Then** the cloak breaks at once. **When** the ghost is inside a wall or out of reach, **Then** the mage follows and waits, and doesn't give up the order.
+26. **Given** default options, **When** the encounter happens at a colony wealth just below and at each step, **Then** 2, 3, 5, 6 and 8 ghosts come, as in the table (Clarifications, 2026-12-30).
+27. **Given** default options and a very large stack, **When** a ghost takes from it, **Then** it takes whole items worth at most 700 silver and at least 300 less one item, and the rest stays. **Given** a stack worth less than the ghost's own value, **Then** it takes the whole stack and leaves.
+28. **Given** one stack that holds enough for several ghosts, **When** they come, **Then** several go for it at once, and together they take no more than is there.
 
 ---
 
@@ -310,6 +336,10 @@ The player changes the cooldown, how long the portal stays open, and which encou
 8. **Given** pumps that deliver about two and a half times what the altar was balanced for have been measured, **When** the player opens the mod options, **Then** they read that strength and a suggested setting of 40%, and the slider has not moved.
 9. **Given** a suggested setting is shown, **When** the player chooses "Use suggested", **Then** the slider takes that value.
 10. **Given** the slider is not at 100%, **When** pumps are measured, **Then** the strength and the suggestion are the same as at 100%.
+11. **Given** the mod options, **When** the player looks under ghost thieves, **Then** there is one number of ghosts for each of the five wealth steps (2, 3, 5, 6 and 8 by default) and a range for what one ghost takes (300 to 700 silver by default).
+12. **Given** a number of ghosts is changed, **When** ghosts next come at that wealth, **Then** that many come. The other steps keep theirs.
+13. **Given** the range is changed, **When** ghosts next come, **Then** each takes by the new range. Ghosts already here keep the value they picked.
+14. **Given** these options are changed, **When** the game is restarted, **Then** they are kept, and the way back to the defaults resets them too.
 
 ### Edge Cases
 
@@ -322,7 +352,10 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **The arrival spot:** travellers and the portal back never appear in solid rock, deep water or a sealed room, and can always reach the map's edge.
 - **Animals:** those that can't be led can't be sent. Modded animals that belong to the colony can.
 - **Babies and small children** (Biotech): those who can't walk can be carried through in both directions, also while crying or giggling.
-- **A ghost cut off from the portal** by walls or doors: it finds another way or waits. It never attacks and never causes errors.
+- **A ghost cut off from the portal by walls:** a cloaked one glides through. One whose cloak is broken finds another way or waits. It never attacks and never causes errors.
+- **Nothing free beyond an aether wall** (it is backed by rock or more wall): the ghost comes out at the nearest free spot to where it was going, or, failing that, to where it is. It is never left inside something solid.
+- **A cloaked ghost with nothing left to take** waits on a free spot, not inside a wall, so that it can be reached.
+- **Goods in places the player hasn't discovered:** ghosts don't go for them, as before.
 - **A ghost's loot is dropped** when it is uncloaked and killed outright, or its pawn is removed in any other way.
 - **Aether is switched off with ghosts about:** grenades and suppressors stop working, but mages and closing the portal still stop them.
 - **Both encounters at once:** they don't start in the same moment, and neither breaks the other.
@@ -370,7 +403,11 @@ The player changes the cooldown, how long the portal stays open, and which encou
 - **FR-019**: Adding an encounter to that base MUST NOT need changes to the portal.
 - **FR-020**: Elementals MUST be hostile, able to appear at either end, likelier the longer the portal has been open, and scaled to the colony's strength.
 - **FR-021**: Ghost thieves MUST steal only the listed materials, never attack, move fast with empty hands and slower with loot, and leave through the portal.
-- **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken. The order to a mage MUST be a button on the cloaked ghost, which sends the nearest mage who can, and a line in the ghost's right-click menu for the selected mage. Both MUST say why when it can't be done.
+- **FR-022**: Cloaked ghosts MUST take no damage, and colonists and turrets MUST NOT shoot at them unprompted. The cloak MUST be broken by the base mod's aether silence grenades, by its field suppressors, or by a mage, and MUST stay broken. The order to a mage MUST be a button on the cloaked ghost, which sends the nearest mage who can, and a line in the ghost's right-click menu for the selected mage. Both MUST say why when it can't be done. The mage MUST have to stand next to the ghost, which can't be touched while it is inside something solid, and the cloak then breaks at once. An order given MUST last until the cloak is broken, the ghost is gone, the mage's mana no longer suffices or the player ends it.
+- **FR-037**: A cloaked ghost MUST move in a straight line through anything solid, without damaging or opening it. The base mod's aether walls and doors MUST break its cloak as it goes through and let it out on the side it was heading for. The list of what breaks a cloak in this way MUST be in XML, by name, so that a rename in the base mod is no error.
+- **FR-038**: A ghost whose cloak is broken MUST be stopped by walls and let through by every door. It MUST never stand inside something solid.
+- **FR-039**: How many ghosts come MUST follow the wealth of the colony in steps, not in between them. The steps and their default numbers MUST be in XML.
+- **FR-040**: Each ghost MUST pick the value it takes once, when it arrives, from the range in the options, and keep it. It takes whole items from one stack up to that value, at least one, however large the stack. Several ghosts MAY share a stack that holds enough for all of them.
 - **FR-023**: Uncloaked ghosts MUST be very tough and drop their loot after enough damage. If the portal closes first, they MUST drop it and fade away.
 - **FR-024**: A cloaked and an uncloaked ghost MUST be easy to tell apart: see-through purple with the darker body showing inside, against solid blue. Loot MUST be visible, held at the chest of the ghost that carries it. Seen from behind, the solid blue ghost hides it, and it shows faintly through the purple one (the customer's picture, 2026-12-25).
 
@@ -378,7 +415,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 - **FR-025**: The altar MUST have three upgrade steps, each costing more than the last (the first with magicyte and no aether crystals, the later two with crystals), each visible on it, and each making both encounters rarer. At the third, ghosts MUST be really rare but possible.
 - **FR-036**: While the portal is open, the altar's card MUST show, for each encounter, the chance that it comes at least once in the next day, or before the portal closes if that is less than a day away. The figures MUST come from the same odds the encounters are rolled with (the portal's age hour by hour, and the present upgrade step). An encounter that is switched off, or that can't happen at all at that moment, MUST NOT be listed; with none left there is no line. A chance above zero that would round to 0% MUST read as under 1%. The puddle and a closed altar show no odds. Reading the card MUST NOT change what happens in the game.
-- **FR-026**: The mod options MUST cover the cooldown, the time open, the charge from pumps and pipes, and an on/off switch for each encounter. The charge from pumps and pipes is a percentage (100% by default, 10% to 500%) that scales only what the altar takes from pipes, pumps and reservoirs alike; not mages, psycasters or the first opening. The time left and the altar's texts MUST follow it. It works on top of the cooldown option, which scales every way of charging. Its tooltip MUST say to lower it if an update to A RimWorld of Magic makes the altar charge too fast, and to raise it if too slow.
+- **FR-026**: The mod options MUST cover the cooldown, the time open, the charge from pumps and pipes, an on/off switch for each encounter, the number of ghosts for each wealth step (1 to 20), and the lowest and highest value one ghost takes (50 to 5,000 silver). The charge from pumps and pipes is a percentage (100% by default, 10% to 500%) that scales only what the altar takes from pipes, pumps and reservoirs alike; not mages, psycasters or the first opening. The time left and the altar's texts MUST follow it. It works on top of the cooldown option, which scales every way of charging. Its tooltip MUST say to lower it if an update to A RimWorld of Magic makes the altar charge too fast, and to raise it if too slow.
 - **FR-026a**: Beside that slider the options MUST show how strong the player's measured pumps are against what the altar was balanced for, the suggested percentage (kept within the slider's range) and a "Use suggested" button, and MUST never move the slider by itself. It needs a loaded game and about a day of pump running; until then it reads "No pump measured yet". Each pump type is compared with its own baseline, reservoirs are left out, and the measure MUST NOT depend on the slider, and MUST NOT let thin aether or skipped flow steps pass for a weaker pump. If the base mod offers no readout, the suggestion is hidden and the slider still works.
 
 **Compatibility**
@@ -415,7 +452,7 @@ The player changes the cooldown, how long the portal stays open, and which encou
 
 **Decisions we made, accepted by the customer in the scenario review** (2026-12-24)
 
-- **How a mage breaks a cloak:** the player orders it at the ghost, and any colonist with the base mod's magic can do it (who goes: change C5, Clarifications). It is a short cast from a distance, costs some mana, and needs no spell to be learned.
+- **How a mage breaks a cloak:** the player orders it at the ghost, and any colonist with the base mod's magic can do it (who goes: change C5, Clarifications). It costs some mana and needs no spell to be learned. It was a short cast from a distance until change C10; now it is a touch.
 - **Ghosts come only to the home side.** There is nothing to steal on the far side but what travellers carry, and ghosts never take that.
 - **A broken cloak doesn't come back.**
 - **Several can channel at once** for the first opening, and mages and psycasters can mix.

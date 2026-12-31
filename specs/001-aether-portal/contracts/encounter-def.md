@@ -27,9 +27,9 @@ An encounter is one `AethericWonders.EncounterDef` in `Defs/Encounters/`. Adding
 | Class | For | Settings |
 |---|---|---|
 | `EncounterWorker_HostilePawns` | Creatures that come through and attack | `faction`, `options` (pawn kind, cost, weight), `minPoints`, `maxPoints`, `pointsFactor` |
-| `EncounterWorker_GhostThieves` | Ghost thieves | `pawnKind`, `countByWealth` (home colony wealth to ghosts at once) |
+| `EncounterWorker_GhostThieves` | Ghost thieves | `pawnKind`, `countByWealth` (a list of steps, each with `wealth` and `count`: from that home colony wealth on, so many ghosts at once, unless the options say otherwise) |
 
-What a ghost takes and how tough it is belong to the ghost, not to the encounter: `resilience`, `loadedSpeedFactor`, `maxLootValue`, `emptyHandedTicks`, `breakCloakRange`, `breakCloakMana`, `breakCloakWarmupTicks`, `steals` (Defs, categories, `anyOre`) and `neverSteals` are in `CompProperties_GhostThief`, on its race Def.
+What a ghost takes and how tough it is belong to the ghost, not to the encounter: `resilience`, `loadedSpeedFactor`, `lootValue` (the default range for the options), `emptyHandedTicks`, `breakCloakMana`, `cloakBreakers` (names of buildings that break the cloak of a ghost going through them), `steals` (Defs, categories, `anyOre`) and `neverSteals` are in `CompProperties_GhostThief`, on its race Def.
 
 A new worker extends `EncounterWorker`:
 
@@ -38,6 +38,7 @@ A new worker extends `EncounterWorker`:
 | `bool CanHappen(EncounterContext c)` | before each roll that could succeed |
 | `bool TryStart(EncounterContext c, out LookTargets arrived)` | to make it happen. False means nothing happened |
 | `void PortalClosing(PortalTrip trip)` | when the portal closes, before the portal back is removed |
+| `void DoOptions(Listing_Standard listing, AethericWondersSettings settings)` | by the options window, under the encounter's switch while it is on. Draws nothing by default, so the window doesn't need to know any encounter |
 
 `EncounterContext` has the trip, the end (`Home` or `Away`), the map, the arrival cell and the altar's upgrade step.
 

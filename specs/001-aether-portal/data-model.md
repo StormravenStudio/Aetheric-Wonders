@@ -96,16 +96,29 @@ Fields are in [contracts/encounter-def.md](contracts/encounter-def.md). Nothing 
 |---|---|---|
 | `cloaked` | yes | Starts true. Goes false once, for good |
 | `resilience` | yes | 400 to start with. Falls only while uncloaked |
-| `target` | yes | The stack it is heading for. Two ghosts never choose the same one |
+| `target` | yes | The stack it is heading for. Free for another ghost only while the stack holds more than the ghosts already heading for it will take |
+| `lootValue` | yes | Picked once on arrival, within the options' range. A ghost from an older save has none and picks when it first needs it |
 | `altar` | yes | Where it leaves |
-| loot | yes, in the pawn's inventory | One stack, at most `maxLootValue` of it. Drawn floating in front of the ghost |
+| loot | yes, in the pawn's inventory | Part of one stack: whole items worth at most `lootValue`, at least one. Drawn floating in front of the ghost |
 
 **Lifecycle:** arrives → heads for its target → carries loot → leaves through the portal (the loot is gone, the player is told what).
 
+**How it moves** (research R13) follows from `cloaked` alone:
+
+| | Cloaked: glides | Cloak broken: walks |
+|---|---|---|
+| Way | straight line, cell by cell, at its move speed | the game's own pathfinding |
+| Walls, rock, other solid things | goes through | stopped |
+| Doors | goes through, stays closed | opens every one |
+| `cloakBreakers` (aether walls, doors, autodoors) | the cloak breaks, and it comes out on the far side | like any wall or door |
+| Which goods it can choose | all that are discovered | those it can reach |
+
 | Event | Result |
 |---|---|
+| The cloak breaks | it is put on a free cell if it is in something solid, drops the glide and walks on, with the same target if it can reach it |
 | Its target is gone | picks another, or leaves with empty hands |
-| No way to the target or the portal | waits nearby and tries again. Never attacks |
+| Nothing to do while in something solid | glides to the nearest free cell and waits there |
+| No way to the target or the portal (cloak broken) | waits nearby and tries again. Never attacks |
 | `resilience` reaches 0 | drops its loot and fades away |
 | The portal closes | drops its loot and fades away |
 | Removed in any other way | drops its loot first |
@@ -118,6 +131,10 @@ Fields are in [contracts/encounter-def.md](contracts/encounter-def.md). Nothing 
 | Time open | 3 days | 1 to 10 |
 | Charge from pumps and pipes | 100% | 10% to 500%. Multiplies only the aether taken from pipes (pumps and reservoirs) |
 | One switch per `EncounterDef` | on | |
+| Ghosts at once, one number per wealth step | 2, 3, 5, 6, 8 (XML) | 1 to 20. Saved by the step's wealth, and only where it differs from the XML, so new defaults reach players who changed nothing |
+| What one ghost takes | 300 to 700 silver (XML) | lowest and highest, 50 to 5,000. The lowest can't pass the highest |
+
+The ghosts' options are shown under their switch, while it is on.
 
 With a button for going back to the defaults.
 
@@ -139,6 +156,7 @@ All in the altar's Def, the ghost's Def or the `EncounterDef`s. First guesses:
 | Upgrade 3 | 250 stone blocks, 400 unrefined magicyte, 15 mana crystals |
 | Upgrade work, steps 1 to 3 | 4,000, 6,000, 8,000 |
 | Upgrade factor on odds, steps 0 to 3 | elementals 1, 0.7, 0.45, 0.25; ghosts 1, 0.6, 0.3, 0.05 |
-| Ghosts at once | 1 to 3, by colony wealth |
+| Ghosts at once, by colony wealth | below 50,000: 2; from 50,000: 3; from 150,000: 5; from 300,000: 6; from 500,000: 8 |
+| What one ghost takes | 300 to 700 silver |
 
 Upgrade crystals can be any of the five kinds.

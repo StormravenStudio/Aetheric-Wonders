@@ -27,6 +27,7 @@ Input for `/speckit-plan`. Read on 2026-12-23 from A RimWorld of Magic: Aetheric
   2. The ghost samples the aether at its cell. The void grenade empties it, but the necrotic one mostly adds necrotic aether, so density alone would miss it.
 - Check whether the void grenade gives ghosts its "antimagic clarity" effect, which speeds up pawns without magic.
 - **Field suppressors:** `CompAetherFieldSuppressor` has public `IsActive` and `EffectiveRadius`. A ghost can check whether it is inside a working one. There are three versions (`TM_AetherFieldSuppressor`, `_Medieval`, `_Neolithic`). The mage hunters' `TM_MageHunterSuppressorDevice`, also labelled "field suppressor", is a different building.
+- **Aether walls and doors** (added 2026-12-30, change C9; read in the installed version's Defs, not yet tried in the game): `TM_AetherConductingWall`, `TM_AetherBlockingWall`, `TM_AetherFilteringWall`, the doors `TM_AetherConductingDoor`, `TM_AetherBlockingDoor`, `TM_AetherFilteringDoor`, and the same three names ending in `Autodoor`. We rely on the nine names only. If one is renamed, that kind no longer breaks a cloak, and nothing else changes. Walls and ordinary doors need `TM_ArcaneConstruction` (Neolithic); autodoors also need Autodoors and `TM_AetherEngineering`.
 - **Mages:** `TM_Calc.IsMagicUser(pawn)` is public, and a mage's mana can be read and spent through their magic comp.
 
 ## Elementals: suitable ones exist

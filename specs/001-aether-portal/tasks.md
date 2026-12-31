@@ -237,6 +237,46 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 - [x] T080 [US1] The puddle offers no Deconstruct button, since it can't be taken down
   - **Full run before the merge** (2026-12-28, all DLCs, feature by feature): 298 passed, 0 failed, 2 skipped (Combat Extended, on hold): loads-cleanly 7, us1 53, us2 35, us3 20, us4 32, us5 10, us6 43, us7 20, us8 29, looks 44, cover 5
 
+## Phase 13: Second playtest, ghosts (2026-12-30; changes C9 to C11)
+
+**Goal**: Ghosts can steal from a normal, closed colony, a mage has to catch them, and there are more of them in a rich one. Design: research R13. Rules: `data-model.md`, Ghost thief and Mod settings.
+
+**Independent Test**: Force the encounter in a colony with its goods behind closed doors, once behind ordinary walls and once behind aether walls.
+
+**Tests first**
+
+- [ ] T082 [US6] [US8] QA Analyst: tests for US6-20 to US6-28, US8-11 to US8-14 and the new edge cases, tagged `@phase13`, and a `@looks` scenario each for a ghost gliding through a wall, a ghost just uncloaked beside an aether wall, and the options window with the ghosts' options. Correct what the changes contradict: US6-6 and US6-17 ("stayed at least 5 cells away"), and "Edge - a ghost cut off from the portal", which now needs a broken cloak. Check the rest of us6 and us8 against the spec, and update `test-plan.md`
+
+**First: what everything rests on**
+
+- [ ] T081 [US6] Developer builds a throwaway probe, the Lead runs it; findings go in research R13, then the probe is deleted. In the running game: (a) a ghost whose `Position` is set cell by cell through a wall, a closed door and rock, with the pather stopped: is it left alone, without errors, also after saving and loading inside the wall? (b) which way of opening every door exists in 1.7: a pawn kind field, or a lord with `CanOpenAnyDoor`? Does it work for the game's doors and for the base mod's aether doors? (c) the nine names in base-mod-notes.md exist and are what is in the cell
+
+**Part A: through walls and doors (C9)**
+
+- [ ] T083 [US6] The glide, in a new `Main/Encounters/GhostThieves/GhostGlide.cs`, used by the steal and leave jobs in `GhostJobs.cs` while the ghost is cloaked; the normal movement otherwise. A cloaked ghost chooses among all discovered goods, not only those it can reach (`TheftRules.cs`, `JobGiver_GhostThief`). It never waits inside something solid
+- [ ] T084 [US6] `cloakBreakers` in `CompProperties_GhostThief` and `Races_GhostThief.xml`; the glide comes out beyond such a building and the cloak breaks
+- [ ] T085 [US6] When the cloak breaks in any other way inside something solid, the ghost comes out at the nearest free cell in its next tick; the running job ends and it walks on (`Pawn_GhostThief.cs`, `CompGhostThief.cs`)
+- [ ] T086 [US6] Every door opens for a ghost whose cloak is broken, the way T081 found
+- [ ] T087 [US6] Steps for Part A in `Pickle/Steps/GhostSteps.cs`. Lead: run the C9 scenarios and `loads-cleanly.feature`
+
+**Part B: tag (C10)**
+
+- [ ] T088 [US6] Break the cloak by touch in `JobDriver_BreakCloak.cs`: no range, no cast, keeps following and waiting. Remove `breakCloakRange` and `breakCloakWarmupTicks`. Correct `AW_BreakCloakDesc` ("within range and sight") in `Languages/English/Keyed/AW_GhostThieves.xml`
+- [ ] T089 [US6] Steps for Part B. Lead: run the C10 scenarios and all of us6 written before this phase
+
+**Part C: how many, how much (C11)**
+
+- [ ] T090 [US6] `countByWealth` as steps with the new numbers (`EncounterWorker_GhostThieves.cs`, `Encounter_GhostThieves.xml`); `lootValue` as a range, picked once for each ghost and saved; shared stacks instead of reservations (`TheftRules.cs`, `CompGhostThief.cs`, `GhostJobs.cs`)
+- [ ] T091 [US8] The ghosts' options through `EncounterWorker.DoOptions`, saved in `AethericWondersSettings.cs`, reset with the rest. The window scrolls if it no longer fits
+- [ ] T092 [US6] [US8] Steps for Part C, with a stack far above the normal limit for US6-27 and US6-28. Lead: run the C11 scenarios and all of us8
+
+**Then**
+
+- [ ] T093 Developer: `CHANGELOG.md` under Unreleased. Lead: progress update in `docs/updates/`. Say in player words that rock doesn't stop a cloaked ghost either, that there is no cast any more, and that aether walls are the defence
+- [ ] T094 Lead: code and security review, full run, merge, look check, third test version
+
+Order: T082 and T081, then A, B, C. Each part is one Developer call.
+
 ---
 
 ## Dependencies
@@ -263,4 +303,4 @@ Everything → Polish (art starts after T017)
 
 US1 and US2 together are the smallest thing worth trying: a trip there and back, and the walk home. The customer's playtest comes when all eight stories are done, because the approved MVP includes both encounters and the upgrades.
 
-**Total**: 65 tasks. Setup 5, foundation 5, US1 14, US2 5, US3 5, US4 5, US5 5, US6 9, US7 4, US8 2, polish 6.
+**Total at first planning**: 65 tasks. Setup 5, foundation 5, US1 14, US2 5, US3 5, US4 5, US5 5, US6 9, US7 4, US8 2, polish 6. T066 to T094 were added later.
