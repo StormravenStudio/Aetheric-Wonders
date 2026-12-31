@@ -813,11 +813,13 @@ Feature: US6 - Ghost thieves
 
   # --- findings of the first code review (task T099, a to d and f) -------------------------------------------
 
+  # Ana stands on the ghost's way, so that it comes to her: an empty-handed ghost is faster than she is
+  # and would get past her to the goods if she had to chase it.
   @phase13 @t099
   Scenario Outline: T099a - a cloak broken by <means> halfway to the goods, and the ghost walks on without jumping back
     Given there is nothing on the home side that ghosts may steal
     And 75 "Silver" are stored at (145, 100)
-    And a colonist named "Ana" stands at (126, 103)
+    And a colonist named "Ana" stands at (130, 100)
     And "Ana" is a mage with full mana
     And a ghost thief "Boo" stands at (108, 100)
     When the game runs until the ghost "Boo" is on the cell (120, 100), at most 3000 ticks
