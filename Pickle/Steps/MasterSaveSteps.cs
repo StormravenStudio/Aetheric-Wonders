@@ -35,6 +35,8 @@ namespace AethericWonders.Steps
         public async Task UpToDate(PickleContext ctx, string name)
         {
             ctx.Require(name == MasterMap.Name, $"the one master test save is \"{MasterMap.Name}\"");
+            // Before any save is loaded: what is selected would be drawn while the map is replaced.
+            await OnMain(LetGoOfTheMap);
             Env env = await OnMain(() => Locate(ctx));
 
             string reason = RebuildReason(env);
@@ -181,6 +183,7 @@ namespace AethericWonders.Steps
             Game before = await OnMain(() =>
             {
                 Game game = Current.Game;
+                LetGoOfTheMap();
                 GameDataSaveLoader.LoadGame(saveName);
                 return game;
             });

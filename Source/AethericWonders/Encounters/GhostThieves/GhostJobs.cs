@@ -21,8 +21,7 @@ namespace AethericWonders
             {
                 return LeaveOrWait(ghost);
             }
-            if (!TheftRules.StillThere(comp.target, ghost.Map)
-                || !ghost.CanReach(comp.target, PathEndMode.ClosestTouch, Danger.Deadly))
+            if (!TheftRules.StillThere(comp.target, ghost.Map) || !TheftRules.CanGetTo(ghost, comp.target))
             {
                 comp.target = TheftRules.ChooseTarget(ghost);
             }
@@ -49,7 +48,7 @@ namespace AethericWonders
         {
             Building_PortalAltar altar = ghost.Comp.altar;
             if (altar != null && altar.Spawned && altar.Map == ghost.Map && altar.OtherEnd != null
-                && ghost.CanReach(altar, PathEndMode.Touch, Danger.Deadly))
+                && (ghost.Cloaked || ghost.CanReach(altar, PathEndMode.Touch, Danger.Deadly)))
             {
                 return JobMaker.MakeJob(AethericWondersDefOf.AW_GhostLeave, altar);
             }
@@ -67,18 +66,22 @@ namespace AethericWonders
     /// <summary>Goes to the stack and takes as much of it as a ghost takes.</summary>
     public class JobDriver_GhostSteal : JobDriver
     {
-        public override bool TryMakePreToilReservations(bool errorOnFailed) =>
-            pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
+        // No reservation: several ghosts may share a stack (TheftRules.ChooseTarget).
+        public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
-            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.ClosestTouch);
+            // Settled when the job starts or loads: a cloak breaks once, and that ends the job.
+            yield return ((Pawn_GhostThief)pawn).Cloaked
+                ? GhostGlide.ToThing(TargetIndex.A)
+                : Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.ClosestTouch);
             Toil take = ToilMaker.MakeToil("GhostTake");
             take.initAction = () =>
             {
                 Thing thing = job.targetA.Thing;
-                ((Pawn_GhostThief)pawn).TakeLoot(thing, TheftRules.CountToTake(thing));
+                var ghost = (Pawn_GhostThief)pawn;
+                ghost.TakeLoot(thing, TheftRules.CountToTake(thing, ghost.Comp.LootValue));
             };
             take.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return take;
@@ -94,7 +97,9 @@ namespace AethericWonders
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
             this.FailOn(() => ((Building_PortalAltar)job.targetA.Thing).OtherEnd == null);
-            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
+            yield return ((Pawn_GhostThief)pawn).Cloaked
+                ? GhostGlide.ToTouch(TargetIndex.A)
+                : Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
             Toil leave = ToilMaker.MakeToil("GhostLeave");
             leave.initAction = () => ((Pawn_GhostThief)pawn).LeaveThroughPortal();
             leave.defaultCompleteMode = ToilCompleteMode.Instant;
@@ -111,6 +116,8 @@ namespace AethericWonders
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
+            // A cloaked ghost never waits inside something solid or in a door.
+            yield return GhostGlide.Out();
             Toil wait = ToilMaker.MakeToil("GhostWait");
             wait.initAction = () => pawn.pather.StopDead();
             wait.defaultCompleteMode = ToilCompleteMode.Never;

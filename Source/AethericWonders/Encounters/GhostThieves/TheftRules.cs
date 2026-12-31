@@ -39,26 +39,37 @@ namespace AethericWonders
 
         public static bool Allows(ThingDef def) => def != null && Stealable.Contains(def);
 
-        private static CompProperties_GhostThief Properties =>
-            AethericWondersDefOf.AW_GhostThief.race.GetCompProperties<CompProperties_GhostThief>();
-
         /// <summary>Whether anything a ghost would take is on the map, within reach or not.</summary>
         public static bool AnyOn(Map map) => Candidates(map).Any();
 
-        /// <summary>A stack for this ghost to head for, picked at random among those it can reach
-        /// and no other ghost is heading for. Null if there is none. Moves and reserves
-        /// nothing.</summary>
+        /// <summary>Whether this ghost has a way to the thing. A cloaked one glides there through
+        /// anything; one whose cloak is broken walks.</summary>
+        public static bool CanGetTo(Pawn_GhostThief ghost, Thing thing) =>
+            ghost.Cloaked || ghost.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly);
+
+        /// <summary>A stack for this ghost to head for, picked at random among those it can get to
+        /// that hold more than the ghosts already heading for them will take. Null if there is
+        /// none. Moves and reserves nothing.</summary>
         public static Thing ChooseTarget(Pawn_GhostThief ghost)
         {
-            var taken = new HashSet<Thing>(GhostThieves.On(ghost.Map)
-                .Where(g => g != ghost && g.Comp.target != null)
-                .Select(g => g.Comp.target));
-            List<Thing> candidates = Candidates(ghost.Map).Where(t => !taken.Contains(t)).ToList();
+            var claimed = new Dictionary<Thing, int>();
+            foreach (Pawn_GhostThief other in GhostThieves.On(ghost.Map))
+            {
+                Thing target = other.Comp.target;
+                if (other != ghost && target != null && !target.Destroyed)
+                {
+                    claimed.TryGetValue(target, out int sum);
+                    claimed[target] = sum + CountToTake(target, other.Comp.LootValue);
+                }
+            }
+            List<Thing> candidates = Candidates(ghost.Map)
+                .Where(t => !claimed.TryGetValue(t, out int sum) || t.stackCount > sum)
+                .ToList();
             while (candidates.Count > 0)
             {
                 int index = Rand.Range(0, candidates.Count);
                 Thing thing = candidates[index];
-                if (ghost.CanReserve(thing) && ghost.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly))
+                if (CanGetTo(ghost, thing))
                 {
                     return thing;
                 }
@@ -72,16 +83,16 @@ namespace AethericWonders
         public static bool StillThere(Thing thing, Map map) =>
             thing != null && thing.Spawned && thing.Map == map && Allows(thing.def) && !thing.Fogged();
 
-        /// <summary>How much of a stack one ghost takes: no more than the Def's value limit, but
-        /// at least one.</summary>
-        public static int CountToTake(Thing thing)
+        /// <summary>How much of a stack a ghost takes: whole items worth no more than its value,
+        /// but at least one.</summary>
+        public static int CountToTake(Thing thing, int value)
         {
             float each = thing.MarketValue;
             if (each <= 0f)
             {
                 return thing.stackCount;
             }
-            float count = Properties.maxLootValue / each;
+            float count = value / each;
             return count >= thing.stackCount ? thing.stackCount : System.Math.Max(1, (int)count);
         }
 
@@ -90,7 +101,7 @@ namespace AethericWonders
 
         private static HashSet<ThingDef> Build()
         {
-            CompProperties_GhostThief properties = Properties;
+            CompProperties_GhostThief properties = CompGhostThief.Numbers;
             TheftList steals = properties.steals ?? new TheftList();
             TheftExclusions never = properties.neverSteals ?? new TheftExclusions();
             List<ThingCategoryDef> wanted = Categories(steals.categories);

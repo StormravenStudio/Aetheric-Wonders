@@ -47,12 +47,20 @@ namespace AethericWonders.Steps
         public async Task Mage(PickleContext ctx, string name)
         {
             int magicPriority = 0;
+            bool held = false;
             bool isNew = await OnMain(() =>
             {
                 Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
                 if (BaseMod.Bridge.HasMana(pawn))
                 {
                     return false;
+                }
+                // Becoming a mage takes hundreds of ticks. Drafted, they stay on their cell
+                // meanwhile and don't wander off, through a door among other places.
+                if (pawn.Spawned && pawn.drafter != null && !pawn.Downed && !pawn.Drafted)
+                {
+                    pawn.drafter.Drafted = true;
+                    held = true;
                 }
                 // So that they don't start on the altar while being set up.
                 if (pawn.workSettings.EverWork)
@@ -86,6 +94,11 @@ namespace AethericWonders.Steps
                 if (isNew && pawn.workSettings.EverWork)
                 {
                     pawn.workSettings.SetPriority(MagicWork, magicPriority);
+                }
+                // The game is paused between steps, so they can't move before the next one.
+                if (held && pawn.drafter != null)
+                {
+                    pawn.drafter.Drafted = false;
                 }
                 TestPawns.FillNeeds(pawn);
                 Need mana = ManaNeed(ctx, pawn);

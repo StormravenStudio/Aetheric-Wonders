@@ -52,13 +52,25 @@
         <!-- Damage it takes, once uncloaked, before it drops everything. -->
         <resilience>400</resilience>
         <loadedSpeedFactor>0.45</loadedSpeedFactor>
-        <!-- One ghost takes no more of a stack than is worth this, but at least one. -->
-        <maxLootValue>500</maxLootValue>
+        <!-- Each ghost picks a value in silver from this range and takes no more of a stack than is
+             worth it, but at least one. The mod options can change the range. -->
+        <lootValue>300~700</lootValue>
         <emptyHandedTicks>2500</emptyHandedTicks>
-        <!-- A mage's order to break the cloak: how far, what it costs in mana, how long. -->
-        <breakCloakRange>24</breakCloakRange>
+        <!-- What it costs a mage in mana to break the cloak, by touch. -->
         <breakCloakMana>0.15</breakCloakMana>
-        <breakCloakWarmupTicks>60</breakCloakWarmupTicks>
+        <!-- A cloaked ghost goes through anything solid. Going through one of these breaks its
+             cloak: the base mod's aether walls and doors, by name. -->
+        <cloakBreakers>
+          <li>TM_AetherConductingWall</li>
+          <li>TM_AetherBlockingWall</li>
+          <li>TM_AetherFilteringWall</li>
+          <li>TM_AetherConductingDoor</li>
+          <li>TM_AetherBlockingDoor</li>
+          <li>TM_AetherFilteringDoor</li>
+          <li>TM_AetherConductingAutodoor</li>
+          <li>TM_AetherBlockingAutodoor</li>
+          <li>TM_AetherFilteringAutodoor</li>
+        </cloakBreakers>
         <steals>
           <things>
             <li>Gold</li>
@@ -104,6 +116,9 @@
     <!-- Between two jobs the game puts a standing pawn into a wait of its own, which strikes at
          a hostile beside it. -->
     <canMeleeAttack>false</canMeleeAttack>
+    <!-- Every door opens for a ghost that walks, forbidden ones too. A cloaked one glides through
+         them and opens none. -->
+    <canOpenAnyDoor>true</canOpenAnyDoor>
     <lifeStages>
       <li>
         <!-- What is drawn is chosen by the render tree below; the game wants this too. -->

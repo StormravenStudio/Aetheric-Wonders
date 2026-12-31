@@ -8,10 +8,12 @@
     <label>ghost thieves</label>
     <description>Cloaked ghosts may slip in through the portal at home, take materials and carry them off.</description>
     <workerClass>AethericWonders.EncounterWorker_GhostThieves</workerClass>
+    <!-- Days open, then average days between events at that age. A three-day trip without
+         upgrades sees ghosts about half the time: 17% on the first day, up to 23% on the third. -->
     <averageDaysByAge>
       <points>
-        <li>(0, 10)</li>
-        <li>(3, 4)</li>
+        <li>(0, 5.6)</li>
+        <li>(3, 3.4)</li>
         <li>(10, 2)</li>
       </points>
     </averageDaysByAge>
@@ -27,13 +29,13 @@
     <letterDef>NegativeEvent</letterDef>
     <workerProperties Class="AethericWonders.GhostThievesProperties">
       <pawnKind>AW_GhostThief</pawnKind>
+      <!-- From this home colony wealth on, so many at once. The mod options can change the counts. -->
       <countByWealth>
-        <points>
-          <li>(0, 1)</li>
-          <li>(50000, 1)</li>
-          <li>(100000, 2)</li>
-          <li>(200000, 3)</li>
-        </points>
+        <li><wealth>0</wealth><count>2</count></li>
+        <li><wealth>50000</wealth><count>3</count></li>
+        <li><wealth>150000</wealth><count>5</count></li>
+        <li><wealth>300000</wealth><count>6</count></li>
+        <li><wealth>500000</wealth><count>8</count></li>
       </countByWealth>
     </workerProperties>
   </AethericWonders.EncounterDef>

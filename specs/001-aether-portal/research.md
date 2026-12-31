@@ -91,7 +91,7 @@ A full charge is **3,400 units** at the default five days, and scales with the c
 - **Nobody shoots at a cloaked ghost unprompted:** the game's `DutyDef` has a `threatDisabled` switch that all automatic targeting respects. The cloaked duty has it on, the uncloaked duty off. Ordered attacks still work. No code needed.
 - **Silence grenades:** the game calls `Notify_Explosion` on things around an explosion, and `Pawn` lets a subclass override it. The ghost checks the damage type (`TM_AetherSilenceBlast`, by name), its distance against the explosion's radius, and that aether is switched on. This is better than watching the map for explosions (option 1 in the base mod notes), and needs no event from the base mod. Grenade radii are 3.6 and 3.8.
 - **Field suppressors:** checked every 30 ticks, only while a cloaked ghost is on the map, through the bridge (`IsActive`, `EffectiveRadius`).
-- **Mages:** a button on the cloaked ghost, which picks the nearest mage who can, and a line in its right-click menu for the selected mage (change C5; before that, a button on the mages). Either starts a short cast at up to 24 cells, for 0.15 of mana.
+- **Mages:** a button on the cloaked ghost, which picks the nearest mage who can, and a line in its right-click menu for the selected mage (change C5; before that, a button on the mages). Either sends the mage up to the ghost, to break the cloak by touch, for 0.15 of mana (R13; before change C10, a short cast at up to 24 cells).
 - **The void grenade's speed boost** only affects humanlike pawns. Our ghost isn't one.
 - **Toughness:** once uncloaked, damage goes into a pool of our own (**400 points** to start with) instead of injuries. When it is empty, the ghost drops everything and fades away. A pool can't bleed, lose limbs or be downed, it behaves the same with Combat Extended, and the player can read what's left in its inspect text.
 - **Loot** is carried in the pawn's own inventory, so the game saves it. Leaving the map in any way except through the portal drops it first.
@@ -154,6 +154,45 @@ So any "these creatures come through and attack" encounter is one XML file. New 
 A `GameComponent` holds the one open trip and the past far maps. The game creates missing game components when an old save loads, so adding the mod to an existing save works. The altar keeps its own progress, charge, upgrade step and settings.
 
 The altar closes the trip when it leaves the map for any reason. The game component also checks every 250 ticks that the altar and both maps still exist, which covers a colony that is abandoned.
+
+## R13. Ghosts through walls, and tag (changes C9 to C11, 2026-12-30)
+
+**T081, measured in the running game (2026-12-30, probe since removed):**
+
+- **Setting `Position` cell by cell** through a wall, a closed door and rock works. The ghost is left alone, also when it stays inside for 2,500 ticks, and nothing is logged. A closed door stays closed. The drawing smooths the way by itself (at most 0.11 cells a frame, never backwards), so no drawn position of our own is needed.
+- **Saving with a ghost inside a wall or rock destroys that wall or rock.** After loading, the ghost was in its cell and the wall and the rock were gone, with nothing logged. A door survived, but stood open. The likely cause, not looked up: on loading, the game doesn't put a building nobody can stand in on top of a pawn. See "Saving" below.
+- **Doors:** `PawnKindDef.canOpenAnyDoor = true` opens every door tried (the game's door and autodoor among them, and the base mod's six aether doors), forbidden ones too. A lord with `CanOpenAnyDoor` does the same. `canOpenDoors` and `canOpenFactionlessDoors` are not enough.
+- **Aether walls and doors:** all nine names exist, and each is the building found in its cell.
+
+**Saving.** A ghost inside something solid must never be written to the save at that cell. While the ghost itself is being saved, and only then, the position written is the nearest free cell, and its real cell goes into the component. Nothing about the ghost in the running game changes: the field is swapped and put back, not `Position` set. After loading, once the map is complete and before the ghost's first tick, it is put back in its real cell if it is still cloaked and that cell is inside the map; otherwise it stays where it is. A closed door counts as solid here, so that it doesn't come back open.
+
+**Gliding.** The game's pathfinder has no movement through walls to switch on. So a cloaked ghost doesn't use it: a toil of ours keeps the pather stopped and moves the ghost along the straight line to its goal, one cell at a time, setting its `Position` each time as many ticks have passed as its own move speed needs for that step (straight or diagonal).
+- Gliding to a stack ends on the stack's cell, or beside it if that cell is solid. Gliding to the altar ends at the first cell that touches it.
+- The line is worked out from where the glide starts. After loading, it starts again from where the ghost is, so nothing about the glide is saved but the cell (see "Saving").
+- The ghost faces the way it goes.
+
+**Alternatives considered:** a Harmony patch on the pathfinder (principle III: patch last, and it would touch every pawn). The game's flying pawns (they still go around walls). Teleporting (nothing to chase, so no tag).
+
+**Aether walls and doors.** Before each step the glide looks at the building in the next cell. If its Def name is in `cloakBreakers`, the ghost is first put on the first free cell beyond it on its line, and then its cloak breaks. Free means walkable, discovered and not a door. If there is none up to the goal, it is the nearest free cell to the goal, or else to the ghost. This happens in one tick, so an uncloaked ghost never stands in the wall. On a diagonal step the two cells beside it count as well: if both are solid and one of them is a cloak breaker, the ghost has gone through it. Otherwise a room built without its corners would let it in cloaked.
+
+**A cloak broken inside something solid** by a grenade or suppressor: the ghost's own next tick puts it on the nearest free cell before anything else happens. It is not done inside `BreakCloak`, because the explosion that calls it may still be going through the things around it.
+
+**Walking.** When the cloak breaks, the running job ends, and the next one uses the game's normal movement. Every door opens for it through `canOpenAnyDoor` on its pawn kind, in XML. It counts while cloaked too, but then the ghost doesn't use the pather, so no door opens. No patch on doors.
+
+**Tag.** The mage's job has one toil: go to the ghost with `PathEndMode.Touch`, and check every tick whether they are touching. Touching means that the ghost's cell is walkable and `CanReachImmediate` with `Touch` holds, which already rules out corners between walls. A closed door counts as solid here too. Then pay the mana and break the cloak, all in that tick. When there is no way, the mage goes to the nearest cell they can reach and tries again every 15 ticks. The game ends a job when a path fails, so the job overrides `Notify_PatherFailed` to wait instead. A ghost out of reach can be ordered against as well.
+
+**Loot.** The ghosts' reservations go. Instead, a stack is open to a ghost while its count is higher than the sum of what the other ghosts heading for it will take. A ghost that finds less than expected takes what is there. `AnyOn` still decides whether the encounter can happen.
+
+**Counts.** A curve would give numbers between the steps, so `countByWealth` becomes a list of steps. The settings hold only what the player changed.
+
+**How often (change C12).** Only the curves in the two `EncounterDef`s change. Worked out from the hourly odds, for a three-day trip without upgrades:
+
+| | Day 1 | Day 2 | Day 3 | At least once in the trip |
+|---|---|---|---|---|
+| Ghosts: average days 5.6 at 0, 3.4 at 3, 2 at 10 days open | 17% | 20% | 22 to 23% | about half |
+| Elementals: 25 at 0, 14.5 at 3, 7 at 10 | 4% | 5% | 6% | about 1 in 7 |
+
+The upgrade factors stay.
 
 ## To prove or measure first
 
