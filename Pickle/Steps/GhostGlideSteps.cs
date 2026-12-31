@@ -242,10 +242,16 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 Pawn_GhostThief ghost = Present(ctx, name);
-                Building_Door door = ghost.Position.GetDoor(ghost.Map);
-                ctx.Assert(!ghost.Position.Walkable(ghost.Map) || (door != null && !door.Open),
-                    $"the ghost {name} is in the open at {ghost.Position}");
+                RequireInSolid(ctx, ghost, name);
+                Of(ctx).SaidSolid.Add(ghost);
             });
+        }
+
+        private static void RequireInSolid(PickleContext ctx, Pawn_GhostThief ghost, string name)
+        {
+            Building_Door door = ghost.Position.GetDoor(ghost.Map);
+            ctx.Assert(!ghost.Position.Walkable(ghost.Map) || (door != null && !door.Open),
+                $"the ghost {name} is in the open at {ghost.Position}");
         }
 
         [Then(@"the ghost {string} stands inside the walls from \({int}, {int}\) to \({int}, {int}\)")]

@@ -47,6 +47,9 @@ namespace AethericWonders.Steps
             /// <summary>What the building steps placed, by cell.</summary>
             public readonly Dictionary<IntVec3, ThingDef> Built = new Dictionary<IntVec3, ThingDef>();
             public IntVec3? Noted;
+
+            /// <summary>Ghosts the scenario has said are inside something solid.</summary>
+            public readonly HashSet<Pawn_GhostThief> SaidSolid = new HashSet<Pawn_GhostThief>();
         }
 
         private static readonly ConditionalWeakTable<PickleContext, State> States =
@@ -924,7 +927,13 @@ namespace AethericWonders.Steps
         {
             return OnMain(() =>
             {
-                Command_Action button = CloakButton(Present(ctx, name));
+                Pawn_GhostThief ghost = Present(ctx, name);
+                // A ghost stunned inside something solid must still be there when the mage is sent.
+                if (Of(ctx).SaidSolid.Contains(ghost) && ghost.stances.stunner.Stunned)
+                {
+                    RequireInSolid(ctx, ghost, name);
+                }
+                Command_Action button = CloakButton(ghost);
                 ctx.Assert(button != null, $"the ghost {name} has no Break cloak button");
                 ctx.Assert(!button.Disabled, "the button is greyed out: " + button?.disabledReason);
                 button.action();
