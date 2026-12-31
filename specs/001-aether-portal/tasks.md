@@ -296,6 +296,7 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 - [x] T099 [US6] (a) Every broken cloak resets the pather, so that a ghost never jumps back to an old cell. (b) A diagonal step between two solid cells counts as going through them. (c) A ghost whose cloak breaks, or that drops its loot, in an undiscovered place comes out in a discovered one. (d) No touching a ghost in a closed door or across a sealed corner. (e) An order saved during the old cast loads without errors. (f) Every piece of a dropped load is free to use. (g) The button's search and the glide's move speed are not worked out every frame or tick
 - [ ] T100 Developer: steps for T097. Lead: run them, us5, us6 and us7
+  - Steps built and run (2026-12-30). Open: "T099d - a mage beside a ghost in a closed door" failed in 2 of the full us6 runs ("the ghost Boo has lost its cloak") and passed in the other runs; cause not established (2026-12-31). Next step: have the test record the ghost's cell and the door's state during its 600-tick wait, so a failing run shows which it was. Waiting for the owner (flaky twice)
 
 **Then**
 
