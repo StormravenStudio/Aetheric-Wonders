@@ -228,6 +228,9 @@ namespace AethericWonders.Steps
                 Find.Selector.Select(pawn, playSound: false);
             });
             await ctx.WaitFrames(20);
+            // Only now, with the camera in place, is it known where on screen the spot is.
+            await OnMain(() => CloseWindowsInTheWay(spot));
+            await ctx.WaitFrames(20);
             try
             {
                 await OnMain(() =>
@@ -238,6 +241,9 @@ namespace AethericWonders.Steps
                     ctx.Require(ui.x > 0f && ui.y > 0f && ui.x < UI.screenWidth && ui.y < UI.screenHeight,
                         $"the spot is not on screen: {ui}");
                     Window over = Find.WindowStack.GetWindowAt(ClickProbe.GuiSpot);
+                    List<Window> blocking = WindowsInTheWay(ClickProbe.GuiSpot);
+                    ctx.Require(blocking.Count == 0, "the click would be swallowed, nothing to judge by: still in the way "
+                        + string.Join(", ", blocking.Select(w => w.GetType().FullName)));
                     ClickProbe.Note($"{name} selected {Find.Selector.IsSelected(pawn)}, Drafted {pawn.Drafted}, "
                         + $"{what} at {spot}, on screen at {ClickProbe.GuiSpot}, camera size "
                         + $"{Find.CameraDriver.ZoomRootSize}, window over the spot: "
@@ -264,6 +270,27 @@ namespace AethericWonders.Steps
                     clickOwner = ctx;
                     clickFacts = ClickProbe.Remove();
                 });
+            }
+        }
+
+        /// <summary>The windows that would take a click at the spot: those over it and those that
+        /// take all input around them, such as another mod's first-start dialog. The game's
+        /// immediate windows, which are part of its own screen, don't count.</summary>
+        private static List<Window> WindowsInTheWay(Vector2 guiSpot)
+        {
+            return Find.WindowStack.Windows
+                .Where(w => !(w is ImmediateWindow) && (w.absorbInputAroundWindow || w.windowRect.Contains(guiSpot)))
+                .ToList();
+        }
+
+        /// <summary>Closes them without choosing anything in them. A main tab is left open.</summary>
+        private static void CloseWindowsInTheWay(Vector3 spot)
+        {
+            foreach (Window window in WindowsInTheWay(ClickProbe.GuiOf(spot)).Where(w => !(w is MainTabWindow)).ToList())
+            {
+                bool closed = Find.WindowStack.TryRemove(window, false);
+                Log.Message(Prefix + $"window in the way of the click, {window.GetType().FullName}: "
+                    + (closed ? "closed" : "could not be closed"));
             }
         }
 
@@ -352,9 +379,15 @@ namespace AethericWonders.Steps
             private static bool inPass;
             private static bool held;
 
-            public static Vector2 UiSpot => (Vector2)Find.Camera.WorldToScreenPoint(mapSpot) / Prefs.UIScale;
+            public static Vector2 UiSpot => UiOf(mapSpot);
 
-            public static Vector2 GuiSpot => new Vector2(UiSpot.x, UI.screenHeight - UiSpot.y);
+            public static Vector2 GuiSpot => GuiOf(mapSpot);
+
+            /// <summary>Where a spot on the map is in GUI coordinates, from the top left.</summary>
+            public static Vector2 GuiOf(Vector3 spot) => new Vector2(UiOf(spot).x, UI.screenHeight - UiOf(spot).y);
+
+            private static Vector2 UiOf(Vector3 spot) =>
+                (Vector2)Find.Camera.WorldToScreenPoint(spot) / Prefs.UIScale;
 
             public static void Install(Vector3 spot)
             {
