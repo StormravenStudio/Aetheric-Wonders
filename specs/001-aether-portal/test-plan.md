@@ -549,6 +549,9 @@ Changes to the chance and weights are in memory only, last through a save and re
 | `the ghost {string} stands on a free cell within {int} cells of ({int}, {int})` | |
 | `the ghost {string} is gone or stands on a free cell` | |
 | `the game runs until the ghost {string} is on the cell ({int}, {int}), at most {int} ticks` | Stops on the first tick it is there |
+| `the game runs at speed {int} until the ghost {string} is on the cell ({int}, {int}), at most {int} ticks` / `... has lost its cloak, at most {int} ticks` | Really unpaused (1 Normal, 2 Fast, 3 Superfast) with frames drawn; pauses when it happens. Ticks run while paused leave the drawn position behind |
+| `the game runs at speed {int} for {int} ticks` | The same, for that long |
+| `the ghost {string} is drawn within {float} cells of where it is` | Drawn position against the centre of its cell |
 | `the ghost {string} is stunned where it is` | Stunned for 3000 ticks by the game's own stunner; no new job, position kept |
 | `I note where the ghost {string} is` / `the ghost {string} is where it was noted` | Its cell, also after a load |
 | `{string} was next to the ghost {string} when the cloak broke` | Within one cell (diagonal too) at that moment, and the ghost's cell not solid |

@@ -444,8 +444,8 @@ Feature: Aether Portal - look states
     Then I take a screenshot "ghost-break-cloak-menu"
     And I close all dialogs
 
-  # No ticks after the ghost has reached the middle of the wall, so that it stays there. The camera
-  # moves only then, so that the ghost is drawn where it is.
+  # The game really runs, so that the ghost is drawn following its place, and pauses as soon as the
+  # ghost is in the middle of the wall.
   @looks @phase13 @c9
   Scenario: Look - a cloaked ghost gliding through a wall with its loot
     Given a fully charged portal altar stands at (100, 100)
@@ -454,10 +454,11 @@ Feature: Aether Portal - look states
     And a solid block of "Wall" stands from (110, 97) to (112, 103)
     And a ghost thief "Boo" stands at (115, 100)
     And the ghost "Boo" is given 75 "Silver" as loot
-    When the game runs until the ghost "Boo" is on the cell (111, 100), at most 3000 ticks
-    And I move the camera to (111, 100)
+    When I move the camera to (111, 100)
     And I zoom the camera to 8 cells
+    And the game runs at speed 1 until the ghost "Boo" is on the cell (111, 100), at most 3000 ticks
     Then the ghost "Boo" is inside something solid
+    And the ghost "Boo" is drawn within 1.5 cells of where it is
     And I take a screenshot "ghost-gliding-through-wall"
 
   @looks @phase13 @c9
@@ -468,10 +469,12 @@ Feature: Aether Portal - look states
     And a closed room of "TM_AetherBlockingWall" stands from (122, 97) to (128, 103)
     And 75 "Silver" are stored at (125, 100)
     And a ghost thief "Boo" stands at (115, 100)
-    When the game runs until the ghost "Boo" has lost its cloak, at most 3000 ticks
-    And I move the camera to (124, 100)
+    When I move the camera to (124, 100)
     And I zoom the camera to 9 cells
-    Then I take a screenshot "ghost-uncloaked-by-aether-wall"
+    And the game runs at speed 1 until the ghost "Boo" has lost its cloak, at most 3000 ticks
+    And the game runs at speed 1 for 60 ticks
+    Then the ghost "Boo" is drawn within 1.2 cells of where it is
+    And I take a screenshot "ghost-uncloaked-by-aether-wall"
 
   # --- windows, alerts and messages -------------------------------------------------------------------------
 

@@ -461,6 +461,24 @@ Feature: US6 - Ghost thieves
       | Granite |
 
   @phase13 @c9
+  Scenario Outline: US6-20 - a gliding ghost is drawn where it is at speed <speed>
+    Given there is nothing on the home side that ghosts may steal
+    And a solid block of "Wall" stands from (110, 97) to (114, 103)
+    And a ghost thief "Boo" stands at (122, 100)
+    And the ghost "Boo" is given 75 "Silver" as loot
+    When I move the camera to (114, 100)
+    And I zoom the camera to 12 cells
+    And the game runs at speed <speed> until the ghost "Boo" is on the cell (112, 100), at most 3000 ticks
+    Then the ghost "Boo" is inside something solid
+    And the ghost "Boo" is drawn within <cells> cells of where it is
+    And no errors were logged
+
+    Examples:
+      | speed | cells |
+      | 1     | 1.5   |
+      | 3     | 2.5   |
+
+  @phase13 @c9
   Scenario: US6-20 - a closed door doesn't stop a cloaked ghost, and stays closed
     Given there is nothing on the home side that ghosts may steal
     And a closed room of "Wall" stands from (122, 97) to (128, 103)
@@ -645,7 +663,7 @@ Feature: US6 - Ghost thieves
   @phase13 @c9
   Scenario Outline: US6-23 - a cloak broken inside a wall by <means> puts the ghost on the nearest free spot, and it walks on with its loot
     Given there is nothing on the home side that ghosts may steal
-    And a solid block of "Wall" stands from (110, 96) to (114, 104)
+    And a solid block of "Wall" stands from (112, 96) to (112, 104)
     And a ghost thief "Boo" stands at (118, 100)
     And the ghost "Boo" is given 75 "Silver" as loot
     When the game runs until the ghost "Boo" is on the cell (112, 100), at most 3000 ticks
