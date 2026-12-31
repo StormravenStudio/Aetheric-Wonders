@@ -16,7 +16,7 @@ namespace AethericWonders.Steps
     /// <summary>Ghost thieves: what they may steal, placing them, breaking their cloaks, hurting
     /// them and what becomes of their loot.</summary>
     [PickleSteps]
-    public class GhostSteps
+    public partial class GhostSteps
     {
         private const int HitDamage = 10;
         private const int MostHits = 500;
@@ -43,6 +43,10 @@ namespace AethericWonders.Steps
             public int Value;
             public string Drawn;
             public Thing Turret;
+
+            /// <summary>What the building steps placed, by cell.</summary>
+            public readonly Dictionary<IntVec3, ThingDef> Built = new Dictionary<IntVec3, ThingDef>();
+            public IntVec3? Noted;
         }
 
         private static readonly ConditionalWeakTable<PickleContext, State> States =
@@ -1089,48 +1093,8 @@ namespace AethericWonders.Steps
         [When("the ghost {string} is stunned where it is")]
         public Task Stun(PickleContext ctx, string name)
         {
-            return OnMain(() => Present(ctx, name).stances.stunner.StunFor(600, null, addBattleLog: false));
-        }
-
-        // --- building --------------------------------------------------------------------------------
-
-        private static CellRect Corners(int x1, int z1, int x2, int z2) => CellRect.FromLimits(x1, z1, x2, z2);
-
-        [Given(@"a solid block of {string} stands from \({int}, {int}) to \({int}, {int})")]
-        public Task Block(PickleContext ctx, string defName, int x1, int z1, int x2, int z2)
-        {
-            return OnMain(() =>
-            {
-                Map home = TestState.Of(ctx).Home(ctx);
-                ThingDef def = Named(ctx, defName);
-                foreach (IntVec3 cell in Corners(x1, z1, x2, z2))
-                {
-                    Thing thing = Make(def);
-                    if (def.CanHaveFaction)
-                    {
-                        thing.SetFaction(Faction.OfPlayer);
-                    }
-                    GenSpawn.Spawn(thing, cell, home, WipeMode.Vanish);
-                }
-            });
-        }
-
-        [When(@"what was built from \({int}, {int}) to \({int}, {int}) is taken down")]
-        public Task TakeDown(PickleContext ctx, int x1, int z1, int x2, int z2)
-        {
-            return OnMain(() =>
-            {
-                Map home = TestState.Of(ctx).Home(ctx);
-                List<Thing> built = Corners(x1, z1, x2, z2).Cells
-                    .SelectMany(c => c.GetThingList(home))
-                    .Where(t => t.def.category == ThingCategory.Building && t.def.destroyable)
-                    .Distinct().ToList();
-                ctx.Require(built.Count > 0, "nothing is built there");
-                foreach (Thing thing in built)
-                {
-                    thing.Destroy();
-                }
-            });
+            // Long enough for the longest scenario that holds a ghost this way.
+            return OnMain(() => Present(ctx, name).stances.stunner.StunFor(3000, null, addBattleLog: false));
         }
 
         // --- hurting ---------------------------------------------------------------------------------
@@ -1283,7 +1247,7 @@ namespace AethericWonders.Steps
 
         // --- never attacking -------------------------------------------------------------------------
 
-        private static void Wall(Map map, IEnumerable<IntVec3> cells)
+        private static void Wall(PickleContext ctx, Map map, IEnumerable<IntVec3> cells)
         {
             foreach (IntVec3 cell in cells.Where(c => c.InBounds(map)))
             {
@@ -1297,6 +1261,7 @@ namespace AethericWonders.Steps
                 Thing wall = ThingMaker.MakeThing(ThingDefOf.Wall, ColonySteps.AltarStuff);
                 wall.SetFaction(Faction.OfPlayer);
                 GenSpawn.Spawn(wall, cell, map);
+                Of(ctx).Built[cell] = wall.def;
             }
         }
 
@@ -1306,7 +1271,7 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 Pawn_GhostThief ghost = Present(ctx, name);
-                Wall(ghost.Map, CellRect.CenteredOn(ghost.Position, 2).EdgeCells.ToList());
+                Wall(ctx, ghost.Map, CellRect.CenteredOn(ghost.Position, 2).EdgeCells.ToList());
             });
         }
 
@@ -1316,7 +1281,7 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
-                Wall(altar.Map, altar.OccupiedRect().ExpandedBy(1).EdgeCells.ToList());
+                Wall(ctx, altar.Map, altar.OccupiedRect().ExpandedBy(1).EdgeCells.ToList());
             });
         }
 

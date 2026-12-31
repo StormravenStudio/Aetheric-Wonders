@@ -259,7 +259,8 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 - [x] T086 [US6] Every door opens for a ghost whose cloak is broken, the way T081 found
 - [x] T095 [US6] Saving while a ghost is inside something solid keeps the wall or rock, and the ghost comes back in its cell (research R13, "Saving"; found by T081)
   - T083 to T086 and T095: built, not run (2026-12-30)
-- [ ] T087 [US6] Steps for Part A in `Pickle/Steps/GhostSteps.cs`. Lead: run the C9 scenarios and `loads-cleanly.feature`
+- [x] T087 [US6] Steps for Part A in `Pickle/Steps/GhostSteps.cs`. Lead: run the C9 scenarios and `loads-cleanly.feature`
+  - Built, not run (2026-12-30): in `GhostGlideSteps.cs` and `GhostRecorder.cs`, with the C12 step in `OddsSteps.cs`
 
 **Part B: tag (C10)**
 

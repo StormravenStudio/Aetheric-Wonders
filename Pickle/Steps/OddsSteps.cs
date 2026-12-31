@@ -140,6 +140,60 @@ namespace AethericWonders.Steps
             });
         }
 
+        /// <summary>How often visitors come (C12): whole trips, rolled hour by hour as the game
+        /// rolls them, at upgrade step 0.</summary>
+        [Then("the {string} encounter over {int} simulated three-day trips of hourly rolls starts on {float} to {float} percent of days, rising from day to day, and in {float} to {float} percent of trips",
+            TimeoutSeconds = 600)]
+        public Task TripOdds(PickleContext ctx, string label, int trips, float dayLow, float dayHigh,
+            float tripLow, float tripHigh)
+        {
+            return OnMain(() =>
+            {
+                EncounterDef def = EncounterSteps.Def(ctx, label);
+                PortalTrip trip = TestState.Of(ctx).Trip(ctx);
+                // The portal closes before the roll on its closing tick, hour 72.
+                const int LastHour = 71;
+                var days = new int[3];
+                int any = 0;
+                Rand.PushState(Seed);
+                try
+                {
+                    for (int i = 0; i < trips; i++)
+                    {
+                        bool started = false;
+                        for (int day = 0; day < days.Length; day++)
+                        {
+                            int end = Math.Min((day + 1) * 24, LastHour);
+                            for (int hour = day * 24 + 1; hour <= end; hour++)
+                            {
+                                if (EncounterScheduler.Roll(def, trip, hour / 24f, 0, out _))
+                                {
+                                    days[day]++;
+                                    started = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (started)
+                        {
+                            any++;
+                        }
+                    }
+                }
+                finally
+                {
+                    Rand.PopState();
+                }
+                float[] shares = days.Select(d => d * 100f / trips).ToArray();
+                float mean = shares.Average();
+                float share = any * 100f / trips;
+                ctx.Assert(mean >= dayLow && mean <= dayHigh && shares[1] > shares[0] && shares[2] > shares[1]
+                        && share >= tripLow && share <= tripHigh,
+                    $"starts on {shares[0]:F2}%, {shares[1]:F2}% and {shares[2]:F2}% of days 1 to 3, "
+                        + $"and in {share:F2}% of trips");
+            });
+        }
+
         [Then("reading the altar's card {int} times leaves the game's random state unchanged")]
         public Task ReadingIsQuiet(PickleContext ctx, int times)
         {
