@@ -33,6 +33,9 @@ namespace AethericWonders
         /// makes them stay.</summary>
         public bool summonedByBaseMod;
 
+        /// <summary>They are tethered to the portal, and vanish when it closes.</summary>
+        public bool tethered;
+
         public override IEnumerable<string> ConfigErrors()
         {
             if (faction.NullOrEmpty())
@@ -100,6 +103,11 @@ namespace AethericWonders
                     cell = c.arrivalCell;
                 }
                 GenSpawn.Spawn(pawn, cell, c.map);
+                // At once, so that one is not left behind if what follows fails.
+                if (Properties.tethered)
+                {
+                    c.trip.tethered.Add(pawn);
+                }
                 if (Properties.summonedByBaseMod)
                 {
                     BaseMod.Bridge.PrepareSummoned(pawn);
@@ -110,7 +118,7 @@ namespace AethericWonders
             {
                 return false;
             }
-            // They neither leave nor give up: closing the portal doesn't take them away.
+            // They neither leave nor give up. Closing the portal takes away the tethered ones.
             LordMaker.MakeNewLord(faction, new LordJob_AssaultColony(faction, canKidnap: false,
                 canTimeoutOrFlee: false, sappers: false, useAvoidGridSmart: false, canSteal: false), c.map, pawns);
             arrived = new LookTargets(pawns);

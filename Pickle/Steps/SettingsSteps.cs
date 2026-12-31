@@ -35,6 +35,8 @@ namespace AethericWonders.Steps
         private static readonly HashSet<string> Texts = new HashSet<string>();
 
         private static string buttonToPress;
+        private static string sliderToMove;
+        private static float sliderTarget;
         private static bool watching;
 
         /// <summary>The options file as it was before a scenario wrote to it; null if there was
@@ -48,6 +50,7 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 buttonToPress = null;
+                sliderToMove = null;
                 // Closing writes the options, so it comes before the file is put back.
                 Find.WindowStack?.TryRemove(typeof(Dialog_ModSettings), false);
                 if (watching)
@@ -244,7 +247,165 @@ namespace AethericWonders.Steps
                 {
                     settings.SetEncounterOn(def, read.IsEncounterOn(def));
                 }
+                settings.CopyGhostOptions(read);
             });
+        }
+
+        // --- the ghosts' options (C11) -----------------------------------------------------------
+
+        private static GhostThievesProperties GhostNumbers(PickleContext ctx) =>
+            (GhostThievesProperties)EncounterSteps.Def(ctx, "ghost thieves").workerProperties;
+
+        private static GhostCountStep Step(PickleContext ctx, int wealth)
+        {
+            GhostCountStep step = GhostNumbers(ctx).countByWealth.FirstOrDefault(s => s.wealth == wealth);
+            ctx.Require(step != null, "there is no step at a wealth of " + wealth);
+            return step;
+        }
+
+        private static IntRange Loot =>
+            AethericWondersMod.Settings.GhostLoot(CompGhostThief.Numbers.lootValue);
+
+        private static string CountLabel(int wealth, int count) =>
+            "AW_SettingGhostCount".Translate(wealth.ToString("N0"), count);
+
+        private static string LowestLabel(int value) => "AW_SettingGhostLootLowest".Translate(value);
+
+        private static string HighestLabel(int value) => "AW_SettingGhostLootHighest".Translate(value);
+
+        private static Slider Drawn(PickleContext ctx, string label)
+        {
+            ctx.Assert(Sliders.TryGetValue(label, out Slider slider),
+                $"no slider \"{label}\"; shown: {string.Join("; ", Sliders.Keys)}");
+            return slider;
+        }
+
+        [Then("the mod options show {int} ghosts from a colony wealth of {int}")]
+        public Task ShowsGhostCount(PickleContext ctx, int count, int wealth)
+        {
+            return OnMain(() => ShowsSlider(ctx, CountLabel(wealth, count), count));
+        }
+
+        [Then("the mod options show what one ghost takes as {int} to {int} silver")]
+        public Task ShowsGhostLoot(PickleContext ctx, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                ShowsSlider(ctx, LowestLabel(low), low);
+                ShowsSlider(ctx, HighestLabel(high), high);
+            });
+        }
+
+        [Then("the mod options offer each number of ghosts from {int} to {int}")]
+        public Task OffersGhostCounts(PickleContext ctx, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                foreach (GhostCountStep step in GhostNumbers(ctx).countByWealth)
+                {
+                    int count = AethericWondersMod.Settings.GhostCount(step.wealth, step.count);
+                    Slider slider = Drawn(ctx, CountLabel(step.wealth, count));
+                    ctx.Assert(slider.min == low && slider.max == high,
+                        $"a number of ghosts goes from {slider.min} to {slider.max}");
+                }
+            });
+        }
+
+        [Then("the mod options offer what one ghost takes from {int} to {int} silver")]
+        public Task OffersGhostLoot(PickleContext ctx, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                foreach (string label in new[] { LowestLabel(Loot.min), HighestLabel(Loot.max) })
+                {
+                    Slider slider = Drawn(ctx, label);
+                    ctx.Assert(slider.min == low && slider.max == high,
+                        $"\"{label}\" goes from {slider.min} to {slider.max}");
+                }
+            });
+        }
+
+        [Then("the mod options show no ghost numbers and no loot range")]
+        public Task ShowsNoGhostOptions(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(Sliders.Count > 0, "the mod options window is not open");
+                // How each label begins, before its first number.
+                var starts = new[] { "AW_SettingGhostCount", "AW_SettingGhostLootLowest", "AW_SettingGhostLootHighest" }
+                    .Select(k => k.Translate("|", "|").ToString().Split('|')[0]).ToList();
+                List<string> shown = Sliders.Keys
+                    .Where(l => starts.Any(s => l.StartsWith(s, StringComparison.Ordinal))).ToList();
+                ctx.Assert(shown.Count == 0, "shown: " + string.Join("; ", shown));
+            });
+        }
+
+        [When("I set the lowest value one ghost takes to {int} silver in the mod options")]
+        public async Task MoveLowest(PickleContext ctx, int value)
+        {
+            await OnMain(() =>
+            {
+                string label = LowestLabel(Loot.min);
+                Drawn(ctx, label);
+                sliderToMove = label;
+                sliderTarget = value;
+            });
+            await Redraw(ctx);
+            await OnMain(() => ctx.Assert(sliderToMove == null, "the slider was not drawn again"));
+            // Once more, so that what is shown is what came of it.
+            await Redraw(ctx);
+        }
+
+        [Then("the lowest value one ghost takes is not above the highest")]
+        public Task LowestBelow(PickleContext ctx)
+        {
+            return OnMain(() =>
+            {
+                Slider lowest = Drawn(ctx, LowestLabel(Loot.min));
+                Slider highest = Drawn(ctx, HighestLabel(Loot.max));
+                ctx.Assert(Loot.min <= Loot.max && lowest.value <= highest.value,
+                    $"the lowest is {lowest.value}, the highest {highest.value}");
+            });
+        }
+
+        [Given("the number of ghosts from a colony wealth of {int} is set to {int}")]
+        public Task SetGhostCount(PickleContext ctx, int wealth, int count)
+        {
+            return OnMain(() =>
+                AethericWondersMod.Settings.SetGhostCount(wealth, count, Step(ctx, wealth).count));
+        }
+
+        [Then("the number of ghosts from a colony wealth of {int} is {int}")]
+        public Task GhostCount(PickleContext ctx, int wealth, int count)
+        {
+            return OnMain(() =>
+            {
+                int now = AethericWondersMod.Settings.GhostCount(wealth, Step(ctx, wealth).count);
+                ctx.Assert(now == count, $"the number at {wealth} is {now}");
+            });
+        }
+
+        [Given("the option for what one ghost takes is set to {int} to {int} silver")]
+        public Task SetGhostLoot(PickleContext ctx, int low, int high)
+        {
+            return OnMain(() => AethericWondersMod.Settings.SetGhostLoot(
+                new IntRange(low, high), CompGhostThief.Numbers.lootValue));
+        }
+
+        [Then("what one ghost takes is {int} to {int} silver in the options")]
+        public Task GhostLoot(PickleContext ctx, int low, int high)
+        {
+            return OnMain(() => ctx.Assert(Loot.min == low && Loot.max == high,
+                $"one ghost takes {Loot.min} to {Loot.max} silver"));
+        }
+
+        /// <summary>To the end, where they are; the game holds the position to what there
+        /// is.</summary>
+        [When("I scroll the mod options to the ghosts' options")]
+        public async Task ScrollToGhosts(PickleContext ctx)
+        {
+            await OnMain(() => { AethericWondersMod.Settings.scroll.y = 100000f; });
+            await Redraw(ctx);
         }
 
         // --- comparing ---------------------------------------------------------------------------
@@ -303,7 +464,7 @@ namespace AethericWonders.Steps
             var harmony = new Harmony(HarmonyId);
             bool flag = false;
             harmony.Patch(Called(l => l.SliderLabeled("", 0f, 0f, 0f, 0.5f, null)),
-                prefix: Own(nameof(SliderDrawn)));
+                prefix: Own(nameof(SliderDrawn)), postfix: Own(nameof(SliderMoved)));
             harmony.Patch(Called(l => l.CheckboxLabeled("", ref flag, null, 0f, 1f)),
                 prefix: Own(nameof(CheckboxDrawn)));
             harmony.Patch(Called(l => l.ButtonText("", null, 1f)), postfix: Own(nameof(ButtonDrawn)));
@@ -325,6 +486,15 @@ namespace AethericWonders.Steps
                 min = (float)__args[2],
                 max = (float)__args[3]
             };
+        }
+
+        private static void SliderMoved(object[] __args, ref float __result)
+        {
+            if ((string)__args[0] == sliderToMove)
+            {
+                sliderToMove = null;
+                __result = sliderTarget;
+            }
         }
 
         private static void CheckboxDrawn(object[] __args)

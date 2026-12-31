@@ -29,6 +29,19 @@ Feature: Aetheric Wonders loads cleanly
     And def "TM_ManaStorage" exists
     And def "TM_AetherEngineering" exists
 
+  # The mod names these in XML and takes a rename without an error, so only this check would show one.
+  @phase13
+  Scenario: phase 13 - the base mod's aether walls and doors that break a cloak exist
+    Then def "TM_AetherConductingWall" exists
+    And def "TM_AetherBlockingWall" exists
+    And def "TM_AetherFilteringWall" exists
+    And def "TM_AetherConductingDoor" exists
+    And def "TM_AetherBlockingDoor" exists
+    And def "TM_AetherFilteringDoor" exists
+    And def "TM_AetherConductingAutodoor" exists
+    And def "TM_AetherBlockingAutodoor" exists
+    And def "TM_AetherFilteringAutodoor" exists
+
   Scenario: FR-027 - none of this mod's patches touch the base mod or the mods it needs
     Then no Harmony patch of Aetheric Wonders is on a method of the base mod or the mods it needs
 

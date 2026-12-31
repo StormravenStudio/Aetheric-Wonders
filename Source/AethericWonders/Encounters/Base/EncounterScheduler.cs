@@ -195,8 +195,9 @@ namespace AethericWonders
         }
 
         /// <summary>Tells every encounter that the portal is closing, switched off or not: something
-        /// of it may still be about.</summary>
-        public static void PortalClosing(PortalTrip trip)
+        /// of it may still be about. Then the tethered creatures vanish, whatever became of the
+        /// encounter that brought them. Returns how many did.</summary>
+        public static int PortalClosing(PortalTrip trip)
         {
             foreach (EncounterDef def in Defs)
             {
@@ -209,6 +210,7 @@ namespace AethericWonders
                     Break(def, ex);
                 }
             }
+            return Tether.Vanish(trip);
         }
 
         private static EncounterStart Start(EncounterDef def, EncounterContext context, int now)

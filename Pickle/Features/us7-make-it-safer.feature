@@ -9,13 +9,15 @@ Feature: US7 - Make it safer
     And the test colony is ready
     And an opened portal altar stands at (100, 100)
 
+  # Only what was laid out and what the altar took in is counted: an event that isn't ours may bring
+  # more of the same materials while this runs (seen with a "New Year's Ship").
   Scenario: US7-1 - colonists bring the materials and do the work, and the altar gains one step
     Given all the materials for the next upgrade lie beside the altar
     And a colonist named "Hal" stands at (95, 100)
     And "Hal" does only the work "Hauling, Construction"
     When I order the altar's next upgrade
     And the game runs until the altar is at upgrade step 1, at most 60000 ticks
-    Then the materials for that upgrade have been used up
+    Then the altar has used up exactly that upgrade's materials, and none of those laid out were lost or duplicated
     And no errors were logged
 
   Scenario: US7-2 FR-025 - each upgrade costs more than the last, and only the later two need aether crystals
@@ -80,6 +82,23 @@ Feature: US7 - Make it safer
     Then the portal is open
     And the encounter clock uses upgrade step 1
     And no errors were logged
+
+  # --- C12 (task T096): how often visitors come with the shipped odds and no upgrades ------------
+  # The simulated trips call EncounterScheduler.Roll hour by hour. The silver gives ghosts
+  # something to steal.
+
+  @phase13 @c12
+  Scenario Outline: C12 - without upgrades <encounter> come at the agreed odds, more often the longer the portal is open
+    Given 500 "Silver" are stored at (112, 100)
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    Then the "<encounter>" encounter over 20000 simulated three-day trips of hourly rolls starts on <day low> to <day high> percent of days, rising from day to day, and in <trip low> to <trip high> percent of trips
+    And no errors were logged
+
+    Examples:
+      | encounter     | day low | day high | trip low | trip high |
+      | ghost thieves | 18      | 22       | 45       | 53        |
+      | elementals    | 4       | 6        | 12       | 17        |
 
   # --- FR-036 (change C7, task T079): the odds on the open altar's card -------------------------
   # "The card" is what the game shows for the selected altar. A figure is for at least one start in

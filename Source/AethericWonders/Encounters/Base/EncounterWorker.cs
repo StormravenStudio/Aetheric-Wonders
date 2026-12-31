@@ -21,5 +21,10 @@ namespace AethericWonders
         public virtual void PortalClosing(PortalTrip trip)
         {
         }
+
+        /// <summary>The encounter's own options, drawn under its switch while it is on.</summary>
+        public virtual void DoOptions(Listing_Standard listing, AethericWondersSettings settings)
+        {
+        }
     }
 }

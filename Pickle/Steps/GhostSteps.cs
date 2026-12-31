@@ -16,7 +16,7 @@ namespace AethericWonders.Steps
     /// <summary>Ghost thieves: what they may steal, placing them, breaking their cloaks, hurting
     /// them and what becomes of their loot.</summary>
     [PickleSteps]
-    public class GhostSteps
+    public partial class GhostSteps
     {
         private const int HitDamage = 10;
         private const int MostHits = 500;
@@ -40,8 +40,16 @@ namespace AethericWonders.Steps
             public readonly HashSet<ThingDef> Chosen = new HashSet<ThingDef>();
             public readonly List<Thing> Suppressor = new List<Thing>();
             public float Speed;
+            public int Value;
             public string Drawn;
             public Thing Turret;
+
+            /// <summary>What the building steps placed, by cell.</summary>
+            public readonly Dictionary<IntVec3, ThingDef> Built = new Dictionary<IntVec3, ThingDef>();
+            public IntVec3? Noted;
+
+            /// <summary>Ghosts the scenario has said are inside something solid.</summary>
+            public readonly HashSet<Pawn_GhostThief> SaidSolid = new HashSet<Pawn_GhostThief>();
         }
 
         private static readonly ConditionalWeakTable<PickleContext, State> States =
@@ -442,6 +450,150 @@ namespace AethericWonders.Steps
             });
         }
 
+        // --- how much (C11) --------------------------------------------------------------------------
+
+        /// <summary>Spawned small and then filled up, far above the normal limit, which the game
+        /// would cut off at spawning. Forbidden, so that no colonist carries it about; ghosts don't
+        /// care.</summary>
+        [Given(@"a single stack of {int} {string} lies at \({int}, {int}\)")]
+        public Task SingleStack(PickleContext ctx, int count, string defName, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                ThingDef def = Named(ctx, defName);
+                Map home = TestState.Of(ctx).Home(ctx);
+                Thing thing = GenSpawn.Spawn(Make(def), new IntVec3(x, 0, z), home);
+                thing.stackCount = count;
+                thing.SetForbidden(true, warnOnFail: false);
+                TestState.Of(ctx).PlacedDefs.Add(def);
+            });
+        }
+
+        [Then("the value the ghost {string} takes is between {int} and {int} silver")]
+        public Task ValueBetween(PickleContext ctx, string name, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                // The field, not the property: the value has to be there already.
+                int value = Present(ctx, name).Comp.lootValue;
+                ctx.Assert(value >= low && value <= high, $"the ghost {name} takes {value} silver");
+            });
+        }
+
+        [Given("the value the ghost {string} takes is set to {int} silver")]
+        public Task SetValue(PickleContext ctx, string name, int value)
+        {
+            return OnMain(() => { Present(ctx, name).Comp.lootValue = value; });
+        }
+
+        [Then("{int} ghosts arriving pick values between {int} and {int} silver, not all the same")]
+        public Task ManyValues(PickleContext ctx, int count, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                var values = new List<int>();
+                for (int i = 0; i < count; i++)
+                {
+                    Pawn_GhostThief ghost = Spawn(ctx, new IntVec3(108, 0, 100));
+                    values.Add(ghost.Comp.lootValue);
+                    ghost.Destroy();
+                }
+                ctx.Assert(values.All(v => v >= low && v <= high), "picked: " + string.Join(", ", values));
+                ctx.Assert(values.Distinct().Count() > 1, "all picked " + values[0]);
+            });
+        }
+
+        [Given("I note the value the ghost {string} takes")]
+        public Task NoteValue(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                int value = Present(ctx, name).Comp.lootValue;
+                ctx.Require(value > 0, "no value was picked");
+                Of(ctx).Value = value;
+            });
+        }
+
+        [Then("the value the ghost {string} takes is the noted one")]
+        public Task SameValue(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(Of(ctx).Value > 0, "no value was noted");
+                int value = Present(ctx, name).Comp.lootValue;
+                ctx.Assert(value == Of(ctx).Value, $"it takes {value}, noted {Of(ctx).Value}");
+            });
+        }
+
+        private static Thing LootOf(PickleContext ctx, string name)
+        {
+            Thing loot = Present(ctx, name).Loot;
+            ctx.Assert(loot != null, $"the ghost {name} carries nothing");
+            return loot;
+        }
+
+        [Then("the loot of the ghost {string} is worth at most {int} silver and at least {int} silver less one item")]
+        public Task Worth(PickleContext ctx, string name, int most, int least)
+        {
+            return OnMain(() =>
+            {
+                Thing loot = LootOf(ctx, name);
+                float worth = loot.stackCount * loot.MarketValue;
+                ctx.Assert(worth <= most + 0.01f && worth >= least - loot.MarketValue - 0.01f,
+                    $"{loot.stackCount} {loot.def.defName} are worth {worth} silver");
+            });
+        }
+
+        [Then("the ghost {string} carries {int} {string}")]
+        public Task CarriesCount(PickleContext ctx, string name, int count, string defName)
+        {
+            return OnMain(() =>
+            {
+                Thing loot = LootOf(ctx, name);
+                ctx.Assert(loot.def == Named(ctx, defName) && loot.stackCount == count,
+                    $"the ghost {name} carries {loot.stackCount} {loot.def.defName}");
+            });
+        }
+
+        [Then(@"the stack at \({int}, {int}) holds {int} {string} less what the ghost {string} carries")]
+        public Task Rest(PickleContext ctx, int x, int z, int count, string defName, string name)
+        {
+            return OnMain(() =>
+            {
+                Thing loot = LootOf(ctx, name);
+                ThingDef def = Named(ctx, defName);
+                int there = new IntVec3(x, 0, z).GetThingList(TestState.Of(ctx).Home(ctx))
+                    .Where(t => t.def == def).Sum(t => t.stackCount);
+                ctx.Assert(there == count - loot.stackCount, $"{there} lie there, {loot.stackCount} are carried");
+            });
+        }
+
+        [Then(@"the ghost {string} is heading for the stack at \({int}, {int}\)")]
+        public Task ForStack(PickleContext ctx, string name, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                Pawn_GhostThief ghost = Present(ctx, name);
+                ctx.Assert(ghost.CurJobDef == AethericWondersDefOf.AW_GhostSteal
+                    && ghost.CurJob.targetA.Thing.Position == new IntVec3(x, 0, z), $"it does {ghost.CurJob}");
+            });
+        }
+
+        [Then("the ghosts together carry at most {int} {string}")]
+        public Task Together(PickleContext ctx, int most, string defName)
+        {
+            return OnMain(() =>
+            {
+                ThingDef def = Named(ctx, defName);
+                ctx.Require(Of(ctx).Ghosts.Count > 0, "there are no ghosts");
+                int carried = Of(ctx).Ghosts.Keys.ToList()
+                    .Select(n => Ghost(ctx, n).Loot)
+                    .Where(loot => loot != null && loot.def == def)
+                    .Sum(loot => loot.stackCount);
+                ctx.Assert(carried <= most, $"they carry {carried} {defName}");
+            });
+        }
+
         // --- holding, facing, looks ------------------------------------------------------------------
 
         /// <summary>Called after every tick of the tests: a held ghost waits where it is, whatever
@@ -582,7 +734,12 @@ namespace AethericWonders.Steps
         [Then("the ghost {string} still has its cloak")]
         public Task HasCloak(PickleContext ctx, string name)
         {
-            return OnMain(() => ctx.Assert(Ghost(ctx, name).Cloaked, $"the ghost {name} has lost its cloak"));
+            return OnMain(() =>
+            {
+                Pawn_GhostThief ghost = Ghost(ctx, name);
+                ctx.Assert(ghost.Cloaked, ghost.Cloaked ? ""
+                    : $"the ghost {name} has lost its cloak. {GhostRecorder.Story(ghost.thingIDNumber)}");
+            });
         }
 
         [Then("the ghost {string} has lost its cloak")]
@@ -729,6 +886,9 @@ namespace AethericWonders.Steps
 
         private static Command_Action CloakButton(Pawn pawn)
         {
+            // The button keeps its search for some frames, and a step may just have changed mages,
+            // mana or drafting.
+            (pawn as Pawn_GhostThief)?.Comp.ForgetSearch();
             string label = "AW_BreakCloak".Translate();
             return pawn.GetGizmos().OfType<Command_Action>().FirstOrDefault(c => c.defaultLabel == label);
         }
@@ -767,7 +927,13 @@ namespace AethericWonders.Steps
         {
             return OnMain(() =>
             {
-                Command_Action button = CloakButton(Present(ctx, name));
+                Pawn_GhostThief ghost = Present(ctx, name);
+                // A ghost stunned inside something solid must still be there when the mage is sent.
+                if (Of(ctx).SaidSolid.Contains(ghost) && ghost.stances.stunner.Stunned)
+                {
+                    RequireInSolid(ctx, ghost, name);
+                }
+                Command_Action button = CloakButton(ghost);
                 ctx.Assert(button != null, $"the ghost {name} has no Break cloak button");
                 ctx.Assert(!button.Disabled, "the button is greyed out: " + button?.disabledReason);
                 button.action();
@@ -889,15 +1055,63 @@ namespace AethericWonders.Steps
             ctx.Require(pawn.InMentalState, $"{name} did not start {def.defName}");
         }
 
-        [Then("{string} stayed at least {int} cells away from the ghost {string}")]
-        public Task StayedAway(PickleContext ctx, string name, int cells, string ghostName)
+        // --- tag -------------------------------------------------------------------------------------
+
+        [Then("{string} was next to the ghost {string} when the cloak broke")]
+        public Task WasNextTo(PickleContext ctx, string name, string ghostName)
         {
             return OnMain(() =>
             {
-                var key = (Ghost(ctx, ghostName).thingIDNumber, TestState.Of(ctx).Pawn(ctx, name).thingIDNumber);
-                ctx.Require(GhostRecorder.BreakDistances.TryGetValue(key, out float distance), "no cloak was broken");
-                ctx.Assert(distance >= cells, $"{name} was {distance} cells away");
+                int ghost = Ghost(ctx, ghostName).thingIDNumber;
+                Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                ctx.Require(GhostRecorder.BreakTicks.ContainsKey(ghost), "no cloak was broken");
+                ctx.Assert(GhostRecorder.TouchingAtBreak.Contains((ghost, pawn.thingIDNumber)),
+                    $"{name} was not next to {ghostName}, or the ghost was inside something solid");
             });
+        }
+
+        [Then("the cloak of {string} broke as soon as {string} stood next to it")]
+        public Task BrokeAtOnce(PickleContext ctx, string ghostName, string name)
+        {
+            return OnMain(() =>
+            {
+                int ghost = Ghost(ctx, ghostName).thingIDNumber;
+                var key = (ghost, TestState.Of(ctx).Pawn(ctx, name).thingIDNumber);
+                ctx.Require(GhostRecorder.BreakTicks.TryGetValue(ghost, out int broke), "no cloak was broken");
+                if (!GhostRecorder.FirstTouch.TryGetValue(key, out int touched))
+                {
+                    // Parted again within the tick of the break.
+                    ctx.Assert(GhostRecorder.TouchingAtBreak.Contains(key), $"{name} never stood next to {ghostName}");
+                    return;
+                }
+                ctx.Assert(broke - touched >= 0 && broke - touched <= 1,
+                    $"they touched at tick {touched}, the cloak broke at tick {broke}");
+            });
+        }
+
+        [Then("{string} is within {int} cells of the ghost {string}")]
+        public Task Within(PickleContext ctx, string name, int cells, string ghostName)
+        {
+            return OnMain(() =>
+            {
+                float distance = TestState.Of(ctx).Pawn(ctx, name).Position.DistanceTo(Present(ctx, ghostName).Position);
+                ctx.Assert(distance <= cells, $"{name} is {distance} cells away");
+            });
+        }
+
+        [When("the game runs until the ghost {string} is on the cell \\({int}, {int}\\), at most {int} ticks",
+            TimeoutSeconds = 400)]
+        public async Task UntilOnCell(PickleContext ctx, string name, int x, int z, int ticks)
+        {
+            bool done = await TickUntil(ctx, ticks, () => Ghost(ctx, name).Position == new IntVec3(x, 0, z));
+            await OnMain(() => ctx.Assert(done, $"the ghost {name} did not get there, it is at {Ghost(ctx, name).Position}"));
+        }
+
+        [When("the ghost {string} is stunned where it is")]
+        public Task Stun(PickleContext ctx, string name)
+        {
+            // Long enough for the longest scenario that holds a ghost this way.
+            return OnMain(() => Present(ctx, name).stances.stunner.StunFor(3000, null, addBattleLog: false));
         }
 
         // --- hurting ---------------------------------------------------------------------------------
@@ -1050,7 +1264,7 @@ namespace AethericWonders.Steps
 
         // --- never attacking -------------------------------------------------------------------------
 
-        private static void Wall(Map map, IEnumerable<IntVec3> cells)
+        private static void Wall(PickleContext ctx, Map map, IEnumerable<IntVec3> cells)
         {
             foreach (IntVec3 cell in cells.Where(c => c.InBounds(map)))
             {
@@ -1064,6 +1278,7 @@ namespace AethericWonders.Steps
                 Thing wall = ThingMaker.MakeThing(ThingDefOf.Wall, ColonySteps.AltarStuff);
                 wall.SetFaction(Faction.OfPlayer);
                 GenSpawn.Spawn(wall, cell, map);
+                Of(ctx).Built[cell] = wall.def;
             }
         }
 
@@ -1073,7 +1288,7 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 Pawn_GhostThief ghost = Present(ctx, name);
-                Wall(ghost.Map, CellRect.CenteredOn(ghost.Position, 2).EdgeCells.ToList());
+                Wall(ctx, ghost.Map, CellRect.CenteredOn(ghost.Position, 2).EdgeCells.ToList());
             });
         }
 
@@ -1083,7 +1298,7 @@ namespace AethericWonders.Steps
             return OnMain(() =>
             {
                 Building_PortalAltar altar = TestState.Of(ctx).Altar(ctx);
-                Wall(altar.Map, altar.OccupiedRect().ExpandedBy(1).EdgeCells.ToList());
+                Wall(ctx, altar.Map, altar.OccupiedRect().ExpandedBy(1).EdgeCells.ToList());
             });
         }
 

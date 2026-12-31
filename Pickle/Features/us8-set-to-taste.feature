@@ -65,6 +65,91 @@ Feature: US8 - Set it to taste
     And the "ghost thieves" encounter is on in the options
     And no errors were logged
 
+  # --- the ghosts' options: US8-11 to US8-14 (changes C11, phase 13) ----------------------------------------
+
+  @phase13 @c11
+  Scenario: US8-11 - under ghost thieves there is a number for each wealth step and a range for what one ghost takes
+    When I open the mod options
+    Then the mod options show 2 ghosts from a colony wealth of 0
+    And the mod options show 3 ghosts from a colony wealth of 50000
+    And the mod options show 5 ghosts from a colony wealth of 150000
+    And the mod options show 6 ghosts from a colony wealth of 300000
+    And the mod options show 8 ghosts from a colony wealth of 500000
+    And the mod options show what one ghost takes as 300 to 700 silver
+    And the mod options offer each number of ghosts from 1 to 20
+    And the mod options offer what one ghost takes from 50 to 5000 silver
+    And no errors were logged
+
+  @phase13 @c11
+  Scenario: US8-11 - with ghost thieves switched off their options are not shown
+    Given the "ghost thieves" encounter is switched off in the options
+    When I open the mod options
+    Then the mod options show no ghost numbers and no loot range
+    And no errors were logged
+
+  @phase13 @c11
+  Scenario: US8-11 FR-026 - the lowest value one ghost takes can't pass the highest
+    Given I open the mod options
+    When I set the lowest value one ghost takes to 900 silver in the mod options
+    Then the lowest value one ghost takes is not above the highest
+    And no errors were logged
+
+  @phase13 @c11
+  Scenario Outline: US8-12 - with 10 ghosts set for the 150,000 step, <count> come at a wealth of <wealth>
+    Given the number of ghosts from a colony wealth of 150000 is set to 10
+    And 200 "Silver" are stored at (112, 100)
+    And the colony's wealth is taken to be <wealth>
+    And the altar's progress is set to 100 percent
+    And the portal is opened
+    When the "ghost thieves" encounter happens at the home end
+    Then <count> newcomers have come through
+    And no errors were logged
+
+    Examples:
+      | wealth | count |
+      | 50000  | 3     |
+      | 150000 | 10    |
+      | 299999 | 10    |
+      | 300000 | 6     |
+
+  @phase13 @c11
+  Scenario: US8-13 - a changed range applies to ghosts that come next, and those already here keep their value
+    Given the altar's progress is set to 100 percent
+    And the portal is opened
+    And there is nothing on the home side that ghosts may steal
+    And a single stack of 10000 "Silver" lies at (125, 100)
+    And a ghost thief "Boo" stands at (112, 100)
+    And I note the value the ghost "Boo" takes
+    When the option for what one ghost takes is set to 1000 to 1000 silver
+    Then the value the ghost "Boo" takes is the noted one
+    Given a ghost thief "Hiss" stands at (112, 102)
+    Then the value the ghost "Hiss" takes is between 1000 and 1000 silver
+    When the game runs until the ghost "Hiss" carries loot, at most 3000 ticks
+    Then the ghost "Hiss" carries 1000 "Silver"
+    And no errors were logged
+
+  @phase13 @c11
+  Scenario: US8-14 - the ghosts' options are written to disk and read back
+    Given the number of ghosts from a colony wealth of 50000 is set to 7
+    And the option for what one ghost takes is set to 100 to 2000 silver
+    When the mod options are saved and read back from disk
+    Then the number of ghosts from a colony wealth of 50000 is 7
+    And the number of ghosts from a colony wealth of 0 is 2
+    And the number of ghosts from a colony wealth of 500000 is 8
+    And what one ghost takes is 100 to 2000 silver in the options
+
+  @phase13 @c11
+  Scenario: US8-14 - back to defaults resets the ghosts' options too
+    Given the number of ghosts from a colony wealth of 0 is set to 20
+    And the number of ghosts from a colony wealth of 500000 is set to 1
+    And the option for what one ghost takes is set to 50 to 5000 silver
+    And I open the mod options
+    When I press the back to defaults button in the mod options
+    Then the number of ghosts from a colony wealth of 0 is 2
+    And the number of ghosts from a colony wealth of 500000 is 8
+    And what one ghost takes is 300 to 700 silver in the options
+    And no errors were logged
+
   # --- charge from pumps and pipes: US8-5, US8-6, FR-026 ---------------------------------------------------
 
   Scenario: US8-5 - the charge from pumps and pipes is 100 percent by default

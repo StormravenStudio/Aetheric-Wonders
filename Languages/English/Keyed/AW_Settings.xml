@@ -12,6 +12,11 @@
   <AW_SettingPumpStrength>Your pumps deliver about {0} of what the altar was balanced for. Suggested setting: {1}</AW_SettingPumpStrength>
   <AW_SettingUseSuggested>Use suggested</AW_SettingUseSuggested>
   <AW_SettingEncounters>What can happen while a portal is open:</AW_SettingEncounters>
+  <AW_SettingGhostCount>Ghosts from a colony wealth of {0}: {1}</AW_SettingGhostCount>
+  <AW_SettingGhostCountDesc>How many ghost thieves come at once when the colony is this wealthy, up to the next step.</AW_SettingGhostCountDesc>
+  <AW_SettingGhostLootLowest>One ghost takes at least (silver): {0}</AW_SettingGhostLootLowest>
+  <AW_SettingGhostLootHighest>One ghost takes at most (silver): {0}</AW_SettingGhostLootHighest>
+  <AW_SettingGhostLootDesc>Each ghost picks a value between these two when it arrives, and takes that much from one stack, but at least one item.</AW_SettingGhostLootDesc>
   <AW_SettingDefaults>Back to defaults</AW_SettingDefaults>
 
 </LanguageData>

@@ -75,6 +75,25 @@ namespace AethericWonders.Steps
             }
         }
 
+        /// <summary>Closes any float menu and clears the selection, so that nothing selected is
+        /// drawn while a save replaces the map. Main thread only.</summary>
+        internal static void LetGoOfTheMap()
+        {
+            if (Current.ProgramState != ProgramState.Playing)
+            {
+                return;
+            }
+            WindowStack stack = Find.WindowStack;
+            for (int i = stack.Count - 1; i >= 0; i--)
+            {
+                if (i < stack.Count && stack[i] is FloatMenu)
+                {
+                    stack.TryRemove(stack[i], false);
+                }
+            }
+            Find.Selector.ClearSelection();
+        }
+
         /// <summary>Polls on the main thread until true. False when the real time runs out.</summary>
         internal static async Task<bool> PollUntil(PickleContext ctx, Func<bool> condition, double timeoutSeconds, int framesBetween = 5)
         {
@@ -157,6 +176,8 @@ namespace AethericWonders.Steps
                         FinishFlowSteps(flows);
                         Find.TickManager.DoSingleTick();
                         GhostSteps.KeepHeld();
+                        GhostRecorder.AfterTick();
+                        UpgradeSteps.AfterTick();
                         ran++;
                     }
                     return null;

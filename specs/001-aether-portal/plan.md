@@ -120,6 +120,7 @@ As the owner asked in PRD 5.9: the portal and the timed return first, then the e
 5. **Ghost thieves** (US6).
 6. **Upgrades and options** (US7, US8).
 7. **Art, Combat Extended, polish.** Art review runs alongside from phase 2 on.
+8. **Second playtest** (2026-12-30, changes C9 to C11; research R13): first the checks everything else rests on, then ghosts through walls and doors, then tag, then numbers and options. No new Harmony patch, no new art.
 
 ## Risks
 
@@ -130,6 +131,9 @@ As the owner asked in PRD 5.9: the portal and the timed return first, then the e
 | A reservoir beside the altar hardly helps without pumps | Measured in phase 3. If so, it goes back as a design question |
 | Combat Extended lists only 1.6, though the owner has played with it on 1.7 | It gets its own test setup in phase 1 |
 | One elemental is too much for a new colony | The number is in XML. Playtest |
+| Something in the game moves, or complains about, a pawn that stands in a wall | T081 tries it in the running game before the glide is built on it |
+| Eight ghosts through walls empty a storeroom | Numbers and range are options, aether walls break cloaks. Playtest |
+| A mage can't catch a ghost with empty hands (5.2 against about 4.6 tiles a second) | Meant that way: with loot it does about 2.3. Playtest |
 
 ## Complexity Tracking
 
