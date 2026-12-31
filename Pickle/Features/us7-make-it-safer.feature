@@ -9,13 +9,15 @@ Feature: US7 - Make it safer
     And the test colony is ready
     And an opened portal altar stands at (100, 100)
 
+  # Only what was laid out and what the altar took in is counted: an event that isn't ours may bring
+  # more of the same materials while this runs (seen with a "New Year's Ship").
   Scenario: US7-1 - colonists bring the materials and do the work, and the altar gains one step
     Given all the materials for the next upgrade lie beside the altar
     And a colonist named "Hal" stands at (95, 100)
     And "Hal" does only the work "Hauling, Construction"
     When I order the altar's next upgrade
     And the game runs until the altar is at upgrade step 1, at most 60000 ticks
-    Then the materials for that upgrade have been used up
+    Then the altar has used up exactly that upgrade's materials, and none of those laid out were lost or duplicated
     And no errors were logged
 
   Scenario: US7-2 FR-025 - each upgrade costs more than the last, and only the later two need aether crystals

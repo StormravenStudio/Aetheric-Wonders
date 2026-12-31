@@ -9,8 +9,8 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | `us2-clock-runs-out.feature` | US2, end of US1 | 3, 4 | 35 |
 | `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 20 |
 | `us4-charging.feature` | US4 | 3 to 6 | 32 |
-| `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
-| `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8; `@phase13` 13 | 43 before phase 13, plus its new rows |
+| `us5-elementals.feature` | US5 | 3, 4, 7; `@c13` 13 | 27 |
+| `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8; `@phase13` 13 | 43 before phase 13, plus its new rows (`@t099`: 11) |
 | `us7-make-it-safer.feature` | US7 | 3 to 9; FR-036 12; `@c12` 13 | 22 |
 | `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
 | `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 44 |
@@ -87,9 +87,15 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | US4-14 | us4: US4-14 | mage and two pumps; a psycaster in the mix: us3 US3-4 only |
 | US4-15 | us4: US4-15 (2) | the second: how much one full reservoir gives (`@wip`, T068) |
 | US4-16 | us4: US4-16 (2) | |
-| US5-1 to US5-6 | us5: same numbers | |
+| US5-1 to US5-4, US5-6 | us5: same numbers | |
+| US5-5 (change C13) | us5: US5-5 (6 rows: both ends; closed early, time up, altar destroyed), downed, dead, FR-017 carried (2) | "the player is told": the closing message mentions that they vanished, and doesn't when nothing did |
+| US5-8 | us5: US5-8 (2) | the elemental from elsewhere is put there by a step |
+| US5-9 | us5: US5-9 (2) | |
+| US5-10 | us5: US5-10 (2) | wording: manual M13 |
+| FR-041, the XML setting | us5: FR-041 | switched off in memory |
 | US5-7 | us5: US5-7 | `@ce`, plus the whole file in that setup |
 | US6-1 to US6-14, US6-16 | us6: same numbers | |
+| Review findings, T099 a to d, f | us6: T099a (5), T099b, T099c (2), T099d (2), T099f | `@t099`; (e) and (g): no scenario, see "Phase 13, Part E" |
 | US6-6, FR-022 (which mage goes) | us6: US6-6 (3) | nearest; passed over without mana; two ghosts and two presses, and "already on the way". Downed, mental state, no path, other map: not covered |
 | US6-17 to US6-19 | us6: same numbers | looks: `ghost-break-cloak-button`, `ghost-break-cloak-menu` |
 | US6-15 | us6: US6-15 | `@ce`, plus the whole file in that setup |
@@ -482,7 +488,7 @@ Also: `the ghost {string} is given {int} {string} as loot` (into its inventory, 
 | `I order the altar's next upgrade` / `I cancel the altar's upgrade` | The altar's buttons |
 | `the game runs until the altar is at upgrade step {int}, at most {int} ticks` | |
 | `the game runs until the altar holds all the materials for the upgrade, at most {int} ticks` | |
-| `the materials for that upgrade have been used up` | |
+| `the altar has used up exactly that upgrade's materials, and none of those laid out were lost or duplicated` | Replaces `the materials for that upgrade have been used up`; see Part E below |
 | `each of the three upgrades costs more than the one before` | Market value of the materials, strictly rising |
 | `upgrade {int} needs unrefined magicyte and no aether crystals` / `upgrade {int} needs aether crystals` | |
 | `the altar is set to upgrade step {int}` / `the altar is at upgrade step {int}` | |
@@ -585,6 +591,41 @@ Changes to the chance and weights are in memory only, last through a save and re
 
 Also change the existing step `the mod options are saved and read back from disk`: it copies only the older settings back, so it must take over the ghost numbers and the range too.
 
+### Phase 13, Part E and the first review (C13, T097 to T100)
+
+"The newcomers" are judged by the maps' own lists, by ID, because after a load old objects still read as spawned.
+
+| Step | Must do or check |
+|---|---|
+| `I note what lies by the newcomers` | Remember where each newcomer is now (refreshed by ID), and the ID of every item, corpse, building and pawn on every map, carried and held ones too |
+| `the newcomers have vanished and left nothing behind` | Needs the note. Each newcomer: not spawned or held on any map, not dead, no corpse of it anywhere. And no item, corpse or building that was not noted lies within 10 cells of where one stood |
+| `the message that the portal closed says that the elementals vanished with it` | The newest letter labelled `AW_PortalClosedLabel` (stranded or not) contains "vanish", any case |
+| `the message that the portal closed says nothing about anything vanishing` | That letter exists and does not contain "vanish" |
+| `the alert about the newcomers says that they are tethered to the portal and vanish when it closes` | The letter pointing at them contains "tether", "vanish" and "close", any case |
+| `the newcomers are knocked down` | Each downed and not dead, as `{string} is knocked down` does |
+| `the newcomers are killed` | Kill each. Require that each leaves a corpse on its map (a setup failure if the base mod's elementals leave none); remember the corpses |
+| `the bodies of the newcomers are still there` | Those corpses are still spawned |
+| `an elemental {string} that did not come through the portal stands at ({int}, {int})` | On the home map: generate a lesser elemental of the elemental faction and spawn it, not through any encounter; remember it by name |
+| `the elemental {string} is still there` | Spawned on the home map, or dead with its corpse there |
+| `each of the newcomers is given {int} {string} to carry in its {word}` | `hands`: the carry tracker; `pack`: the inventory. Require that it took it |
+| `{int} {string} lie on the ground at home, free to use` | That many spawned on the home map, not forbidden, not in anyone's hands or pack |
+| `the elementals are set not to be tethered to the portal` | Set `tethered` to false in the elementals' `HostilePawnsProperties` in memory; put back after the scenario, also when it fails |
+| `the ghost {string} carries nothing` | Its loot is null |
+| `the cloak of {string} broke at least {int} cells from ({int}, {int})` | Where the ghost was at the break (recorded). Proves the break was mid-way |
+| `from the break of its cloak on, the ghost {string} has never moved more than one cell at a time` | Recorder: from the position at the moment of the break, after every tick the ghost is at most 1 cell (diagonal too) from where it was after the tick before. Require a break was recorded. The failure names the tick and both cells |
+| `the blast of an aether silence grenade hits the ghost {string}` | `GenExplosion` with damage `TM_AetherSilenceBlast`, small radius, on the ghost's cell; tick until the cloak is gone (at most 30 ticks; require), then one more tick. The recorder counts it as a silencing, as for a real grenade. The test does not depend on where a thrown grenade lands while the ghost moves |
+| `what the ghost {string} dropped lies in a discovered place, free to use` | At least the dropped count of that kind lies on the home map on discovered cells, not forbidden |
+| `the ghost {string} carries more than one stack of {string}` | Its loot's count is above the Def's stack limit |
+| `what the ghost {string} dropped lies in several pieces, every one free to use` | Stacks of that kind within 6 cells of the drop cell: two or more, none forbidden, together exactly the dropped count |
+
+**`the altar has used up exactly that upgrade's materials, ...`** counts only what was laid out and what the altar took, so that something brought in from outside (seen: a "New Year's Ship" from another mod, which seems to go by the real date) doesn't matter. From `all the materials for the next upgrade lie beside the altar` on, follow the laid-out stacks and every piece split from them (`Thing.SplitOff`, `TryAbsorbStack`), and watch the altar's held materials every tick. Check, for each kind: (1) the most the altar held is exactly the upgrade's cost, and it holds nothing now; (2) laid out stacks that are left, plus those that went into the altar, add up to what was laid out, plus whatever they absorbed from elsewhere; (3) no stack of the kind was made (`ThingMaker.MakeThing`, not by a split) from code in the mod's own assemblies, so a refund or copy of ours still fails. Patches on the game and our mod only, taken off after the scenario.
+
+**Nothing stays selected between scenarios.** Add an `[AfterScenario]` hook to the steps (on the main thread): if a game is running, close any open float menu and `Find.Selector.ClearSelection()`. Without it, the Break cloak button of a ghost left selected is worked out while the next save replaces the map (failed "Look - the right-click menu on a cloaked ghost with a mage selected").
+
+**Other counts with the same weakness.** The censuses (us1, us2, us6, us7 FR-017), `the home side has no {string}` / `still has its {int}` and `there is nothing on the home side that ghosts may steal` all assume that nothing arrives from outside. An event that brings silver, steel, cloth or magicyte during such a run would fail them, or give ghosts something extra to take. None has failed this way so far. If one does, find which mod sends the ship and hold it off in the test colony.
+
+**Review findings with no scenario.** (e), an order saved during the old cast: it needs a save from the earlier build with a cast under way, which the tests can't make; code review. (g), work not done every frame or tick: performance only, nothing a player sees; code review.
+
 ## Test map (the master test save)
 
 Nobody makes a save by hand. As in RescueStatue (`Pickle/Steps/MasterMap.cs`, `MasterBuild.cs`, `MasterSaveSteps.cs`), the test code defines one map, builds it once into `Pickle/Fixtures/aw-colony.rws`, stamps it in `aw-colony.fingerprint.txt`, loads it for every scenario and never saves over it. Every Background:
@@ -639,6 +680,7 @@ The master is built with this mod active, so it does not by itself show that the
 - **M10** Change the options, quit the game, start it again: are they still set?
 - **M11** Open the mod options from the main menu, with no game loaded: they say "No pump measured yet", the slider works and there is no error.
 - **M12** With a surprise showing in the altar, go through: the puddle on the far side looks as usual, and no message or text hints that anything is different. Then use the debug action "Portal: show a surprise" on the open portal: it shows the picture you chose. With no portal open it says so.
+- **M13** Open a portal and let elementals come. Does the alert tell you, in plain words, that closing the portal gets rid of them? Close it while they are attacking: are they simply gone, with nothing left lying about, and does the closing message say so?
 
 ## Decided
 

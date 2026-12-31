@@ -811,6 +811,180 @@ Feature: US6 - Ghost thieves
       | the cloak is broken another way    | the cloak of "Boo" is broken             |
       | the player ends it                 | everyone in "Ana" is interrupted and drafted |
 
+  # --- findings of the first code review (task T099, a to d and f) -------------------------------------------
+
+  @phase13 @t099
+  Scenario Outline: T099a - a cloak broken by <means> halfway to the goods, and the ghost walks on without jumping back
+    Given there is nothing on the home side that ghosts may steal
+    And 75 "Silver" are stored at (145, 100)
+    And a colonist named "Ana" stands at (126, 103)
+    And "Ana" is a mage with full mana
+    And a ghost thief "Boo" stands at (108, 100)
+    When the game runs until the ghost "Boo" is on the cell (120, 100), at most 3000 ticks
+    And <breaking>
+    And the game runs until the ghost "Boo" has lost its cloak, at most 1500 ticks
+    Then the ghost "Boo" carries nothing
+    And the cloak of "Boo" broke at least 8 cells from (108, 100)
+    When the game runs until the ghost "Boo" carries loot, at most 4000 ticks
+    Then from the break of its cloak on, the ghost "Boo" has never moved more than one cell at a time
+    When the game runs until the ghost "Boo" has left, at most 10000 ticks
+    Then from the break of its cloak on, the ghost "Boo" has never moved more than one cell at a time
+    And the ghost "Boo" has never been inside something solid with its cloak broken
+    And the home side has no "Silver"
+    And no errors were logged
+
+    Examples:
+      | means          | breaking                                                  |
+      | a mage's touch | I press the Break cloak button of the ghost "Boo"         |
+      | a grenade      | the blast of an aether silence grenade hits the ghost "Boo" |
+
+  @phase13 @t099
+  Scenario Outline: T099a - a cloak broken by <means> on the way back with loot, and the ghost walks on without jumping back
+    Given there is nothing on the home side that ghosts may steal
+    And 75 "Silver" are stored at (145, 100)
+    And a colonist named "Ana" stands at (124, 103)
+    And "Ana" is a mage with full mana
+    And a ghost thief "Boo" stands at (135, 100)
+    When the game runs until the ghost "Boo" carries loot, at most 3000 ticks
+    And the game runs until the ghost "Boo" is on the cell (132, 100), at most 3000 ticks
+    And <breaking>
+    And the game runs until the ghost "Boo" has lost its cloak, at most 2000 ticks
+    Then the ghost "Boo" carries loot
+    And the cloak of "Boo" broke at least 8 cells from (145, 100)
+    When the game runs until the ghost "Boo" has left, at most 10000 ticks
+    Then from the break of its cloak on, the ghost "Boo" has never moved more than one cell at a time
+    And the ghost "Boo" has never been inside something solid with its cloak broken
+    And the home side has no "Silver"
+    And no errors were logged
+
+    Examples:
+      | means          | breaking                                                  |
+      | a mage's touch | I press the Break cloak button of the ghost "Boo"         |
+      | a grenade      | the blast of an aether silence grenade hits the ghost "Boo" |
+
+  @phase13 @t099
+  Scenario: T099a - a cloak broken at a room's aether door, and the ghost walks on without jumping back
+    Given there is nothing on the home side that ghosts may steal
+    And a closed room of "Wall" stands from (122, 97) to (128, 103)
+    And a "TM_AetherBlockingDoor" is set in the wall at (122, 100)
+    And 75 "Silver" are stored at (125, 100)
+    And a ghost thief "Boo" stands at (108, 100)
+    When the game runs until the ghost "Boo" has lost its cloak, at most 3000 ticks
+    And the game runs until the ghost "Boo" carries loot, at most 4000 ticks
+    Then from the break of its cloak on, the ghost "Boo" has never moved more than one cell at a time
+    When the game runs until the ghost "Boo" has left, at most 10000 ticks
+    Then from the break of its cloak on, the ghost "Boo" has never moved more than one cell at a time
+    And the home side has no "Silver"
+    And no errors were logged
+
+  # The straight line from the ghost to the goods is a diagonal through the missing corner (122, 97),
+  # and on to (123, 98) between the two walls beside it.
+  @phase13 @t099
+  Scenario: T099b - an aether room without its corner blocks, approached diagonally, still breaks the cloak
+    Given there is nothing on the home side that ghosts may steal
+    And a closed room of "TM_AetherBlockingWall" stands from (122, 97) to (128, 103)
+    And what was built from (122, 97) to (122, 97) is taken down
+    And what was built from (128, 97) to (128, 97) is taken down
+    And what was built from (122, 103) to (122, 103) is taken down
+    And what was built from (128, 103) to (128, 103) is taken down
+    And 75 "Silver" are stored at (125, 100)
+    And a ghost thief "Boo" stands at (115, 90)
+    When the game runs until the ghost "Boo" has lost its cloak, at most 3000 ticks
+    Then the ghost "Boo" has been on the cell (122, 97)
+    And the ghost "Boo" stands inside the walls from (122, 97) to (128, 103)
+    And the ghost "Boo" has never been inside something solid with its cloak broken
+    And nothing built for the test has been damaged or destroyed
+    And no errors were logged
+
+  @phase13 @t099
+  Scenario: T099c SC-002 - the portal closes on a ghost gliding over an undiscovered place, and its loot lands in a discovered one
+    Given there is nothing on the home side that ghosts may steal
+    And a ghost thief "Boo" stands at (122, 100)
+    And the ghost "Boo" is given 75 "Silver" as loot
+    And the cells from (108, 94) to (118, 106) are undiscovered
+    And I take a census of the colony
+    When the game runs until the ghost "Boo" is on the cell (113, 100), at most 3000 ticks
+    And the portal is closed early
+    Then no ghost thieves are on the map
+    And what the ghost "Boo" dropped lies in a discovered place, free to use
+    And the census shows nothing lost and nothing duplicated
+    And no errors were logged
+
+  @phase13 @t099
+  Scenario: T099c - a cloak broken over an undiscovered place puts the ghost in a discovered one, with its loot
+    Given there is nothing on the home side that ghosts may steal
+    And a ghost thief "Boo" stands at (122, 100)
+    And the ghost "Boo" is given 75 "Silver" as loot
+    And the cells from (108, 94) to (118, 106) are undiscovered
+    When the game runs until the ghost "Boo" is on the cell (113, 100), at most 3000 ticks
+    And the blast of an aether silence grenade hits the ghost "Boo"
+    Then the ghost "Boo" has lost its cloak
+    And the ghost "Boo" stands on a free cell within 8 cells of (113, 100)
+    And the ghost "Boo" carries loot
+    And no errors were logged
+
+  @phase13 @t099
+  Scenario: T099d - a mage beside a ghost in a closed door can't touch it until it is out of the door
+    Given there is nothing on the home side that ghosts may steal
+    And a solid block of "Wall" stands from (112, 96) to (112, 104)
+    And a "Door" is set in the wall at (112, 100)
+    And a ghost thief "Boo" stands at (122, 100)
+    And the ghost "Boo" is given 75 "Silver" as loot
+    When the game runs until the ghost "Boo" is on the cell (112, 100), at most 3000 ticks
+    And the ghost "Boo" is stunned where it is
+    Then the ghost "Boo" is inside something solid
+    Given a colonist named "Ana" stands at (113, 100)
+    And "Ana" is a mage with full mana
+    When everyone in "Ana" is interrupted and drafted
+    And I press the Break cloak button of the ghost "Boo"
+    And the game runs for 600 ticks
+    Then the ghost "Boo" still has its cloak
+    And "Ana" is on the way to break the cloak of "Boo"
+    And the mana of "Ana" is between 99 and 100 percent
+    When what was built from (112, 100) to (112, 100) is taken down
+    And the game runs until the ghost "Boo" has lost its cloak, at most 300 ticks
+    Then "Ana" was next to the ghost "Boo" when the cloak broke
+    And no errors were logged
+
+  # Walls north, south, east and west of the ghost: every diagonal cell is across a sealed corner.
+  @phase13 @t099
+  Scenario: T099d - a mage across a sealed corner from a ghost can't touch it until a wall is gone
+    Given there is nothing on the home side that ghosts may steal
+    And a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is held where it is
+    And a solid block of "Wall" stands from (116, 100) to (116, 100)
+    And a solid block of "Wall" stands from (114, 100) to (114, 100)
+    And a solid block of "Wall" stands from (115, 101) to (115, 101)
+    And a solid block of "Wall" stands from (115, 99) to (115, 99)
+    And a colonist named "Ana" stands at (116, 101)
+    And "Ana" is a mage with full mana
+    When everyone in "Ana" is interrupted and drafted
+    And I press the Break cloak button of the ghost "Boo"
+    And the game runs for 600 ticks
+    Then the ghost "Boo" still has its cloak
+    And "Ana" is on the way to break the cloak of "Boo"
+    And the mana of "Ana" is between 99 and 100 percent
+    When what was built from (116, 100) to (116, 100) is taken down
+    And the game runs until the ghost "Boo" has lost its cloak, at most 300 ticks
+    Then "Ana" was next to the ghost "Boo" when the cloak broke
+    And no errors were logged
+
+  # 700 silver of cloth is several stacks' worth; the source stack stays 17 cells from the drop.
+  @phase13 @t099
+  Scenario: T099f SC-002 - a load of more than one stack is dropped in pieces that are all free to use
+    Given there is nothing on the home side that ghosts may steal
+    And a single stack of 1000 "Cloth" lies at (135, 100)
+    And I take a census of the colony
+    And a ghost thief "Boo" stands at (125, 100)
+    And the value the ghost "Boo" takes is set to 700 silver
+    When the game runs until the ghost "Boo" carries loot, at most 3000 ticks
+    Then the ghost "Boo" carries more than one stack of "Cloth"
+    When the game runs until the ghost "Boo" is on the cell (118, 100), at most 3000 ticks
+    And the portal is closed early
+    Then what the ghost "Boo" dropped lies in several pieces, every one free to use
+    And the census shows nothing lost and nothing duplicated
+    And no errors were logged
+
   # --- how many, how much (C11): US6-26 to US6-28 ------------------------------------------------------------
 
   @phase13 @c11
