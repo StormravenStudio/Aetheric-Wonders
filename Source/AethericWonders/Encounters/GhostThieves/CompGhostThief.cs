@@ -14,8 +14,9 @@ namespace AethericWonders
         /// <summary>Its speed is multiplied by this while it carries loot.</summary>
         public float loadedSpeedFactor = 0.45f;
 
-        /// <summary>One ghost takes no more of a stack than is worth this.</summary>
-        public float maxLootValue = 500f;
+        /// <summary>The range, in silver, of what one ghost takes, unless the options say
+        /// otherwise.</summary>
+        public IntRange lootValue = new IntRange(300, 700);
 
         /// <summary>How long a ghost with empty hands stays when there is nothing to
         /// steal.</summary>
@@ -52,7 +53,29 @@ namespace AethericWonders
         /// <summary>Since when there has been nothing to steal, or -1.</summary>
         public int nothingSince = -1;
 
+        /// <summary>What this ghost takes, in silver; 0 until picked.</summary>
+        public int lootValue;
+
         public CompProperties_GhostThief Props => (CompProperties_GhostThief)props;
+
+        /// <summary>The ghost's numbers, for where there is no ghost at hand.</summary>
+        public static CompProperties_GhostThief Numbers =>
+            AethericWondersDefOf.AW_GhostThief.race.GetCompProperties<CompProperties_GhostThief>();
+
+        /// <summary>Picked once, on arrival; a ghost from an older save picks when first
+        /// asked.</summary>
+        public int LootValue
+        {
+            get
+            {
+                if (lootValue <= 0)
+                {
+                    IntRange range = AethericWondersMod.Settings.GhostLoot(Props.lootValue);
+                    lootValue = Rand.RangeInclusive(range.min, range.max);
+                }
+                return lootValue;
+            }
+        }
 
         private Pawn_GhostThief Ghost => (Pawn_GhostThief)parent;
 
@@ -65,6 +88,10 @@ namespace AethericWonders
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
+            if (!respawningAfterLoad)
+            {
+                _ = LootValue;
+            }
             SetDuty();
         }
 
@@ -135,6 +162,7 @@ namespace AethericWonders
             Scribe_Values.Look(ref cloaked, "cloaked", true);
             Scribe_Values.Look(ref resilience, "resilience", Props.resilience);
             Scribe_Values.Look(ref nothingSince, "nothingSince", -1);
+            Scribe_Values.Look(ref lootValue, "lootValue", 0);
             Scribe_References.Look(ref target, "target");
             Scribe_References.Look(ref altar, "altar");
         }

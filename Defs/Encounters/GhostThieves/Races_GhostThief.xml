@@ -52,8 +52,9 @@
         <!-- Damage it takes, once uncloaked, before it drops everything. -->
         <resilience>400</resilience>
         <loadedSpeedFactor>0.45</loadedSpeedFactor>
-        <!-- One ghost takes no more of a stack than is worth this, but at least one. -->
-        <maxLootValue>500</maxLootValue>
+        <!-- Each ghost picks a value in silver from this range and takes no more of a stack than is
+             worth it, but at least one. The mod options can change the range. -->
+        <lootValue>300~700</lootValue>
         <emptyHandedTicks>2500</emptyHandedTicks>
         <!-- What it costs a mage in mana to break the cloak, by touch. -->
         <breakCloakMana>0.15</breakCloakMana>

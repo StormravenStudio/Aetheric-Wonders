@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using HarmonyLib;
@@ -158,6 +159,39 @@ namespace AethericWonders.Steps
                 .Select(c => c.Position.DistanceTo(pawn.Position))
                 .DefaultIfEmpty(float.MaxValue)
                 .Min();
+        }
+
+        [Then("{int} newcomers have come through")]
+        public Task HowMany(PickleContext ctx, int expected)
+        {
+            return OnMain(() =>
+            {
+                int count = Newcomers(ctx).Count;
+                ctx.Assert(count == expected, $"{count} came through");
+            });
+        }
+
+        /// <summary>Puts the number straight into the game's wealth count, which then stands until
+        /// the game counts again, thousands of ticks later.</summary>
+        [Given("the colony's wealth is taken to be {int}")]
+        public Task Wealth(PickleContext ctx, int wealth)
+        {
+            return OnMain(() =>
+            {
+                WealthWatcher watcher = TestState.Of(ctx).Home(ctx).wealthWatcher;
+                Set(watcher, "lastCountTick", Find.TickManager.TicksGame);
+                Set(watcher, "wealthItems", wealth);
+                Set(watcher, "wealthBuildings", 0);
+                Set(watcher, "wealthPawns", 0);
+                float now = watcher.WealthTotal;
+                ctx.Require(now == wealth, $"the colony's wealth could not be set: it is {now}");
+            });
+        }
+
+        private static void Set(WealthWatcher watcher, string name, int value)
+        {
+            FieldInfo field = AccessTools.Field(typeof(WealthWatcher), name);
+            field.SetValue(watcher, Convert.ChangeType(value, field.FieldType));
         }
 
         [Then("the newcomers are hostile elementals")]

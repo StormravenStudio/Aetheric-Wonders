@@ -67,8 +67,8 @@ namespace AethericWonders
     /// <summary>Goes to the stack and takes as much of it as a ghost takes.</summary>
     public class JobDriver_GhostSteal : JobDriver
     {
-        public override bool TryMakePreToilReservations(bool errorOnFailed) =>
-            pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
+        // No reservation: several ghosts may share a stack (TheftRules.ChooseTarget).
+        public override bool TryMakePreToilReservations(bool errorOnFailed) => true;
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
@@ -78,7 +78,8 @@ namespace AethericWonders
             take.initAction = () =>
             {
                 Thing thing = job.targetA.Thing;
-                ((Pawn_GhostThief)pawn).TakeLoot(thing, TheftRules.CountToTake(thing));
+                var ghost = (Pawn_GhostThief)pawn;
+                ghost.TakeLoot(thing, TheftRules.CountToTake(thing, ghost.Comp.LootValue));
             };
             take.defaultCompleteMode = ToilCompleteMode.Instant;
             yield return take;

@@ -40,6 +40,7 @@ namespace AethericWonders.Steps
             public readonly HashSet<ThingDef> Chosen = new HashSet<ThingDef>();
             public readonly List<Thing> Suppressor = new List<Thing>();
             public float Speed;
+            public int Value;
             public string Drawn;
             public Thing Turret;
         }
@@ -439,6 +440,150 @@ namespace AethericWonders.Steps
                     m.text.StartsWith(start, StringComparison.Ordinal)
                     && m.text.IndexOf(label, StringComparison.OrdinalIgnoreCase) >= 0),
                     "there is no message about the " + label);
+            });
+        }
+
+        // --- how much (C11) --------------------------------------------------------------------------
+
+        /// <summary>Spawned small and then filled up, far above the normal limit, which the game
+        /// would cut off at spawning. Forbidden, so that no colonist carries it about; ghosts don't
+        /// care.</summary>
+        [Given(@"a single stack of {int} {string} lies at \({int}, {int}\)")]
+        public Task SingleStack(PickleContext ctx, int count, string defName, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                ThingDef def = Named(ctx, defName);
+                Map home = TestState.Of(ctx).Home(ctx);
+                Thing thing = GenSpawn.Spawn(Make(def), new IntVec3(x, 0, z), home);
+                thing.stackCount = count;
+                thing.SetForbidden(true, warnOnFail: false);
+                TestState.Of(ctx).PlacedDefs.Add(def);
+            });
+        }
+
+        [Then("the value the ghost {string} takes is between {int} and {int} silver")]
+        public Task ValueBetween(PickleContext ctx, string name, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                // The field, not the property: the value has to be there already.
+                int value = Present(ctx, name).Comp.lootValue;
+                ctx.Assert(value >= low && value <= high, $"the ghost {name} takes {value} silver");
+            });
+        }
+
+        [Given("the value the ghost {string} takes is set to {int} silver")]
+        public Task SetValue(PickleContext ctx, string name, int value)
+        {
+            return OnMain(() => { Present(ctx, name).Comp.lootValue = value; });
+        }
+
+        [Then("{int} ghosts arriving pick values between {int} and {int} silver, not all the same")]
+        public Task ManyValues(PickleContext ctx, int count, int low, int high)
+        {
+            return OnMain(() =>
+            {
+                var values = new List<int>();
+                for (int i = 0; i < count; i++)
+                {
+                    Pawn_GhostThief ghost = Spawn(ctx, new IntVec3(108, 0, 100));
+                    values.Add(ghost.Comp.lootValue);
+                    ghost.Destroy();
+                }
+                ctx.Assert(values.All(v => v >= low && v <= high), "picked: " + string.Join(", ", values));
+                ctx.Assert(values.Distinct().Count() > 1, "all picked " + values[0]);
+            });
+        }
+
+        [Given("I note the value the ghost {string} takes")]
+        public Task NoteValue(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                int value = Present(ctx, name).Comp.lootValue;
+                ctx.Require(value > 0, "no value was picked");
+                Of(ctx).Value = value;
+            });
+        }
+
+        [Then("the value the ghost {string} takes is the noted one")]
+        public Task SameValue(PickleContext ctx, string name)
+        {
+            return OnMain(() =>
+            {
+                ctx.Require(Of(ctx).Value > 0, "no value was noted");
+                int value = Present(ctx, name).Comp.lootValue;
+                ctx.Assert(value == Of(ctx).Value, $"it takes {value}, noted {Of(ctx).Value}");
+            });
+        }
+
+        private static Thing LootOf(PickleContext ctx, string name)
+        {
+            Thing loot = Present(ctx, name).Loot;
+            ctx.Assert(loot != null, $"the ghost {name} carries nothing");
+            return loot;
+        }
+
+        [Then("the loot of the ghost {string} is worth at most {int} silver and at least {int} silver less one item")]
+        public Task Worth(PickleContext ctx, string name, int most, int least)
+        {
+            return OnMain(() =>
+            {
+                Thing loot = LootOf(ctx, name);
+                float worth = loot.stackCount * loot.MarketValue;
+                ctx.Assert(worth <= most + 0.01f && worth >= least - loot.MarketValue - 0.01f,
+                    $"{loot.stackCount} {loot.def.defName} are worth {worth} silver");
+            });
+        }
+
+        [Then("the ghost {string} carries {int} {string}")]
+        public Task CarriesCount(PickleContext ctx, string name, int count, string defName)
+        {
+            return OnMain(() =>
+            {
+                Thing loot = LootOf(ctx, name);
+                ctx.Assert(loot.def == Named(ctx, defName) && loot.stackCount == count,
+                    $"the ghost {name} carries {loot.stackCount} {loot.def.defName}");
+            });
+        }
+
+        [Then(@"the stack at \({int}, {int}) holds {int} {string} less what the ghost {string} carries")]
+        public Task Rest(PickleContext ctx, int x, int z, int count, string defName, string name)
+        {
+            return OnMain(() =>
+            {
+                Thing loot = LootOf(ctx, name);
+                ThingDef def = Named(ctx, defName);
+                int there = new IntVec3(x, 0, z).GetThingList(TestState.Of(ctx).Home(ctx))
+                    .Where(t => t.def == def).Sum(t => t.stackCount);
+                ctx.Assert(there == count - loot.stackCount, $"{there} lie there, {loot.stackCount} are carried");
+            });
+        }
+
+        [Then(@"the ghost {string} is heading for the stack at \({int}, {int}\)")]
+        public Task ForStack(PickleContext ctx, string name, int x, int z)
+        {
+            return OnMain(() =>
+            {
+                Pawn_GhostThief ghost = Present(ctx, name);
+                ctx.Assert(ghost.CurJobDef == AethericWondersDefOf.AW_GhostSteal
+                    && ghost.CurJob.targetA.Thing.Position == new IntVec3(x, 0, z), $"it does {ghost.CurJob}");
+            });
+        }
+
+        [Then("the ghosts together carry at most {int} {string}")]
+        public Task Together(PickleContext ctx, int most, string defName)
+        {
+            return OnMain(() =>
+            {
+                ThingDef def = Named(ctx, defName);
+                ctx.Require(Of(ctx).Ghosts.Count > 0, "there are no ghosts");
+                int carried = Of(ctx).Ghosts.Keys.ToList()
+                    .Select(n => Ghost(ctx, n).Loot)
+                    .Where(loot => loot != null && loot.def == def)
+                    .Sum(loot => loot.stackCount);
+                ctx.Assert(carried <= most, $"they carry {carried} {defName}");
             });
         }
 

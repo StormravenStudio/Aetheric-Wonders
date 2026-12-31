@@ -267,9 +267,10 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 **Part C: how many, how much (C11)**
 
-- [ ] T090 [US6] `countByWealth` as steps with the new numbers (`EncounterWorker_GhostThieves.cs`, `Encounter_GhostThieves.xml`); `lootValue` as a range, picked once for each ghost and saved; shared stacks instead of reservations (`TheftRules.cs`, `CompGhostThief.cs`, `GhostJobs.cs`)
-- [ ] T091 [US8] The ghosts' options through `EncounterWorker.DoOptions`, saved in `AethericWondersSettings.cs`, reset with the rest. The window scrolls if it no longer fits
-- [ ] T092 [US6] [US8] Steps for Part C, with a stack far above the normal limit for US6-27 and US6-28. Lead: run the C11 scenarios and all of us8
+- [x] T090 [US6] `countByWealth` as steps with the new numbers (`EncounterWorker_GhostThieves.cs`, `Encounter_GhostThieves.xml`); `lootValue` as a range, picked once for each ghost and saved; shared stacks instead of reservations (`TheftRules.cs`, `CompGhostThief.cs`, `GhostJobs.cs`)
+- [x] T091 [US8] The ghosts' options through `EncounterWorker.DoOptions`, saved in `AethericWondersSettings.cs`, reset with the rest. The window scrolls if it no longer fits
+- [x] T092 [US6] [US8] Steps for Part C, with a stack far above the normal limit for US6-27 and US6-28. Lead: run the C11 scenarios and all of us8
+  - Built, not run (2026-12-30): none of the C11, us8 or options window scenarios has been run
 
 **Then**
 

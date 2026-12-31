@@ -27,13 +27,13 @@
     <letterDef>NegativeEvent</letterDef>
     <workerProperties Class="AethericWonders.GhostThievesProperties">
       <pawnKind>AW_GhostThief</pawnKind>
+      <!-- From this home colony wealth on, so many at once. The mod options can change the counts. -->
       <countByWealth>
-        <points>
-          <li>(0, 1)</li>
-          <li>(50000, 1)</li>
-          <li>(100000, 2)</li>
-          <li>(200000, 3)</li>
-        </points>
+        <li><wealth>0</wealth><count>2</count></li>
+        <li><wealth>50000</wealth><count>3</count></li>
+        <li><wealth>150000</wealth><count>5</count></li>
+        <li><wealth>300000</wealth><count>6</count></li>
+        <li><wealth>500000</wealth><count>8</count></li>
       </countByWealth>
     </workerProperties>
   </AethericWonders.EncounterDef>
