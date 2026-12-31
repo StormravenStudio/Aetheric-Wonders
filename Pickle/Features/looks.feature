@@ -2,7 +2,7 @@ Feature: Aether Portal - look states
   One scenario per way the feature can look, each ending in named screenshots, for the Lead
   Developer's look check. Run with -Filter @looks. The pictures are the point; the steps before them
   only put the thing in the state. The art starts as placeholders, so run these again after art rounds.
-  Each scenario says in a tag which phase of tasks.md it needs (@phase3 to @phase11).
+  Each scenario says in a tag which phase of tasks.md it needs (@phase3 to @phase13).
 
   The altar's centre is at (100, 100). Its crystals reach about 2.5 cells out, so a 10 cell zoom
   fits everything.
@@ -444,6 +444,35 @@ Feature: Aether Portal - look states
     Then I take a screenshot "ghost-break-cloak-menu"
     And I close all dialogs
 
+  # No ticks after the ghost has reached the middle of the wall, so that it stays there. The camera
+  # moves only then, so that the ghost is drawn where it is.
+  @looks @phase13 @c9
+  Scenario: Look - a cloaked ghost gliding through a wall with its loot
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    And there is nothing on the home side that ghosts may steal
+    And a solid block of "Wall" stands from (110, 97) to (112, 103)
+    And a ghost thief "Boo" stands at (115, 100)
+    And the ghost "Boo" is given 75 "Silver" as loot
+    When the game runs until the ghost "Boo" is on the cell (111, 100), at most 3000 ticks
+    And I move the camera to (111, 100)
+    And I zoom the camera to 8 cells
+    Then the ghost "Boo" is inside something solid
+    And I take a screenshot "ghost-gliding-through-wall"
+
+  @looks @phase13 @c9
+  Scenario: Look - a ghost just uncloaked beside an aether wall
+    Given a fully charged portal altar stands at (100, 100)
+    And the portal is opened
+    And there is nothing on the home side that ghosts may steal
+    And a closed room of "TM_AetherBlockingWall" stands from (122, 97) to (128, 103)
+    And 75 "Silver" are stored at (125, 100)
+    And a ghost thief "Boo" stands at (115, 100)
+    When the game runs until the ghost "Boo" has lost its cloak, at most 3000 ticks
+    And I move the camera to (124, 100)
+    And I zoom the camera to 9 cells
+    Then I take a screenshot "ghost-uncloaked-by-aether-wall"
+
   # --- windows, alerts and messages -------------------------------------------------------------------------
 
   @looks @phase3
@@ -500,6 +529,24 @@ Feature: Aether Portal - look states
     When I open the mod options
     And the game runs for 30 ticks
     Then I take a screenshot "options-window"
+    And I close all dialogs
+
+  @looks @phase13 @c11
+  Scenario: Look - the options window with the ghosts' options
+    When I open the mod options
+    And I scroll the mod options to the ghosts' options
+    And the game runs for 30 ticks
+    Then the mod options show 2 ghosts from a colony wealth of 0
+    And I take a screenshot "options-window-ghosts"
+    And I close all dialogs
+
+  @looks @phase13 @c11
+  Scenario: Look - the options window with ghost thieves switched off
+    Given the "ghost thieves" encounter is switched off in the options
+    When I open the mod options
+    And the game runs for 30 ticks
+    Then the mod options show no ghost numbers and no loot range
+    And I take a screenshot "options-window-ghosts-off"
     And I close all dialogs
 
   # "options-window" above is the look with no pump measured.

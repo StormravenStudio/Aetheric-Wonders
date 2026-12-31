@@ -159,6 +159,8 @@ The altar closes the trip when it leaves the map for any reason. The game compon
 
 What is said here about the game's own code is from general knowledge of it and was not looked up for this version. T081 checks it before anything is built on it.
 
+**T081 so far (2026-12-30):** building the probe confirmed that `LordJob.CanOpenAnyDoor(Pawn)` exists in 1.7 and can be overridden. Nothing has been checked in the running game yet.
+
 **Gliding.** The game's pathfinder has no movement through walls to switch on. So a cloaked ghost doesn't use it: a toil of ours keeps the pather stopped and moves the ghost along the straight line to its goal, one cell at a time, setting its `Position` each time as many ticks have passed as its own move speed needs for that step (straight or diagonal). The game's drawing smooths the way between cells by itself; if that looks jerky, the ghost overrides its own drawn position.
 
 - Gliding to a stack ends on the stack's cell, or beside it if that cell is solid. Gliding to the altar ends at the first cell that touches it.

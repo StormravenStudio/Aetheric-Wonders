@@ -10,12 +10,12 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | `us3-build-and-tear-open.feature` | US3 | 3 to 5 | 20 |
 | `us4-charging.feature` | US4 | 3 to 6 | 32 |
 | `us5-elementals.feature` | US5 | 3, 4, 7 | 11 |
-| `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8 | 44 |
+| `us6-ghost-thieves.feature` | US6 | 3, 4, 7, 8; `@phase13` 13 | 43 before phase 13, plus its new rows |
 | `us7-make-it-safer.feature` | US7 | 3 to 9; FR-036 12 | 20 |
 | `us8-set-to-taste.feature` | US8 | 3 to 10 | 29 |
 | `looks.feature` | look check | each tagged `@phase3` to `@phase11` | 44 |
 
-295 scenario runs in all.
+298 passed and 2 were skipped before phase 13 (tasks.md, run of 2026-12-28). Phase 13 adds scenarios to loads-cleanly, us6, us8 and looks: run them with `-Filter @phase13`, or one part with `@c9`, `@c10`, `@c11`.
 
 ## Running
 
@@ -93,6 +93,19 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | US6-6, FR-022 (which mage goes) | us6: US6-6 (3) | nearest; passed over without mana; two ghosts and two presses, and "already on the way". Downed, mental state, no path, other map: not covered |
 | US6-17 to US6-19 | us6: same numbers | looks: `ghost-break-cloak-button`, `ghost-break-cloak-menu` |
 | US6-15 | us6: US6-15 | `@ce`, plus the whole file in that setup |
+| US6-20 | us6: US6-20 (4) | walls, rock, no door, closed door; the last through the real encounter |
+| US6-21 | us6: US6-21 (11) | all nine aether walls and doors, an open one, and going outwards |
+| US6-22 | us6: US6-22 (7) | game doors, aether doors, a forbidden one; walls stop it |
+| US6-23 | us6: US6-23 (2) | grenade and suppressor; the ghost is stunned inside the wall so that it can't glide out first |
+| US6-24 | us6: US6-24 | |
+| US6-25 | us6: US6-25 (3) | moving ghost, inside a wall, walled off |
+| US6-26 | us6: US6-26 (10) | the colony's wealth is set by a step |
+| US6-27 | us6: US6-27 (4), FR-040 | |
+| US6-28 | us6: US6-28 (2) | |
+| US8-11 | us8: US8-11 (3) | looks: `options-window-ghosts`, `-ghosts-off` |
+| US8-12 | us8: US8-12 (4) | |
+| US8-13 | us8: US8-13 | |
+| US8-14 | us8: US8-14 (2) | "only what was changed is saved" (data-model): code review. A real restart: manual M10 |
 | Loot shown in front of a ghost (customer's new look) | us6: US6-3 (3) | four directions; nothing when empty handed |
 | US7-1 to US7-7 | us7: same numbers | US7-3 "clearly different" also by the look check |
 | Upgrading while the portal is open (decided) | us7: the second US7-4 | odds use the step at each roll |
@@ -119,7 +132,11 @@ For task T003 and every build run after it. The scenarios are in `Pickle/Feature
 | Animals that can't be led; modded animals | not covered (open question 5); modded animals manual M4 |
 | Babies and small children | us1: Edge (2), `@biotech`; crying and giggling babies (2), `@biotech` |
 | An adult in a mental state is still refused | us1: Edge |
-| Ghost cut off | us6: Edge |
+| Ghost cut off: cloaked glides through, uncloaked waits | us6: the two "Edge - ... cut off from the portal" scenarios; US6-22 |
+| Nothing free beyond an aether wall | us6: Edge (2: backed by rock, by wall). The last fallback, no free spot up to the goal: not covered |
+| Cloaked ghost with nothing left to take, inside a wall | us6: Edge (see the report's ambiguity: wait or leave) |
+| Goods in undiscovered places | us6: Edge |
+| Order to a mage ends | us6: FR-022 (4) |
 | Ghost loot dropped however it goes | us6: Edge SC-002, US6-8, US6-11 |
 | Aether off with ghosts about | us6: Edge (2) |
 | Both encounters at once | us6: Edge |
@@ -179,6 +196,9 @@ Ghosts (customer's new look): a hooded cloak with glowing eyes, no arms, a round
 | Low-time warning | `low-time-warning` |
 | Close-early confirmation | `close-early-confirmation` |
 | Options window | `options-window` |
+| A cloaked ghost gliding through a wall | `ghost-gliding-through-wall` |
+| A ghost just uncloaked beside an aether wall | `ghost-uncloaked-by-aether-wall` |
+| Options window with the ghosts' options, and with ghosts off | `options-window-ghosts`, `-ghosts-off` |
 
 Manual: ripples and other movement (M6); the "give up the animals" button on the world map (M5).
 
@@ -435,7 +455,7 @@ For looks: `everyone in {string} is placed on the portal back`.
 | `right-clicking the ghost {string} with {string} selected offers Break cloak greyed out, with a reason` / `... shows no Break cloak line` | The game's right-click menu: a disabled Break cloak line with more text than the label / no line with that label |
 | `I open the right-click menu of the ghost {string} with {string} selected` | Look: select the pawn and leave that menu open on screen |
 | `the game runs until the ghost {string} has lost its cloak, at most {int} ticks` | |
-| `{string} stayed at least {int} cells away from the ghost {string}` | At the moment of the cast |
+| `{string} stayed at least {int} cells away from the ghost {string}` | No longer used since change C10 (there is no cast) |
 | `{string} starts {word}` / `{string} has a mental break` | us1: put a baby into the game's `crying` or `giggling` state; put an adult into a sad wander. Require the pawn is then in a mental state |
 | `{string} is drafted and free to fire` / `a powered turret stands at ({int}, {int})` | Fire at will; turret with power and fuel |
 | `the ghost {string} is held where it is` | Stays put but remains a normal target (not stunned in a way that stops others targeting it) |
@@ -505,6 +525,57 @@ Changes to the chance and weights are in memory only, last through a save and re
 | `the altar shows no surprise` | The drawing code draws no surprise picture; with a portal open it draws the black hole |
 | `the open trip's saved surprise is changed to {string}` | Write the name straight into the trip's `surprise`, without checking it |
 | `the open portal is changed to the surprise {string}` | Through the same code as the debug action, whatever the weight |
+
+### Phase 13 (changes C9 to C11)
+
+"Solid" means a cell a pawn can't stand in (a wall, rock). "Free" means walkable, discovered and not a door. Every rectangle includes both corners. Building steps spawn finished buildings, with default stuff where needed and the player's faction only where the Def can have one (rock can't). The recorder notes each ghost's cell, cloak and door openings after every tick, and is cleared between scenarios.
+
+| Step | Must do or check |
+|---|---|
+| `a closed room of {string} stands from ({int}, {int}) to ({int}, {int})` | That building on every edge cell of the rectangle |
+| `a solid block of {string} stands from ({int}, {int}) to ({int}, {int})` | That building on every cell |
+| `a {string} is set in the wall at ({int}, {int})` | Replace the wall there with that door, turned to fit; no power needed |
+| `the door at ({int}, {int}) is standing open` / `... is forbidden` | Held open and really open / forbidden by the player |
+| `the door at ({int}, {int}) has been opened` / `no door has been opened` | From what was recorded over the ticks, not only its state now |
+| `nothing built for the test has been damaged or destroyed` | Everything the building steps placed: there, at full hit points |
+| `what was built from ({int}, {int}) to ({int}, {int}) is taken down` | Destroy the buildings in the rectangle, also those of `the ghost {string} is walled in` |
+| `the cells from ({int}, {int}) to ({int}, {int}) are undiscovered` | Fog them |
+| `the ghost {string} has been on the cell ({int}, {int})` | Recorded |
+| `every cell the ghost {string} has been on is in row {int}` | Recorded |
+| `the ghost {string} has never been inside something solid with its cloak broken` | Recorded after every tick. A closed door the ghost is walking through is not solid |
+| `the ghost {string} is inside something solid` | Now |
+| `the ghost {string} stands inside the walls from ({int}, {int}) to ({int}, {int})` | On a cell within the edge |
+| `the ghost {string} stands on a free cell within {int} cells of ({int}, {int})` | |
+| `the ghost {string} is gone or stands on a free cell` | |
+| `the game runs until the ghost {string} is on the cell ({int}, {int}), at most {int} ticks` | Stops on the first tick it is there |
+| `the ghost {string} is stunned where it is` | Stunned for 600 ticks by the game's own stunner; no new job, position kept |
+| `I note where the ghost {string} is` / `the ghost {string} is where it was noted` | Its cell, also after a load |
+| `{string} was next to the ghost {string} when the cloak broke` | Within one cell (diagonal too) at that moment, and the ghost's cell not solid |
+| `the cloak of {string} broke as soon as {string} stood next to it` | The first tick with the two touching is the tick of the break, or the one before |
+| `{string} is within {int} cells of the ghost {string}` | |
+| `the colony's wealth is taken to be {int}` | The home map's wealth total reads exactly this until the scenario ends; no recount |
+| `{int} newcomers have come through` | Exactly that many from the last forced encounter |
+| `a single stack of {int} {string} lies at ({int}, {int})` | One stack, also above the stack limit, unforbidden; counted by the census |
+| `the stack at ({int}, {int}) holds {int} {string} less what the ghost {string} carries` | |
+| `the ghost {string} is heading for the stack at ({int}, {int})` | Its target is that stack |
+| `the ghost {string} carries {int} {string}` | Exactly |
+| `the ghosts together carry at most {int} {string}` | All ghosts on the home map |
+| `the loot of the ghost {string} is worth at most {int} silver and at least {int} silver less one item` | Count times one item's market value |
+| `the value the ghost {string} takes is between {int} and {int} silver` | Its picked `lootValue` |
+| `the value the ghost {string} takes is set to {int} silver` | Overwrite it, before it picks anything up |
+| `I note the value the ghost {string} takes` / `the value the ghost {string} takes is the noted one` | |
+| `{int} ghosts arriving pick values between {int} and {int} silver, not all the same` | Spawn that many as the encounter does, check, remove them |
+| `the number of ghosts from a colony wealth of {int} is set to {int}` / `... is {int}` | The setting for the step that starts at that wealth |
+| `the option for what one ghost takes is set to {int} to {int} silver` / `what one ghost takes is {int} to {int} silver in the options` | |
+| `the mod options show {int} ghosts from a colony wealth of {int}` | What the window draws |
+| `the mod options show what one ghost takes as {int} to {int} silver` | What the window draws |
+| `the mod options offer each number of ghosts from {int} to {int}` / `... offer what one ghost takes from {int} to {int} silver` | The widgets' own limits |
+| `the mod options show no ghost numbers and no loot range` | None of those widgets or texts was drawn |
+| `I set the lowest value one ghost takes to {int} silver in the mod options` | Through the window's own widget, as a player drags it |
+| `the lowest value one ghost takes is not above the highest` | |
+| `I scroll the mod options to the ghosts' options` | So that all of them are on screen; does nothing if the window doesn't scroll |
+
+Also change the existing step `the mod options are saved and read back from disk`: it copies only the older settings back, so it must take over the ghost numbers and the range too.
 
 ## Test map (the master test save)
 
