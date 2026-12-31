@@ -245,7 +245,7 @@ Run 2026-12-25: us8 16 of 16, us4 26 of 26, loads-cleanly 7 of 7.
 
 **Tests first**
 
-- [ ] T082 [US6] [US8] QA Analyst: tests for US6-20 to US6-28, US8-11 to US8-14 and the new edge cases, tagged `@phase13`, and a `@looks` scenario each for a ghost gliding through a wall, a ghost just uncloaked beside an aether wall, and the options window with the ghosts' options. Correct what the changes contradict: US6-6 and US6-17 ("stayed at least 5 cells away"), and "Edge - a ghost cut off from the portal", which now needs a broken cloak. Check the rest of us6 and us8 against the spec, and update `test-plan.md`
+- [x] T082 [US6] [US8] QA Analyst: tests for US6-20 to US6-28, US8-11 to US8-14 and the new edge cases, tagged `@phase13`, and a `@looks` scenario each for a ghost gliding through a wall, a ghost just uncloaked beside an aether wall, and the options window with the ghosts' options. Correct what the changes contradict: US6-6 and US6-17 ("stayed at least 5 cells away"), and "Edge - a ghost cut off from the portal", which now needs a broken cloak. Check the rest of us6 and us8 against the spec, and update `test-plan.md`
 
 **First: what everything rests on**
 
