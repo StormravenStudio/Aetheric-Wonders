@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -41,7 +42,7 @@ namespace AethericWonders.Steps
                 ctx.Require(pawn.training != null, name + " can't be trained");
                 Train(pawn);
                 state.Pawns[name] = pawn.thingIDNumber;
-                Log.Message(Prefix + $"{name} is a {kindName}, trained in: " + string.Join(", ",
+                Diag($"{name} is a {kindName}, trained in: " + string.Join(", ",
                     DefDatabase<TrainableDef>.AllDefsListForReading.Where(t => pawn.training.HasLearned(t))
                         .Select(t => t.defName)));
             });
@@ -131,6 +132,8 @@ namespace AethericWonders.Steps
         private static PickleContext clickOwner;
         private static string clickFacts;
         private static bool clickPatchesLogged;
+        private static bool fileBegun;
+        private const string DiagFolder = "E:/RimWorldDev/_investigations/aether-draftable";
 
         [When("I really right-click the middle of the portal back with {string} selected", TimeoutSeconds = 60)]
         public Task ClickMiddle(PickleContext ctx, string name)
@@ -176,7 +179,7 @@ namespace AethericWonders.Steps
                     pawn.drafter.Drafted = false;
                 }
                 ctx.Assert(!pawn.Drafted, name + " is still drafted");
-                Log.Message(Prefix + name + " is not drafted");
+                Diag(name + " is not drafted");
             });
         }
 
@@ -231,12 +234,40 @@ namespace AethericWonders.Steps
             // Only now, with the camera in place, is it known where on screen the spot is.
             await OnMain(() => CloseWindowsInTheWay(spot));
             await ctx.WaitFrames(20);
+            // First a trace, not judged: the event put in for the whole UI pass, to see where on
+            // the way to the selector it gets used.
             try
             {
                 await OnMain(() =>
                 {
+                    Diag($"---- {name}, {what}: trace of a whole UI pass (not judged)");
+                    ClickProbe.Install(spot, trace: true);
+                });
+                await PressAndRelease(ctx);
+            }
+            finally
+            {
+                await OnMain(() => { ClickProbe.Remove(); });
+            }
+            await OnMain(() =>
+            {
+                Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
+                foreach (FloatMenu menu in Find.WindowStack.Windows.OfType<FloatMenu>().ToList())
+                {
+                    Find.WindowStack.TryRemove(menu, false);
+                }
+                Find.Selector.ClearSelection();
+                Find.Selector.Select(pawn, playSound: false);
+                CloseWindowsInTheWay(spot);
+            });
+            await ctx.WaitFrames(20);
+            try
+            {
+                await OnMain(() =>
+                {
+                    Diag($"---- {name}, {what}: the click, put in just before Selector.SelectorOnGUI");
                     Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
-                    ClickProbe.Install(spot);
+                    ClickProbe.Install(spot, trace: false);
                     Vector2 ui = ClickProbe.UiSpot;
                     ctx.Require(ui.x > 0f && ui.y > 0f && ui.x < UI.screenWidth && ui.y < UI.screenHeight,
                         $"the spot is not on screen: {ui}");
@@ -249,10 +280,7 @@ namespace AethericWonders.Steps
                         + $"{Find.CameraDriver.ZoomRootSize}, window over the spot: "
                         + $"{(over == null ? "none" : over.GetType().Name)}, job before {Job(pawn)}");
                 });
-                await Deliver(ctx, EventType.MouseDown);
-                await ctx.WaitFrames(3);
-                await Deliver(ctx, EventType.MouseUp);
-                await ctx.WaitFrames(5);
+                await PressAndRelease(ctx);
                 await OnMain(() =>
                 {
                     Pawn pawn = TestState.Of(ctx).Pawn(ctx, name);
@@ -289,9 +317,35 @@ namespace AethericWonders.Steps
             foreach (Window window in WindowsInTheWay(ClickProbe.GuiOf(spot)).Where(w => !(w is MainTabWindow)).ToList())
             {
                 bool closed = Find.WindowStack.TryRemove(window, false);
-                Log.Message(Prefix + $"window in the way of the click, {window.GetType().FullName}: "
+                Diag($"window in the way of the click, {window.GetType().FullName}: "
                     + (closed ? "closed" : "could not be closed"));
             }
+        }
+
+        /// <summary>Every "[AW-diag]" line, in the log and, where the studio's folder for the
+        /// investigation is there, in a text file in it, begun anew with each game run.</summary>
+        private static void Diag(string line)
+        {
+            Log.Message(Prefix + line);
+            if (!Directory.Exists(DiagFolder))
+            {
+                return;
+            }
+            string path = Path.Combine(DiagFolder, "diag-click.txt");
+            if (!fileBegun)
+            {
+                File.WriteAllText(path, string.Empty);
+                fileBegun = true;
+            }
+            File.AppendAllText(path, Prefix + line + Environment.NewLine);
+        }
+
+        private static async Task PressAndRelease(PickleContext ctx)
+        {
+            await Deliver(ctx, EventType.MouseDown);
+            await ctx.WaitFrames(3);
+            await Deliver(ctx, EventType.MouseUp);
+            await ctx.WaitFrames(5);
         }
 
         private static async Task Deliver(PickleContext ctx, EventType type)
@@ -343,7 +397,7 @@ namespace AethericWonders.Steps
                         AddPatches(found, "transpiler", info.Transpilers);
                         AddPatches(found, "finalizer", info.Finalizers);
                     }
-                    Log.Message(Prefix + $"patches on {type.Name}.{name}({method.GetParameters().Length} parameters): "
+                    Diag($"patches on {type.Name}.{name}({method.GetParameters().Length} parameters): "
                         + (found.Count == 0 ? "none" : string.Join("; ", found)));
                 }
             }
@@ -356,10 +410,15 @@ namespace AethericWonders.Steps
         }
 
         /// <summary>
-        /// Patches that exist only while a test click is under way. In one Repaint pass of the
-        /// in-game UI root, Event.current is swapped for a right button event at the spot, and
-        /// swapped back afterwards. From the press until the release, the game's mouse position
-        /// (the UI class) is the spot.
+        /// Patches that exist only while a test click is under way. In one Repaint pass, once the
+        /// in-game UI root is done, Event.current is swapped for a right button event at the spot,
+        /// Selector.SelectorOnGUI is called, and Event.current is swapped back: every patch on the
+        /// selector runs after the swap. A trace instead swaps at the start of the pass and notes
+        /// where the event is first seen used. From the press until the release, the game's mouse
+        /// position (the UI class) is the spot.
+        ///
+        /// Limit: patches on what is above the selector (the UI root, MapInterface) see nothing
+        /// of the judged click.
         ///
         /// Limit: UnityEngine.Input can't be faked. Input.GetMouseButton(1) stays false, so
         /// Selector.HandleMapClicks finishes a drafted goto drag at once rather than on release,
@@ -378,6 +437,11 @@ namespace AethericWonders.Steps
             private static Event real;
             private static bool inPass;
             private static bool held;
+            private static bool tracing;
+            private static bool armed;
+            private static bool usedSeen;
+            private static string lastUnused;
+            private static int useCalls;
 
             public static Vector2 UiSpot => UiOf(mapSpot);
 
@@ -389,12 +453,13 @@ namespace AethericWonders.Steps
             private static Vector2 UiOf(Vector3 spot) =>
                 (Vector2)Find.Camera.WorldToScreenPoint(spot) / Prefs.UIScale;
 
-            public static void Install(Vector3 spot)
+            public static void Install(Vector3 spot, bool trace)
             {
                 mapSpot = spot;
                 facts = new StringBuilder();
                 Pending = null;
-                inPass = held = false;
+                inPass = held = armed = false;
+                tracing = trace;
                 harmony = new Harmony(Id);
                 // The mouse position first: a patched method is no longer inlined into the
                 // callers that are patched, and so compiled again, after it.
@@ -402,6 +467,18 @@ namespace AethericWonders.Steps
                 Patch(AccessTools.PropertyGetter(typeof(UI), "MousePositionOnUIInverted"), prefix: nameof(MouseInverted));
                 Patch(AccessTools.Method(typeof(UI), "MouseMapPosition"), prefix: nameof(MouseOnMap));
                 Patch(AccessTools.Method(typeof(UI), "MouseCell"), prefix: nameof(MouseOnCell));
+                try
+                {
+                    Patch(AccessTools.DeclaredMethod(typeof(Event), "Use"), prefix: nameof(Used));
+                }
+                catch (Exception ex)
+                {
+                    Note("Event.Use can't be watched: " + ex.Message);
+                }
+                if (trace)
+                {
+                    WatchCheckpoints();
+                }
                 MethodInfo root = AccessTools.DeclaredMethod(typeof(UIRoot_Play), "UIRootOnGUI");
                 Patch(root, prefix: nameof(PassStart), priority: Priority.First);
                 Patch(root, finalizer: nameof(PassEnd), priority: Priority.Last);
@@ -418,11 +495,112 @@ namespace AethericWonders.Steps
                     postfix: nameof(GotAutoTake), priority: Priority.Last);
             }
 
+            /// <summary>The calls of UIRoot_Play.UIRootOnGUI, of its base and of MapInterface's
+            /// part before the main tabs, in the order the game's source has them. What is inside
+            /// another comes before it, so that it is patched first.</summary>
+            private static readonly string[] Checkpoints =
+            {
+                "DebugInputLogger.InputLogOnGUI", "UnityGUIBugsFixer.OnGUI", "SteamDeck.OnGUI", "SteamDeck.RootOnGUI",
+                "OriginalEventUtility.RecordOriginalEvent", "Text.StartOfOnGUI", "UIRoot.CheckOpenLogWindow",
+                "DelayedErrorWindowRequest.DelayedErrorWindowRequestOnGUI", "DebugWindowsOpener.DevToolStarterOnGUI",
+                "WindowStack.HandleEventsHighPriority", "ScreenshotModeHandler.ScreenshotModesOnGUI",
+                "TooltipHandler.DoTooltipGUI", "FeedbackFloaters.FeedbackOnGUI", "DragSliderManager.DragSlidersOnGUI",
+                "Messages.MessagesDoGUI", "ShortcutKeys.ShortcutKeysOnGUI", "NoiseDebugUI.NoiseDebugOnGUI",
+                "GameComponentUtility.GameComponentOnGUI", "CellInspectorDrawer.OnGUI", "World.WorldOnGUI",
+                "UIRoot.UIRootOnGUI",
+                "GameInfo.GameInfoOnGUI", "WorldInterface.WorldInterfaceOnGUI",
+                "ThingOverlays.ThingOverlaysOnGUI", "Map.MapOnGUI", "MapComponentUtility.MapComponentOnGUI",
+                "BeautyDrawer.BeautyDrawerOnGUI", "ColonistBar.ColonistBarOnGUI", "DragBox.DragBoxOnGUI",
+                "DesignatorManager.DesignationManagerOnGUI", "Targeter.TargeterOnGUI",
+                "Selector.SelectorOnGUI_BeforeMainTabs", "TooltipGiverList.DispenseAllThingTooltips",
+                "FleckManager.FleckManagerOnGUI", "MouseoverReadout.MouseoverReadoutOnGUI",
+                "GlobalControls.GlobalControlsOnGUI", "ResourceReadout.ResourceReadoutOnGUI",
+                "MapGizmoUtility.MapUIOnGUI", "MapInterface.MapInterfaceOnGUI_BeforeMainTabs",
+                "MainButtonsRoot.MainButtonsOnGUI", "AlertsReadout.AlertsReadoutOnGUI",
+                "MapInterface.MapInterfaceOnGUI_AfterMainTabs", "Tutor.TutorOnGUI",
+                "ReorderableWidget.ReorderableWidgetOnGUI_BeforeWindowStack",
+                "DragAndDropWidget.DragAndDropWidgetOnGUI_BeforeWindowStack", "WindowStack.WindowStackOnGUI",
+                "DragAndDropWidget.DragAndDropWidgetOnGUI_AfterWindowStack",
+                "ReorderableWidget.ReorderableWidgetOnGUI_AfterWindowStack", "Widgets.WidgetsOnGUI",
+                "MapInterface.HandleMapClicks", "DebugTools.DebugToolsOnGUI",
+                "MainButtonsRoot.HandleLowPriorityShortcuts", "WorldInterface.HandleLowPriorityInput",
+                "MapInterface.HandleLowPriorityInput"
+            };
+
+            private static void WatchCheckpoints()
+            {
+                usedSeen = false;
+                lastUnused = "the start of the pass";
+                var missing = new List<string>();
+                Type[] types = typeof(Root).Assembly.GetTypes();
+                foreach (string checkpoint in Checkpoints)
+                {
+                    string[] parts = checkpoint.Split('.');
+                    List<MethodInfo> methods = types.Where(t => t.Name == parts[0])
+                        .SelectMany(t => AccessTools.GetDeclaredMethods(t))
+                        .Where(m => m.Name == parts[1] && !m.IsAbstract && !m.ContainsGenericParameters)
+                        .ToList();
+                    if (methods.Count == 0)
+                    {
+                        missing.Add(checkpoint);
+                    }
+                    foreach (MethodInfo method in methods)
+                    {
+                        try
+                        {
+                            Patch(method, prefix: nameof(Entering), priority: Priority.First);
+                            Patch(method, postfix: nameof(Leaving), priority: Priority.Last);
+                        }
+                        catch (Exception ex)
+                        {
+                            missing.Add(checkpoint + " (" + ex.Message + ")");
+                        }
+                    }
+                }
+                if (missing.Count > 0)
+                {
+                    Note("not watched: " + string.Join(", ", missing));
+                }
+            }
+
+            private static void Entering(MethodBase __originalMethod) => Check("on entering ", __originalMethod);
+
+            private static void Leaving(MethodBase __originalMethod) => Check("on leaving ", __originalMethod);
+
+            private static void Check(string when, MethodBase method)
+            {
+                if (!inPass || !tracing || usedSeen)
+                {
+                    return;
+                }
+                string point = when + method.DeclaringType?.Name + "." + method.Name;
+                if (Event.current.type == EventType.Used)
+                {
+                    usedSeen = true;
+                    Note($"trace: the event is first seen used {point}; last seen unused {lastUnused}; "
+                        + $"mousePosition {Event.current.mousePosition}");
+                }
+                else
+                {
+                    lastUnused = $"{point} ({Event.current.type}, mousePosition {Event.current.mousePosition})";
+                }
+            }
+
+            private static void Used(Event __instance)
+            {
+                // A few are enough to name whoever takes the event.
+                if (inPass && useCalls < 3)
+                {
+                    useCalls++;
+                    Note($"Event.Use on {__instance.type} by:\n{new System.Diagnostics.StackTrace()}");
+                }
+            }
+
             /// <summary>Takes the patches out again and returns what was noted.</summary>
             public static string Remove()
             {
                 Pending = null;
-                inPass = held = false;
+                inPass = held = armed = false;
                 harmony?.UnpatchAll(Id);
                 harmony = null;
                 return facts.ToString();
@@ -431,7 +609,7 @@ namespace AethericWonders.Steps
             public static void Note(string fact)
             {
                 facts.Append(fact).Append(" | ");
-                Log.Message(Prefix + "click: " + fact);
+                Diag("click: " + fact);
             }
 
             private static void Patch(MethodBase method, string prefix = null, string postfix = null,
@@ -485,11 +663,25 @@ namespace AethericWonders.Steps
             private static void PassStart()
             {
                 // A Repaint pass: losing one costs a frame's drawing and no input or layout.
-                if (Pending == null || inPass || Event.current.type != EventType.Repaint)
+                if (Pending == null || inPass || armed || Event.current.type != EventType.Repaint)
                 {
                     return;
                 }
-                inPass = held = true;
+                held = true;
+                if (tracing)
+                {
+                    Swap();
+                }
+                else
+                {
+                    armed = true;
+                }
+            }
+
+            private static void Swap()
+            {
+                inPass = true;
+                useCalls = 0;
                 real = Event.current;
                 Event.current = new Event
                 {
@@ -503,7 +695,11 @@ namespace AethericWonders.Steps
 
             private static void PassEnd(Exception __exception)
             {
-                if (!inPass)
+                if (armed)
+                {
+                    CallSelector();
+                }
+                else if (!inPass)
                 {
                     return;
                 }
@@ -517,9 +713,27 @@ namespace AethericWonders.Steps
                     + $"gotoController.Active {Find.Selector.gotoController.Active}"
                     + (__exception == null ? string.Empty : ", exception " + __exception));
                 Event.current = real;
-                inPass = false;
+                inPass = armed = false;
                 held = Pending != EventType.MouseUp;
                 Pending = null;
+            }
+
+            /// <summary>The judged delivery: the event is made and Selector.SelectorOnGUI called
+            /// here, so nothing that patches the selector can run before the swap.</summary>
+            private static void CallSelector()
+            {
+                Swap();
+                Note($"before calling Selector.SelectorOnGUI: event {Event.current.type}, "
+                    + $"mousePosition {Event.current.mousePosition}");
+                try
+                {
+                    Find.Selector.SelectorOnGUI();
+                }
+                catch (Exception ex)
+                {
+                    Note("Selector.SelectorOnGUI threw: " + ex);
+                }
+                Note($"after Selector.SelectorOnGUI: event {Event.current.type}");
             }
 
             private static void Reached(MethodBase __originalMethod)
@@ -532,15 +746,14 @@ namespace AethericWonders.Steps
                     + $"button {Event.current.button}, mousePosition {Event.current.mousePosition}, "
                     + $"already used {Event.current.type == EventType.Used}, "
                     + $"gotoController.Active {Find.Selector.gotoController.Active}");
-                // Leaving a window or group can have put the real mouse's position back.
-                Event.current.mousePosition = GuiSpot;
             }
 
             private static void AfterOtherPrefixes(MethodBase __originalMethod, bool __runOriginal)
             {
-                if (inPass && !__runOriginal)
+                if (inPass)
                 {
-                    Note($"another prefix skips the game's own {__originalMethod.Name}");
+                    Note($"{__originalMethod.Name} after the other prefixes: event {Event.current.type}, "
+                        + $"the game's own runs {__runOriginal}");
                 }
             }
 
@@ -601,7 +814,7 @@ namespace AethericWonders.Steps
             {
                 Find.Selector.Select(pawn, playSound: false);
             }
-            Log.Message(Prefix + $"{name} at {pawn.Position}, {building.def.defName} at {building.Position}: "
+            Diag($"{name} at {pawn.Position}, {building.def.defName} at {building.Position}: "
                 + $"map {pawn.Map?.uniqueID} (building's {building.Map.uniqueID}), Drafted {pawn.Drafted}, "
                 + $"drafter {(pawn.drafter == null ? "null" : "present")}, CanTakeOrder {pawn.CanTakeOrder}, "
                 + $"IsColonistPlayerControlled {pawn.IsColonistPlayerControlled}, Faction {pawn.Faction?.def.defName}, "
@@ -627,13 +840,13 @@ namespace AethericWonders.Steps
             // A new list each time: the game takes out of it whoever can't take orders.
             List<FloatMenuOption> options = FloatMenuMakerMap.GetOptions(new List<Pawn> { pawn }, place,
                 out FloatMenuContext context);
-            var line = new StringBuilder(Prefix + $"{name}, {what}: {options.Count} options: {Describe(options)}");
+            var line = new StringBuilder($"{name}, {what}: {options.Count} options: {Describe(options)}");
             FloatMenuOption auto = options.Count > 0 ? FloatMenuMakerMap.GetAutoTakeOption(options) : null;
             line.Append(auto != null ? $" | a right-click takes \"{auto.Label}\" without a menu" : string.Empty);
             if (context == null || context.allSelectedPawns.Count == 0)
             {
                 line.Append(" | the pawn was not taken into the click");
-                Log.Message(line.ToString());
+                Diag(line.ToString());
                 return;
             }
             var providers = (List<FloatMenuOptionProvider>)AccessTools.Field(typeof(FloatMenuMakerMap), "providers")
@@ -664,7 +877,7 @@ namespace AethericWonders.Steps
             }
             line.Append($" | clicked things: {string.Join(", ", context.ClickedThings.Select(t => t.def.defName))}");
             line.Append(" | applicable providers: " + string.Join(", ", applicable));
-            Log.Message(line.ToString());
+            Diag(line.ToString());
         }
 
         private static string Describe(List<FloatMenuOption> options)
@@ -697,7 +910,7 @@ namespace AethericWonders.Steps
             {
                 string owners = method == null ? "no such method"
                     : string.Join(", ", Harmony.GetPatchInfo(method)?.Owners ?? Enumerable.Empty<string>());
-                Log.Message(Prefix + $"patch owners of {name}: {(owners.Length == 0 ? "none" : owners)}");
+                Diag($"patch owners of {name}: {(owners.Length == 0 ? "none" : owners)}");
             }
         }
     }
