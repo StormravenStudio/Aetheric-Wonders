@@ -731,7 +731,12 @@ namespace AethericWonders.Steps
         [Then("the ghost {string} still has its cloak")]
         public Task HasCloak(PickleContext ctx, string name)
         {
-            return OnMain(() => ctx.Assert(Ghost(ctx, name).Cloaked, $"the ghost {name} has lost its cloak"));
+            return OnMain(() =>
+            {
+                Pawn_GhostThief ghost = Ghost(ctx, name);
+                ctx.Assert(ghost.Cloaked, ghost.Cloaked ? ""
+                    : $"the ghost {name} has lost its cloak. {GhostRecorder.Story(ghost.thingIDNumber)}");
+            });
         }
 
         [Then("the ghost {string} has lost its cloak")]

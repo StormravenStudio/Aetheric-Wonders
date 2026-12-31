@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -63,6 +64,18 @@ namespace AethericWonders.Steps
         /// of their own ticks.</summary>
         private static readonly HashSet<int> Silenced = new HashSet<int>();
 
+        /// <summary>By ghost: what happened when its cloak broke, in one line.</summary>
+        private static readonly Dictionary<int, string> BreakStories = new Dictionary<int, string>();
+
+        /// <summary>By ghost: the latest changes of its cell, the door there and its stun, and
+        /// the doors opened on it.</summary>
+        private static readonly Dictionary<int, List<string>> Changes = new Dictionary<int, List<string>>();
+
+        /// <summary>By ghost: its cell, door and stun after the last tick.</summary>
+        private static readonly Dictionary<int, string> LastStates = new Dictionary<int, string>();
+
+        private const int MostChanges = 12;
+
         private static int silencing;
         private static bool patched;
 
@@ -93,6 +106,12 @@ namespace AethericWonders.Steps
             {
                 harmony.Patch(way, prefix: Method(nameof(Silencing)), finalizer: Method(nameof(SilencingDone)));
             }
+            // Only for the diagnosis, so it may be missing.
+            MethodInfo opening = AccessTools.Method(typeof(Building_Door), "DoorOpen");
+            if (opening != null)
+            {
+                harmony.Patch(opening, prefix: Method(nameof(Opening)));
+            }
             patched = true;
         }
 
@@ -112,6 +131,132 @@ namespace AethericWonders.Steps
             InSolid.Clear();
             OpenedDoors.Clear();
             Silenced.Clear();
+            BreakStories.Clear();
+            Changes.Clear();
+            LastStates.Clear();
+        }
+
+        /// <summary>For a failure message: how the ghost's cloak broke and what changed about
+        /// it.</summary>
+        public static string Story(int ghost)
+        {
+            BreakStories.TryGetValue(ghost, out string broke);
+            Changes.TryGetValue(ghost, out List<string> changes);
+            return (broke ?? "The break was not seen.") + " Changes: "
+                + (changes == null ? "none seen." : string.Join(" | ", changes));
+        }
+
+        private static void Note(int ghost, string what)
+        {
+            if (!Changes.TryGetValue(ghost, out List<string> changes))
+            {
+                Changes[ghost] = changes = new List<string>();
+            }
+            changes.Add($"t{Find.TickManager.TicksGame} {what}");
+            if (changes.Count > MostChanges)
+            {
+                changes.RemoveAt(0);
+            }
+        }
+
+        private static void NoteChanges(Map map, Pawn_GhostThief ghost)
+        {
+            int id = ghost.thingIDNumber;
+            Building_Door door = ghost.Position.GetDoor(map);
+            string state = $"at {ghost.Position}, {DoorState(door)}, "
+                + (ghost.stances.stunner.Stunned ? "stunned" : "not stunned");
+            if (LastStates.TryGetValue(id, out string last) && last == state)
+            {
+                return;
+            }
+            LastStates[id] = state;
+            Note(id, $"{state}; near: {Near(ghost, 1)}");
+        }
+
+        private static string DoorState(Building_Door door) =>
+            door == null ? "no door" : door.Open ? "door open" : "door closed";
+
+        /// <summary>The other pawns within so many cells of the ghost.</summary>
+        private static string Near(Pawn_GhostThief ghost, int cells)
+        {
+            var found = new List<string>();
+            foreach (Pawn pawn in ghost.Map.mapPawns.AllPawnsSpawned)
+            {
+                if (pawn != ghost && Math.Abs(pawn.Position.x - ghost.Position.x) <= cells
+                    && Math.Abs(pawn.Position.z - ghost.Position.z) <= cells)
+                {
+                    found.Add($"{pawn.LabelShort}{(pawn.IsColonist ? " (colonist)" : "")} {pawn.Position} "
+                        + $"{pawn.CurJobDef?.defName ?? "no job"}{(pawn.pather?.Moving == true ? " moving" : "")}");
+                }
+            }
+            return found.Count == 0 ? "nobody" : string.Join(", ", found);
+        }
+
+        /// <summary>The nearest callers, without their parameters.</summary>
+        private static string Callers()
+        {
+            var names = new List<string>();
+            foreach (string line in new StackTrace(2, false).ToString().Split('\n'))
+            {
+                string name = line.Trim();
+                int end = name.IndexOf('(');
+                if (end > 0)
+                {
+                    name = name.Substring(0, end).Trim();
+                }
+                if (name.StartsWith("at ", StringComparison.Ordinal))
+                {
+                    name = name.Substring(3);
+                }
+                if (name.Length > 0)
+                {
+                    names.Add(name);
+                }
+                if (names.Count == 10)
+                {
+                    break;
+                }
+            }
+            return string.Join(" < ", names);
+        }
+
+        private static string Way(string callers) =>
+            callers.Contains("JobDriver_BreakCloak") ? "a mage's touch"
+            : callers.Contains("FromExplosion") ? "an explosion"
+            : callers.Contains("CheckSuppressors") ? "a suppressor"
+            : callers.Contains("PostPreApplyDamage") ? "damage"
+            : callers.Contains("GhostGlide") ? "a breaker on its line"
+            : "something else";
+
+        private static void Opening(Building_Door __instance)
+        {
+            if (__instance.Open || !__instance.Spawned)
+            {
+                return;
+            }
+            foreach (Pawn_GhostThief ghost in GhostThieves.On(__instance.Map))
+            {
+                if (ghost.Position == __instance.Position)
+                {
+                    Note(ghost.thingIDNumber,
+                        $"the door on it is being opened; near: {Near(ghost, 2)}; by {Callers()}");
+                }
+            }
+        }
+
+        private static void StoreBreak(Pawn_GhostThief ghost)
+        {
+            Map map = ghost.Map;
+            Building_Door door = ghost.Position.GetDoor(map);
+            StunHandler stun = ghost.stances.stunner;
+            string callers = Callers();
+            string story = $"Broken by {Way(callers)} at tick {Find.TickManager.TicksGame} on {ghost.Position}: "
+                + $"{DoorState(door)}, {(ghost.Position.Walkable(map) ? "walkable" : "not walkable")}, "
+                + $"{(stun.Stunned ? $"stunned for {stun.StunTicksLeft} more ticks" : "not stunned")}, "
+                + $"job {ghost.CurJobDef?.defName ?? "none"}, pather {(ghost.pather.Moving ? "moving" : "still")}; "
+                + $"near: {Near(ghost, 1)}; callers: {callers}.";
+            BreakStories[ghost.thingIDNumber] = story;
+            Log.Message($"[AethericWonders tests] cloak of {ghost.LabelShort}. {story}");
         }
 
         private static void Silencing() => silencing++;
@@ -167,6 +312,7 @@ namespace AethericWonders.Steps
                 foreach (Pawn_GhostThief ghost in GhostThieves.On(map))
                 {
                     NoteCell(map, ghost, now);
+                    NoteChanges(map, ghost);
                     int id = ghost.thingIDNumber;
                     if (LastCells.TryGetValue(id, out IntVec3 last))
                     {
@@ -243,6 +389,7 @@ namespace AethericWonders.Steps
             {
                 return;
             }
+            StoreBreak(__instance);
             BreakTicks[__instance.thingIDNumber] = Find.TickManager.TicksGame;
             BreakCells[__instance.thingIDNumber] = __instance.Position;
             LastCells[__instance.thingIDNumber] = __instance.Position;
